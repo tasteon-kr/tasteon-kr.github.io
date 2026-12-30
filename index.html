@@ -4517,7 +4517,7 @@ function renderHomeBento() { renderHomeMeta(); renderBentoKeywords(); renderBent
 let NEW3 = { days: 3, cache: {}, seq: 0, loading: false };
 function new3Range(days) { return { from: isoDaysAgo((days || 3) - 1), to: todayISO() }; }
 function new3Key(days) { const r = new3Range(days); return r.from + "|" + r.to; }
-async function loadNew3(days, force) {
+async function loadNew3(days, force, shifted = false) {
 const d = days || NEW3.days; const range = new3Range(d); const key = range.from + "|" + range.to;
 const seq = ++NEW3.seq;
 if (!force && NEW3.cache[key]) { NEW3.loading = false; renderNew3(d); return; }
@@ -4530,6 +4530,12 @@ NEW3.cache[key] = { total: Number(r.data.total != null ? r.data.total : r.data.t
 } else { NEW3.cache[key] = { total: 0, items: [], error: true }; }
 } catch (err) { if (seq === NEW3.seq) NEW3.cache[key] = { total: 0, items: [], error: true }; }
 if (seq !== NEW3.seq) return;
+// 요청 중 KST 날짜가 바뀌면 새 날짜의 캐시를 사용하거나 한 번만 다시 조회한다.
+const currentKey = new3Key(d);
+if (currentKey !== key) {
+if (!shifted) return loadNew3(d, false, true);
+if (!NEW3.cache[currentKey]) NEW3.cache[currentKey] = { total: 0, items: [], error: true };
+}
 NEW3.loading = false; renderNew3(d);
 }
 function new3Sorted(items, today) {
