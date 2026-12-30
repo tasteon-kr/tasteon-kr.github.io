@@ -5,22 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#171A20">
-<meta name="description" content="대한민국 F&amp;B 신상·트렌드 분석 — TASTE ON. 4,867건 수록 제품·361개 브랜드를 월·키워드·브랜드·카테고리·가격대로 실시간 분석합니다.">
+<meta name="description" content="대한민국 F&amp;B 신상·트렌드 분석 — TASTE ON. 신제품을 출시 월, 키워드, 브랜드, 카테고리, 가격대별로 살펴보세요.">
 <link rel="canonical" href="https://tasteon-kr.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TASTE ON">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="TASTE ON · 대한민국 F&amp;B 신상·트렌드 분석">
-<meta property="og:description" content="4,867건 · 361개 브랜드 — 대한민국 F&amp;B 신상·트렌드 분석. 월·키워드·브랜드·카테고리·가격대로 펼쳐 보는 F&amp;B 트렌드 대시보드.">
+<meta property="og:description" content="대한민국 F&amp;B 신상·트렌드 분석. 월·키워드·브랜드·카테고리·가격대로 펼쳐 보는 F&amp;B 트렌드 대시보드.">
 <meta property="og:url" content="https://tasteon-kr.github.io/">
-<meta property="og:image" content="https://tasteon-kr.github.io/og-image.png">
+<meta property="og:image" content="https://tasteon-kr.github.io/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="TASTE ON — 대한민국 F&amp;B 신상·트렌드 분석 · 4,867건 · 361개 브랜드">
+<meta property="og:image:alt" content="TASTE ON — 대한민국 F&amp;B 신상·트렌드 분석">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="TASTE ON · 대한민국 F&amp;B 신상·트렌드 분석">
-<meta name="twitter:description" content="4,867건 · 361개 브랜드 — 대한민국 F&amp;B 신상·트렌드 분석">
-<meta name="twitter:image" content="https://tasteon-kr.github.io/og-image.png">
+<meta name="twitter:description" content="대한민국 F&amp;B 신상·트렌드 분석">
+<meta name="twitter:image" content="https://tasteon-kr.github.io/og-card.png">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -39,9 +39,8 @@
     <div class="sh-row">
       <div class="sh-brand"><span class="dot"></span><span class="sh-name">TASTE ON</span><span class="sh-sub">대한민국 F&amp;B 트렌드 분석</span></div>
       <div class="sh-right">
-        <div class="year-chips" role="group" aria-label="연도 선택">
-          <button type="button" class="year-chip active" data-year="2026" aria-pressed="true">2026</button>
-          <button type="button" class="year-chip year-chip-2027" data-year="2027" aria-pressed="false" title="2027 데이터는 2027년 1월부터 쌓입니다">2027 예정</button>
+        <div class="year-chips">
+          <button type="button" class="year-chip active" id="scopeHelp" aria-label="전체 연도 수록 범위 안내">수록 범위 ⓘ</button>
         </div>
         <button type="button" class="theme-toggle" id="themeToggle" aria-label="다크 모드로 전환" aria-pressed="false"><span class="tt-ico" aria-hidden="true">☾</span><span class="tt-txt">다크</span></button>
         <button type="button" class="head-report" id="headReportBtn" aria-label="제보 · 문의 접수">제보</button>
@@ -68,13 +67,13 @@
   <section class="tab-panel" id="tab-home" data-panel="home" role="tabpanel" aria-label="홈">
     <header class="hero hero-slim home-hero">
       <div class="hero-inner">
-        <p class="home-eyebrow">MORNING BRIEF · 매일 아침 갱신</p>
+        <p class="home-eyebrow">MORNING BRIEF · 국내 신제품</p>
         <h1>오늘의 <span class="amp">F&amp;B</span> 모닝 브리핑</h1>
-        <p class="dek">최근 뉴스 언급 키워드부터 이번 주 신상, 다음 시즌 D-Day, 출격 대기 레이더까지 — 수록 제품 <span data-total>4,867</span>건 (2026년 집중 · 이전 출시품 일부 포함)을 MD·마케터의 아침 10분으로 압축했습니다.</p>
+        <p class="dek">수록 제품 <span data-total>—</span>건을 바탕으로 최근 신제품과 뉴스에서 자주 언급된 키워드, 다음 시즌 일정을 정리했습니다.</p>
         <div class="byline">
           <span class="mark">TASTE ON</span>
           <span>@tasteon.kr</span>
-          <span>2026.01 — 2026.12</span>
+          <span>국내 제품 · 출시 예정 포함</span>
           <span id="basisDate">작성 기준 2026.12.29</span>
         </div>
         <section class="kpi-grid" id="kpi" aria-label="핵심 지표"></section>
@@ -84,7 +83,7 @@
     <!-- ⓪ v8.7 최근 3일 신상 (오늘/최근 3일/7일 · 오늘 KST 제품 NEW 배지 상단 고정) -->
     <section class="new3-sec" id="homeNew3" aria-labelledby="t-new3">
       <div class="new3-head">
-        <h2 id="t-new3">🆕 최근 3일 신상</h2>
+        <h2 id="t-new3" aria-live="polite">🆕 최근 3일 신상</h2>
         <div class="new3-seg" role="tablist" aria-label="신상 기간 선택">
           <button type="button" class="new3-tab" data-new3="1" role="tab" aria-selected="false">오늘</button>
           <button type="button" class="new3-tab active" data-new3="3" role="tab" aria-selected="true">최근 3일</button>
@@ -121,14 +120,14 @@
 
     <!-- ④ 출격 대기 레이더 -->
     <section class="launch-radar" aria-labelledby="t-radar">
-      <div class="sec-head"><h2 id="t-radar">출격 대기 레이더</h2><span class="idx">상표 출원(예고) → 제조보고(임박) → 공식 출시(확정)</span></div>
+      <div class="sec-head"><h2 id="t-radar">출격 대기 레이더</h2><span class="idx">출원·보고·출시 정보를 각각 확인합니다</span></div>
       <div class="radar-track" id="launchRadar"></div>
       <p class="radar-note" id="radarNote"></p>
     </section>
 
     <!-- ⑤ 월별 펄스 스파크라인 + 내 관심 브랜드 핀 -->
     <section class="pulse-card" aria-labelledby="t-pulse">
-      <div class="sec-head"><h2 id="t-pulse">월별 펄스</h2><span class="idx">2026 월별 출시 건수 · 내 관심 브랜드 핀</span></div>
+      <div class="sec-head"><h2 id="t-pulse">월별 펄스</h2><span class="idx">전체 연도 월별 수록 건수 · 내 관심 브랜드 핀</span></div>
       <p class="scope-line"><span class="scope-badge" id="scopeBadgeHome">10~12월 집중 수집 — 월별 단순 비교 주의</span></p>
       <div class="pulse-spark" id="pulseSpark"></div>
       <div class="pulse-pins" id="pulsePins"></div>
@@ -139,7 +138,7 @@
   <section class="tab-panel" id="tab-calendar" data-panel="calendar" role="tabpanel" aria-label="캘린더" hidden>
     <div class="panel-head">
       <h2>캘린더</h2>
-      <p>확정 출시일은 수록 제품의 공식 출시일, 2027 시즌 일정은 D-Day로 표시합니다. <b>향후 2주 이내 일정은 무료</b>, <b>2주 이후 일정은 선점권 예고</b>입니다.</p>
+      <p>제품은 일자까지 등록된 출시 일정만 표시하며, 오늘 이후는 예정입니다. <b>향후 2주 이내 일정은 무료</b>, <b>2주 이후 일정은 선점권 예고</b>입니다.</p>
     </div>
     <div class="cal-toolbar">
       <div class="cal-nav">
@@ -154,16 +153,17 @@
       </div>
     </div>
     <div class="cal-legend">
-      <span><i class="cal-dot" aria-hidden="true"></i>확정 출시(2026 실측)</span>
+      <span><i class="cal-dot" aria-hidden="true"></i>출시 일정</span>
       <span><i class="cal-badge-b free">무료</i> 향후 2주 이내 일정</span>
       <span><i class="cal-badge-b lock">선점권 예고</i> 2주 이후 일정</span>
       <span class="cal-today-note" id="calTodayNote"></span>
     </div>
+    <div class="coverage-box" id="calendarEvidence" aria-live="polite"></div>
     <div class="cal-grid" id="calGrid" role="grid" aria-label="월별 출시 캘린더"></div>
     <div class="cal-list" id="calList" hidden></div>
-    <div class="cal-day" id="calDayDetail" hidden></div>
+    <div class="cal-day" id="calDayDetail" role="region" aria-label="선택한 날의 출시 제품" tabindex="-1" hidden></div>
     <section class="cal-events" aria-labelledby="t-calevents">
-      <div class="sub-head"><h3 id="t-calevents">2027 시즌 D-Day</h3><span class="sub-note">2주 이내 무료 · 2주 이후 선점권 예고 · 2026년 같은 달 히트 키워드 실측</span></div>
+      <div class="sub-head"><h3 id="t-calevents">2027 시즌 D-Day</h3><span class="sub-note">2주 이내 무료 · 2주 이후 선점권 예고 · 전체 연도의 같은 달 키워드 집계</span></div>
       <div class="cal-event-row" id="calEvents"></div>
     </section>
   </section>
@@ -172,23 +172,30 @@
   <section class="tab-panel" id="tab-charts" data-panel="charts" role="tabpanel" aria-label="분석" hidden>
     <div class="panel-head">
       <h2>분석</h2>
-      <p>차트를 누르면 제품 DB로 이동하며 같은 조건이 바로 적용됩니다.</p>
+      <p>월별 추이와 키워드 표의 집계 기준을 선택하세요. 다른 차트는 별도 표시가 없으면 전체 수록 제품 기준입니다.</p>
     </div>
     <p class="scope-line"><span class="scope-badge" id="scopeBadgeCharts">10~12월 집중 수집 — 월별 단순 비교 주의</span></p>
+    <div class="basis-panel">
+      <div class="basis-choice" role="group" aria-label="월별 차트 집계 기준">
+        <button type="button" data-basis="dated">2026 출시일</button>
+        <button type="button" data-basis="analysis">전체 분석월</button>
+      </div>
+      <p id="basisExplanation" aria-live="polite"></p>
+    </div>
     <div class="chart-theme-bar" id="chartThemeBar">
       <span class="ct-label" id="chartThemeLabel">차트 테마</span>
       <div class="ct-switch" id="chartThemeSwitch" role="group" aria-labelledby="chartThemeLabel"></div>
     </div>
     <div class="charts-grid">
       <article class="chart-card chart-wide">
-        <div class="chart-head"><h3 class="chart-title">카테고리 × 월 출시 추이</h3><button type="button" class="png-btn" data-png="trend" aria-label="카테고리 × 월 출시 추이 차트 PNG 저장">PNG 저장</button></div>
-        <p class="chart-note">막대에 올리면 월별 구성 툴팁. 범례는 카테고리, 막대는 월로 필터됩니다.</p>
+        <div class="chart-head"><h3 class="chart-title">카테고리 × 월별 추이</h3><button type="button" class="png-btn" data-png="trend" aria-label="카테고리 × 월별 추이 차트 PNG 저장">PNG 저장</button></div>
+        <p class="chart-note">색상 막대는 해당 월의 카테고리, 월 이름은 해당 월 전체, 범례는 전체 기간의 카테고리를 엽니다.</p>
         <div class="chart-legend" id="trendLegend"></div>
         <div id="trendChart"></div>
       </article>
       <article class="chart-card chart-wide">
         <h3 class="chart-title">월 × 키워드 릴레이 매트릭스</h3>
-        <p class="chart-note">칸을 누르면 그 달 × 그 키워드로 필터됩니다.<span class="swipe-hint">좌우로 밀어서 전체 월 보기 →</span></p>
+        <p class="chart-note">칸을 누르면 같은 조건의 제품이 열립니다. 왼쪽 키워드는 전체 수록 제품 검색입니다.<span class="swipe-hint">좌우로 밀어서 전체 월 보기 →</span></p>
         <div class="swipe-wrap" id="heatWrap"><div class="hm-scroll" id="heatmap"></div></div>
         <div class="hm-key"><span>0</span><span class="sw"></span><span id="hmMax"></span></div>
       </article>
@@ -204,29 +211,30 @@
         <div class="legend" id="donutLegend"></div>
       </article>
       <article class="chart-card">
-        <div class="chart-head"><h3 class="chart-title">브랜드별 출시 TOP 20</h3><button type="button" class="png-btn" data-png="brandrank" aria-label="브랜드별 출시 TOP 20 차트 PNG 저장">PNG 저장</button></div>
+        <div class="chart-head"><h3 class="chart-title">브랜드별 수록 TOP 20</h3><button type="button" class="png-btn" data-png="brandrank" aria-label="브랜드별 수록 TOP 20 차트 PNG 저장">PNG 저장</button></div>
         <p class="chart-note">막대 색은 브랜드 대표 카테고리, 우측 배지는 11월 대비 12월 순위 변동입니다. 막대를 누르면 그 브랜드만 필터됩니다.</p>
         <div id="brandRank"></div>
       </article>
       <article class="chart-card">
         <div class="chart-head"><h3 class="chart-title">가격대 분포</h3><button type="button" class="png-btn" data-png="pricedist" aria-label="가격대 분포 차트 PNG 저장">PNG 저장</button></div>
-        <p class="chart-note">구간을 누르면 그 가격대만 필터됩니다. 미표기는 가격 미공개 항목입니다.</p>
+        <p class="chart-note">구간을 누르면 그 가격대만 필터됩니다. 미표기에는 가격 미공개 상품과 행사 조건만 확인된 상품이 포함됩니다.</p>
         <div id="priceDist"></div>
+        <div class="coverage-box" id="priceSample"></div>
       </article>
     </div>
 
     <section class="sub-sec" id="seasonRadar" aria-labelledby="t-season">
       <div class="sub-head">
         <h3 id="t-season">사계절 식재료 · 맛 레이더</h3>
-        <span class="sub-note"><span data-total>4,867</span>건 제품명·특징 실측 집계 · 칩을 누르면 계절 필터 + 검색 적용</span>
+        <span class="sub-note"><span data-total>—</span>건 제품명·특징 실측 집계 · 칩을 누르면 계절 필터 + 검색 적용</span>
       </div>
       <div class="sz-grid" id="seasonCards"></div>
     </section>
 
     <section class="sub-sec" id="gapFinder" aria-labelledby="t-gap">
       <div class="sub-head">
-        <h3 id="t-gap">빈자리(블루오션) 틈새 조합 탐색기</h3>
-        <span class="sub-note">카테고리 × 식재료 교차 건수 · 0~2건 틈새 강조 · 칸을 누르면 제품 DB로 확인</span>
+        <h3 id="t-gap">수록 제품이 적은 조합 탐색기</h3>
+        <span class="sub-note">카테고리 × 식재료 교차 건수 · 0~2건 강조 · 수요와 사업성은 별도 확인이 필요합니다</span>
       </div>
       <div class="swipe-wrap" id="gapWrap"><div class="gap-scroll" id="gapMatrix"></div></div>
       <p class="swipe-hint gap-swipe-hint">좌우로 밀어서 전체 식재료 보기 →</p>
@@ -246,7 +254,7 @@
         <h2 id="t-compare">브랜드 2곳 나란히 비교</h2>
         <span class="idx"><b>361</b>개 브랜드</span>
       </div>
-      <p class="sec-lead">브랜드를 두 곳 골라 출시 건수·대표 가격·월별 흐름·주력 키워드·카테고리 비중을 나란히 봅니다. 브랜드 이름을 누르면 해당 제품만 제품 DB로 이동합니다.</p>
+      <p class="sec-lead">브랜드를 두 곳 골라 수록 건수·대표 가격·월별 흐름·주력 키워드·카테고리 비중을 나란히 봅니다. 브랜드 이름을 누르면 해당 제품만 제품 DB로 이동합니다.</p>
       <div class="cmp-controls">
         <div class="cmp-field"><label for="cmpA">브랜드 A</label><select class="select" id="cmpA" aria-label="비교할 브랜드 A"></select></div>
         <div class="cmp-vs" aria-hidden="true">VS</div>
@@ -255,7 +263,7 @@
       </div>
       <div class="cmp-card">
         <div class="cmp-stats" id="cmpStats"></div>
-        <div class="chart-head"><h3 class="cmp-sub">월별 출시 건수 비교</h3><button type="button" class="png-btn" data-png="compare" aria-label="브랜드 비교 월별 차트 PNG 저장">PNG 저장</button></div>
+        <div class="chart-head"><h3 class="cmp-sub">월별 수록 건수 비교</h3><button type="button" class="png-btn" data-png="compare" aria-label="브랜드 비교 월별 차트 PNG 저장">PNG 저장</button></div>
         <div class="cmp-chart" id="cmpChart"></div>
         <div class="cmp-legend" id="cmpLegend"></div>
       </div>
@@ -263,11 +271,11 @@
 
     <section class="section" id="lifespan" aria-labelledby="t-life">
       <div class="sec-head">
-        <h2 id="t-life">2026 유행 수명 단축 차트</h2>
+        <h2 id="t-life">디저트 검색 관심도 하락 기간</h2>
       </div>
-      <p class="sec-lead">SNS발 디저트 유행이 정점에서 1/10로 내려가기까지 — 탕후루 8개월에서 버터떡 1개월로.</p>
+      <p class="sec-lead">공개 보도에 소개된 4개 사례입니다. 검색지수가 정점의 10%까지 낮아진 기간이며 판매 지속 기간은 별도 확인이 필요합니다.</p>
       <div class="life-card">
-        <svg class="life-svg life-svg-pc" viewBox="0 0 600 246" role="img" aria-label="유행 수명 단축: 탕후루 8개월, 두바이 초콜릿 3개월, 두쫀쿠 1개월 반, 버터떡 1개월">
+        <svg class="life-svg life-svg-pc" viewBox="0 0 600 246" role="img" aria-label="검색지수 하락 기간: 탕후루 8개월, 두바이 초콜릿 3개월, 두쫀쿠 1개월 반, 버터떡 1개월">
           <g font-family="Pretendard, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#171A20">
             <text x="0" y="32">탕후루 <tspan font-family="Pretendard, -apple-system, sans-serif" font-size="10" font-weight="500" fill="#8E8E8E">2023</tspan></text>
             <rect class="life-bar lb-0" x="112" y="12" width="380" height="24" rx="6"></rect>
@@ -289,7 +297,7 @@
             <text x="0" y="236" font-size="11" font-weight="500" fill="#8E8E8E">네이버 데이터랩 7일 이동평균 검색지수가 정점의 1/10까지 내려가기까지의 기간 (2026)</text>
           </g>
         </svg>
-        <svg class="life-svg life-svg-m" viewBox="0 0 360 260" role="img" aria-label="유행 수명 단축: 탕후루 8개월, 두바이 초콜릿 3개월, 두쫀쿠 1개월 반, 버터떡 1개월">
+        <svg class="life-svg life-svg-m" viewBox="0 0 360 260" role="img" aria-label="검색지수 하락 기간: 탕후루 8개월, 두바이 초콜릿 3개월, 두쫀쿠 1개월 반, 버터떡 1개월">
           <g font-family="Pretendard, -apple-system, sans-serif" font-weight="600" fill="#171A20">
             <text x="0" y="24" font-size="12.5">탕후루 <tspan font-size="12" font-weight="500" fill="#8E8E8E">2023</tspan></text>
             <rect class="life-bar lb-0" x="112" y="8" width="204" height="22" rx="5"></rect>
@@ -313,7 +321,8 @@
           </g>
         </svg>
         <div class="life-foot">
-          <div><b>NIQ 반감기</b> — 두쫀쿠 21일 · 버터바 11일 · 요아정 34일. &ldquo;3주 만에 편의점 뚫은 디저트&rdquo;(머랭롤)로 단축이 현실화됐습니다.</div>
+          <div>보도 인용 · 디저트 4개 사례. 기준은 7일 이동평균이 정점의 10% 이하가 되기까지의 시간입니다. 반감기(50%) 및 편의점 입점 기간과 구분합니다. 원자료·표본 선정법·관측 구간을 확인하지 못해 전체 시장으로 일반화할 수 없습니다.</div>
+          <div><b>NIQ 반감기</b> — 두쫀쿠 21일 · 버터바 11일 · 요아정 34일. 위 차트와 기준이 달라 직접 비교하기 어렵습니다. 원자료와 측정 기간은 확인 중입니다.</div>
           <div class="src">출처: 한국경제 2026.12.21 · 식품음료신문 2026.06.22 · ZDNet 2026.12.18</div>
         </div>
       </div>
@@ -324,11 +333,11 @@
   <section class="tab-panel" id="tab-db" data-panel="db" role="tabpanel" aria-label="제품 DB" hidden>
     <div class="panel-head">
       <h2>제품 DB</h2>
-      <p>검색·카테고리·키워드·브랜드·가격대로 좁혀 보고, 프리셋과 ★로 실무에 바로 쓰는 목록만 추립니다.</p>
+      <p>출시 예정 포함. 분석월은 제품이 주목받은 시점을 반영해 실제 출시월과 다를 수 있습니다.</p>
     </div>
 
     <details class="dupe-card fold-card" id="dupeFold">
-      <summary class="dupe-head"><b>유사 신제품 중복 검사</b><span>키워드·제품명을 넣으면 2026년 유사 제품 수 · 중앙값 가격 · 최다 채널 · 대표 브랜드를 즉시 진단합니다</span><i class="fold-chev" aria-hidden="true">▾</i></summary>
+      <summary class="dupe-head"><b>유사 신제품 중복 검사</b><span>키워드·제품명을 넣으면 유사 제품 수 · 중앙값 가격 · 최다 채널 · 대표 브랜드를 즉시 진단합니다</span><i class="fold-chev" aria-hidden="true">▾</i></summary>
       <div class="dupe-row">
         <input class="input dupe-input" id="dupeInput" type="search" autocomplete="off" placeholder="예: 우베, 초당옥수수, 소금빵" aria-label="제품·키워드 검색">
         <button class="btn btn-dark" id="dupeBtn" type="button">검색</button>
@@ -342,14 +351,22 @@
         <input class="input" id="searchInput" type="search" autocomplete="off" placeholder="제품·브랜드·키워드 검색  ( / )" aria-label="제품 검색">
         <select class="select" id="brandSelect" aria-label="브랜드 선택"></select>
         <select class="select" id="sortSelect" aria-label="정렬">
-          <option value="relevance">관련도순</option>
-          <option value="date_asc">출시일순 (1→12월)</option>
+          <option value="relevance" disabled>관련도순</option>
+          <option value="category">카테고리순</option>
+          <option value="date_asc">출시일 오래된순</option>
           <option value="date_desc">출시일 최신순</option>
           <option value="price_asc">가격 낮은순</option>
           <option value="price_desc">가격 높은순</option>
           <option value="brand">브랜드 가나다순</option>
           <option value="name">제품명 가나다순</option>
         </select>
+      </div>
+      <div class="release-row">
+        <label for="releaseYear">출시 연도</label>
+        <select class="select" id="releaseYear" aria-describedby="releaseScope">
+          <option value="">전체 연도</option>
+        </select>
+        <span id="releaseScope">출시 일정 기준 · 예정 포함</span>
       </div>
       <button type="button" class="m-filter-toggle" id="filterToggleBtn" aria-expanded="false" aria-controls="filterBody"><span aria-hidden="true">⚙</span><span>필터</span><span class="mft-n" id="filterToggleN"></span><span class="mft-chev" aria-hidden="true">▾</span></button>
       <div class="filter-body" id="filterBody">
@@ -389,7 +406,7 @@
           <button class="btn" id="colConfigBtn" type="button" aria-expanded="false" aria-controls="colConfigPanel">표 열 설정</button>
           <button class="btn" id="resetBtn" type="button" disabled>필터 초기화</button>
           <button class="btn btn-scrap" id="scrapToggleBtn" type="button" aria-pressed="false">★ 스크랩 (0)</button>
-          <a class="btn btn-dark push" id="csvBtn" href="#" download="tasteon-2026-fnb-dashboard.csv">CSV 다운로드</a>
+          <a class="btn btn-dark push" id="csvBtn" href="#" download="tasteon-fnb-dashboard.csv">CSV 다운로드</a>
         </div>
         <div class="col-config" id="colConfigPanel" hidden>
           <span class="filter-label">표에 표시할 열 <span class="fl-sub">ON/OFF · 브라우저에 저장</span></span>
@@ -426,6 +443,7 @@
       <div class="result-conds" id="resultConds"></div>
     </div>
 
+    <p class="chart-note" id="releaseBreakdown" aria-live="polite" hidden></p>
     <div class="insight-strip" id="insightStrip" aria-live="polite">
       <div class="insight-text" id="insightText"></div>
       <div class="insight-actions">
@@ -440,7 +458,7 @@
         <thead>
           <tr>
             <th class="th-scrap col-scrap" aria-label="스크랩"><span class="th-static">★</span></th>
-            <th class="col-date"><button type="button" data-sortbtn="date">출시일</button></th>
+            <th class="col-date"><button type="button" data-sortbtn="date">출시 일정</button></th>
             <th class="col-cat"><button type="button" data-sortbtn="category">카테고리</button></th>
             <th class="col-brand"><button type="button" data-sortbtn="brand">브랜드</button></th>
             <th class="col-name"><button type="button" data-sortbtn="name">제품명</button></th>
@@ -465,11 +483,11 @@
   <section class="tab-panel" id="tab-scraps" data-panel="scraps" role="tabpanel" aria-label="스크랩" hidden>
     <div class="panel-head">
       <h2>스크랩</h2>
-      <p>★로 담은 관심 제품이 여기에 모입니다. 브라우저에 저장되어 새로고침해도 유지됩니다.</p>
+      <p>★로 담은 관심 제품이 여기에 모입니다. 이 브라우저에 저장됩니다. 제품 DB에서 다시 조회한 상품은 가격을 갱신하고, 나머지는 저장된 가격을 표시합니다.</p>
     </div>
     <div class="scrap-toolbar" id="scrapToolbar">
       <span class="sb-title" id="scrapBarTitle">스크랩 · 0건</span>
-      <a class="btn btn-dark" id="scrapCsvBtn" href="#" download="tasteon-2026-scrap.csv">스크랩 CSV 다운 (0건)</a>
+      <a class="btn btn-dark" id="scrapCsvBtn" href="#" download="tasteon-scrap.csv">스크랩 CSV 다운 (0건)</a>
       <button class="btn" id="scrapCopyBtn" type="button">카톡 요약 복사</button>
       <button class="btn" id="scrapClearBtn" type="button">스크랩 비우기</button>
     </div>
@@ -488,7 +506,7 @@
     </div>
     <div class="rep-tabs" id="repTabs" role="tablist" aria-label="리포트 종류">
       <button type="button" class="rep-tab active" data-rep="annual" role="tab" aria-selected="true">2026 연간 결산</button>
-      <button type="button" class="rep-tab" data-rep="monthly" role="tab" aria-selected="false">2026년 12월 스냅샷</button>
+      <button type="button" class="rep-tab" data-rep="monthly" role="tab" aria-selected="false">월별 수록 현황</button>
       <button type="button" class="rep-tab" data-rep="upcoming" role="tab" aria-selected="false">2027 리포트 안내</button>
     </div>
 
@@ -498,9 +516,10 @@
         <div class="rep-file-head">
           <div class="rep-kicker">2026.01 — 2026.12 · 작성 기준 <span id="repBasisDate">2026.12.29</span></div>
           <h3>2026 대한민국 F&amp;B 트렌드 결산 리포트</h3>
-          <p class="rep-lead"><b>한 줄 요약 —</b> 2026년 대한민국 F&amp;B는 &ldquo;유행의 수명은 3주로 줄고, 승부는 매대의 속도에서 갈린 한 해&rdquo;였다. SNS발 디저트 유행이 두쫀쿠 → 버터떡 → 우베 → 피자설기 → 과일 찹쌀떡 → 머랭롤로 1년에 여섯 번 갈아탔고, 편의점은 AI 모니터링·MD 권한 확대·국내 공장으로 그 속도를 3주까지 끌어올렸다. 소비는 초저가(1,500원 빵·2,000원 이하 김밥·1,500원 편의점 커피)와 작은 사치로 양극화됐고, 방한 외국인 2,115만 명(1~11월)이 편의점 매대를 &lsquo;K-푸드 투어&rsquo; 코스로 바꿨다.</p>
+          <p class="rep-lead"><b>한 줄 요약 —</b> 2026년 일부 디저트에서 빠른 상품화가 관찰됐다. SNS발 디저트 유행이 두쫀쿠 → 버터떡 → 우베 → 피자설기 → 과일 찹쌀떡 → 머랭롤로 1년에 여섯 번 갈아탔고, 편의점은 AI 모니터링·MD 권한 확대·국내 공장으로 그 속도를 3주까지 끌어올렸다. 소비는 초저가(1,500원 빵·2,000원 이하 김밥·1,500원 편의점 커피)와 작은 사치로 양극화됐고, 방한 외국인 2,115만 명(1~11월)이 편의점 매대를 &lsquo;K-푸드 투어&rsquo; 코스로 바꿨다.</p>
         </div>
 
+        <p class="rep-fine">외부 발표·보도에 기반한 편집 리포트입니다. 시장 규모·성장률·판매량은 제품 DB의 수록 건수와 별개이며, 지표별 원문·표본과 산식은 확인 중입니다.</p>
         <div class="rep-stat-grid">
           <div class="rep-stat"><div class="k">국내 소매시장 규모(추정)</div><div class="v">540.1조 원</div><div class="s">+3.6% YoY · 리테일트렌드랩 추정</div></div>
           <div class="rep-stat"><div class="k">편의점 매출 성장률</div><div class="v">+2.8%</div><div class="s">2026년 1~10월 · 산업통상부</div></div>
@@ -594,7 +613,7 @@
           <div class="rep-block">
             <h4>마케터 체크리스트 5</h4>
             <ol>
-              <li><b>3주 안에 SKU를 낼 수 있는가</b> — 유행 반감기 21일, 개발 기간 3개월→3주. 최소 리드타임을 숫자로 확인.</li>
+              <li><b>3주 안에 SKU를 낼 수 있는가</b> — 제품별 개발·입점에 걸리는 기간을 확인하세요. 검색 하락 기간만으로 개발 기한을 정할 수 없습니다.</li>
               <li><b>&lsquo;한 입의 소리&rsquo;를 1초에 보여줄 단면·영상 자산이 있는가.</b></li>
               <li><b>가격의 두 축을 동시에 설계했는가</b> — 1,500원 이하 초저가 PB와 1,900~4,900원 작은 사치.</li>
               <li><b>팬덤을 메뉴·굿즈·경험으로 설계했는가</b> — 캐릭터 구매 결정 영향 68.5%.</li>
@@ -603,7 +622,7 @@
           </div>
         </div>
 
-        <p class="rep-fine">모든 수치는 2026년 공개 보도·기업 발표·정부/연구기관 자료에서 확인한 사실만 담았습니다. 4분기·연간 확정 실적은 미공시로 3분기 기준까지 반영했습니다. 주류 항목은 19세 이상 표기. 투자·구매·의료 판단을 위한 자료가 아닙니다.</p>
+        <p class="rep-fine">집계 기간은 지표마다 다르며 잠정치와 추정치를 포함합니다. 주류 항목은 19세 이상 표기. 투자·구매·의료 판단을 위한 자료가 아닙니다.</p>
         </div>
         <div class="rep-gate" id="annualGate">
           <div class="rep-gate-card">
@@ -621,9 +640,11 @@
     <div class="rep-panel" id="rep-monthly" data-rep-panel="monthly" hidden>
       <article class="rep-file">
         <div class="rep-file-head">
-          <div class="rep-kicker">2026.12 · 실시간 집계</div>
-          <h3>2026년 12월 스냅샷</h3>
+          <div class="rep-kicker">제품 DB · 전체 연도</div>
+          <label>수록월 <select id="reportMonth" class="btn" aria-label="리포트 수록월"></select></label>
+          <h3><b data-report-month>12</b>월 수록 현황</h3>
           <p class="rep-lead" id="monthlyLead"></p>
+          <button type="button" class="btn" id="decProducts">12월 수록 제품 보기</button>
           <button type="button" class="btn" id="monthlyCopyBtn">요약 복사</button>
         </div>
         <div class="rep-stat-grid" id="monthlyKpis"></div>
@@ -631,11 +652,11 @@
         <div class="rep-deep-body">
         <div class="rep-two">
           <div class="rep-block">
-            <h4>12월 TOP 브랜드 <span>출시 건수 기준</span></h4>
+            <h4><b data-report-month>12</b>월 TOP 브랜드 <span>수록 건수 기준</span></h4>
             <div id="monthlyBrands"></div>
           </div>
           <div class="rep-block">
-            <h4>12월 TOP 키워드 <span>다중 태그 기준</span></h4>
+            <h4><b data-report-month>12</b>월 TOP 키워드 <span>다중 태그 기준</span></h4>
             <div id="monthlyKeywords"></div>
           </div>
         </div>
@@ -645,20 +666,20 @@
             <div id="monthlyCats"></div>
           </div>
           <div class="rep-block">
-            <h4>12월 성과 배지 하이라이트</h4>
+            <h4><b data-report-month>12</b>월 성과 배지 <span>수록 건수와 최근 사례</span></h4>
             <div id="monthlyHighlights" class="mini-hl-list"></div>
           </div>
         </div>
         <div class="rep-block">
-          <h4>12월 신상 최신순 <span>12월 출시분</span></h4>
+          <h4><b data-report-month>12</b>월 제품 <span>최신 미리보기 중 표기 날짜 기준</span></h4>
           <div id="monthlyLatest" class="mini-list"></div>
         </div>
-        <p class="rep-fine">수록 <span data-total>4,867</span>건 중 12월 데이터를 집계했습니다. 가격 미공개 항목은 중앙값·평균 계산에서 제외했습니다. 주류 항목은 19세 이상 표기.</p>
+        <p class="rep-fine">수록 <span data-total>—</span>건 중 <b data-report-month>12</b>월 데이터를 집계했습니다. 가격 미공개 항목은 중앙값·평균 계산에서 제외했습니다. 주류 항목은 19세 이상 표기.</p>
         </div>
         <div class="rep-gate" id="monthlyGate">
           <div class="rep-gate-card">
             <span class="rg-k">무료 멤버</span>
-            <b>12월 스냅샷 전체 보기</b>
+            <b><b data-report-month>12</b>월 스냅샷 전체 보기</b>
             <span class="rg-s">TOP 브랜드 · TOP 키워드 · 카테고리 비중 · 성과 배지 · 최신 신상</span>
             <button type="button" class="btn btn-accent rg-btn" id="monthlyGateBtn">이메일 1초 로그인으로 전체 보기</button>
           </div>
@@ -673,13 +694,13 @@
         <div class="rep-file-head">
           <div class="rep-kicker">2027</div>
           <h3>2027 리포트 안내</h3>
-          <p class="rep-lead">2027년 1월부터 <b>매월 1일 월간 리포트</b>와 <b>매주 일요일 주간 리포트</b>가 이 탭에 자동으로 추가됩니다. 상단 연도 셀렉터의 <b>2027</b>도 함께 열립니다.</p>
+          <p class="rep-lead">주간·월간 리포트를 준비 중입니다. 발행 일정이 확정되면 이곳에서 안내합니다.</p>
         </div>
         <div class="rep-roadmap">
           <div class="rm-item on"><span class="rm-date">2026.12 공개</span><b>2026 연간 결산</b><span>2026 대한민국 F&amp;B 트렌드 결산 — 연간 탭에서 확인</span></div>
-          <div class="rm-item on"><span class="rm-date">2026.12 공개</span><b>2026년 12월 스냅샷</b><span>수록 <span data-total>4,867</span>건 중 12월 데이터 집계 — 월간 탭에서 확인</span></div>
-          <div class="rm-item"><span class="rm-date">2027.01.01 예정</span><b>2027년 1월 월간 리포트</b><span>매월 1일 자동 갱신</span></div>
-          <div class="rm-item"><span class="rm-date">매주 일요일 예정</span><b>주간 리포트</b><span>그 주의 신제품·할인·콜라보 정리</span></div>
+          <div class="rm-item on"><span class="rm-date">2026.12 공개</span><b>월별 수록 현황</b><span>수록 <span data-total>—</span>건 월별 집계 — 월간 탭에서 확인</span></div>
+          <div class="rm-item"><span class="rm-date">준비 중</span><b>2027년 1월 월간 리포트</b><span>월별 제품 동향</span></div>
+          <div class="rm-item"><span class="rm-date">준비 중</span><b>주간 리포트</b><span>그 주의 신제품·할인·콜라보 정리</span></div>
         </div>
       </article>
     </div>
@@ -713,6 +734,11 @@
     <div class="lab-list" id="labList"></div>
   </section>
 </main>
+<dialog id="productDetail" aria-labelledby="productTitle">
+  <form method="dialog"><button autofocus aria-label="제품 상세 닫기">×</button></form>
+  <div id="productContent"></div>
+  <button type="button" class="btn btn-dark" id="productSave" aria-pressed="false">스크랩</button>
+</dialog>
 
 <footer class="foot">
   <div class="foot-inner">
@@ -732,7 +758,7 @@
     <div class="auth-pane" id="authFormPane">
       <div class="auth-head">
         <h3 id="authTitle">무료로 계속하기</h3>
-        <p class="auth-sub">1초 로그인이면 <span data-total>4,867</span>건 전체 검색·필터·CSV가 바로 열려요.</p>
+        <p class="auth-sub">1초 로그인이면 <span data-total>—</span>건 전체 검색·필터·CSV가 바로 열려요.</p>
       </div>
       <div class="auth-reason" id="authReason" hidden></div>
       <div class="auth-oauth">
@@ -864,7 +890,7 @@
 · 제품 DB 로그인 회원: POST rpc/search_products_v2 (요청당 최대 50건 · 서버 검색/필터/정렬)
 · 브랜드 비교: rpc/get_brand_stats · 중복 검사: rpc/get_term_stats · Lab: 관리자 JWT 전용 테이블 */
 const REALTIME_LOCAL = {"updated_at":"2026-12-29T02:38:22+00:00","top_news_keywords":[{"keyword":"라면","count":17},{"keyword":"커피","count":14},{"keyword":"CU","count":12},{"keyword":"품절","count":12},{"keyword":"GS25","count":8},{"keyword":"대란","count":8},{"keyword":"빵","count":8},{"keyword":"버터","count":7},{"keyword":"딸기","count":5},{"keyword":"우유","count":5},{"keyword":"치킨","count":5},{"keyword":"투썸","count":5}],"news_articles_count":304,"google_trends_kr_count":10};
-const DATA_META = {"builtAt":"2026-12-29T18:11:34+09:00","tz":"Asia/Seoul","updatedLabel":"2026.12.29 18:11 KST","scopeLine":"수록 제품 4,867건 (2026년 집중 · 이전 출시품 일부 포함)","trendsUpdatedLabel":"2026.12.29 11:38 KST","trendsShort":"2026.12.29 11:38 KST 갱신","trendsWindow":"최근 7일","trendsArticles":304,"trendsKeywords":12,"products":4867,"basisDate":"2026.12.29"};
+const DATA_META = {"builtAt":"2026-12-29T18:11:34+09:00","tz":"Asia/Seoul","updatedLabel":"2026.12.29 18:11 KST","scopeLine":"수록 제품 (2026년 중심 · 출시 예정 포함)","trendsUpdatedLabel":"2026.12.29 11:38 KST","trendsShort":"2026.12.29 11:38 KST 갱신","trendsWindow":"최근 7일","trendsArticles":304,"trendsKeywords":12,"basisDate":"2026.12.29"};
 let STATS = null;
 let STATS_ERR = "";
 let COLLECTION = null;   /* v8.7: 마지막 정상 수집 성공 시각(KST) — 공개 RPC get_collection_status */
@@ -889,6 +915,10 @@ return { "apikey": AUTH_CFG.key, "Authorization": "Bearer " + (token || AUTH_CFG
 async function sbRpc(fn, body, auth) {
 const url = AUTH_CFG.url + "/rest/v1/rpc/" + fn;
 const init = { method: "POST", headers: Object.assign(sbHeaders(sbToken(auth)), { "Content-Type": "application/json" }), body: JSON.stringify(body || {}) };
+const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+if (controller) init.signal = controller.signal;
+const timer = controller && setTimeout(() => controller.abort(), 8000);
+try {
 let res = await fetch(url, init);
 if (res.status === 401 && auth && AUTH.session && AUTH.session.refresh_token) {
 const ok = await refreshAuthSession();
@@ -896,15 +926,18 @@ if (ok) { init.headers = Object.assign(sbHeaders(sbToken(auth)), { "Content-Type
 }
 let data = null; try { data = await res.json(); } catch (err) { data = null; }
 return { ok: !!res.ok, status: res.status, data: data };
+} finally { if (controller) clearTimeout(timer); }
 }
 async function sbSelect(query, auth) {
-const res = await fetch(AUTH_CFG.url + "/rest/v1/" + query, { headers: sbHeaders(sbToken(auth)) });
+const init = { headers: sbHeaders(sbToken(auth)) };
+if (typeof AbortSignal !== "undefined" && AbortSignal.timeout) init.signal = AbortSignal.timeout(8000);
+const res = await fetch(AUTH_CFG.url + "/rest/v1/" + query, init);
 let data = null; try { data = await res.json(); } catch (err) { data = null; }
 return { ok: !!res.ok, status: res.status, data: data };
 }
 function mapDbRow(r) {
 return {
-id: r.id, month: r.month, date: r.release_date, date_precision: r.date_precision, dateLabel: r.date_label,
+id: r.id, month: r.month, is_collection_month: r.is_collection_month === true, date: r.release_date, date_precision: r.date_precision, dateLabel: r.date_label,
 brand: r.brand, name: r.name, category: r.category, sub_category: r.sub_category, item_type: r.item_type,
 price: r.price, price_krw: r.price_krw == null ? null : r.price_krw, keywords: r.keywords || [], desc: r.desc || "",
 source: r.source_url, sourceHost: r.source_host || "", ip: r.ip_collab || "", age19: !!r.age19,
@@ -916,22 +949,20 @@ async function loadStats() {
 try {
 const r = await sbRpc("get_dashboard_stats", {}, false);
 if (r.ok && r.data && typeof r.data === "object") { STATS = r.data; STATS_ERR = ""; return true; }
-STATS_ERR = "서버 통계를 불러오지 못했어요 (HTTP " + r.status + ")";
+STATS_ERR = "잠시 후 다시 시도해 주세요.";
 } catch (err) { STATS_ERR = "네트워크 연결을 확인한 뒤 다시 시도해 주세요"; }
 return false;
 }
 async function loadPreview() {
 try {
 const r = await sbSelect("products?select=*&order=release_date.desc,id.desc&limit=20", false);
-if (r.ok && Array.isArray(r.data)) { PREVIEW = r.data.map(mapDbRow); return true; }
+if (r.ok && Array.isArray(r.data)) { PREVIEW = r.data.map(mapDbRow); refreshScrapPrices(r.data); return true; }
 } catch (err) {}
 return false;
 }
 async function searchV2(payload) {
-const r = await sbRpc("search_products_v2", payload, true);
-if (r.ok && r.data) return r.data;
-if (r.status === 401) return null;
-return null;
+const r = await sbRpc("search_products_v2", payload, true).catch(() => null);
+return r?.ok && Array.isArray(r.data?.items) ? r.data : null;
 }
 
 /* ---------------- v8.2 행동·전환 이벤트 로깅 (익명 session_id · 개인정보/이메일 미전송) ----------------
@@ -1012,13 +1043,14 @@ let host = "";
 try { host = String(r.source_url || "").split("/")[2] || ""; } catch (err) { host = ""; }
 return {
 id: r.id, name: r.name, brand: r.brand, category: r.category, sub_category: r.sub_category || "",
-month: Number(rel.slice(5, 7)) || 0, date: rel,
-dateLabel: isDay ? rel.replace(/-/g, ".") : (rel ? rel.replace("-", ".") + " 출시" : ""),
+month: Number(r.month) || 0, date: rel, is_collection_month: isCollectionMonth({...r,date:rel}),
+month_basis_unknown: !isDay && typeof r.is_collection_month !== "boolean" && !Array.isArray(r.review_flags),
+dateLabel: isDay ? rel.replace(/-/g, ".") : (rel ? rel.replace("-", ".") + " 기록" : ""),
 date_precision: isDay ? "day" : "month",
 price: r.price_text == null ? "미공개" : r.price_text,
 price_krw: r.price_krw == null ? null : r.price_krw,
 keywords: r.keywords || [], desc: r.summary || "",
-source: r.source_url || "", sourceHost: host, ip: "", age19: !!r.age19,
+source: r.source_url || "", sourceHost: host, source_review_required: r.source_review_required === true, ip: "", age19: !!r.age19,
 highlight: String(r.highlight || "").trim(),
 item_type: r.item_type || "신상품",
 original_release: "", trend_date: "", is_reissue_or_prior_year: false, needs_review: false, review_flags: []
@@ -1033,9 +1065,12 @@ const toks = s.split(/\s+/).filter(Boolean);
 if (!toks.length) return false;
 return !toks.some(t => t.length <= 2);
 }
+function isDefaultPreviewSort() {
+return !isAuthed() && PV_RPC_OK && !SORT_MANUAL && !isFiltered() && state.sort === "date_asc";
+}
 function previewPayload() {
 const p = dbPayload(0, PV_LIMIT);
-if (!isFiltered() && (state.sort === "date_asc" || !state.sort)) p.p_sort = "recent";
+if (isDefaultPreviewSort()) p.p_sort = "recent";
 p.p_limit = PV_LIMIT; p.p_offset = 0;
 return p;
 }
@@ -1045,7 +1080,7 @@ const seq = ++PV_SEQ;
 PV_LOADING = true; PV_ERR = "";
 renderGrid();
 const payload = previewPayload();
-let r = await sbRpc("search_products_preview", payload, false);
+let r = await sbRpc("search_products_preview", payload, false).catch(() => null);
 if (seq !== PV_SEQ) return;
 const qNow = state.q.trim();
 const meta = { q: qNow.toLowerCase(), alias: false, fuzzy: false };
@@ -1054,15 +1089,22 @@ const totalOf = (x) => (x && x.ok && x.data && typeof x.data === "object") ? Num
 /* v8.4: 비회원도 정확 0건이면 1회 퍼지 폴백 · v8.5: 2글자 이하 짧은 단어(선식·곤약 등)와 연도(2027 등) 쿼리는 제외 */
 if (totalOf(r) === 0 && payload.p_q && !state.exact && fuzzyAllowed(payload.p_q)) {
 const p2 = Object.assign({}, payload); delete p2.p_q_groups; p2.p_fuzzy = true;
-const r2 = await sbRpc("search_products_preview", p2, false);
+const r2 = await sbRpc("search_products_preview", p2, false).catch(() => null);
 if (seq !== PV_SEQ) return;
+if (totalOf(r2) < 0) r = null;
 if (totalOf(r2) > 0) { r = r2; used = p2; meta.fuzzy = true; }
 }
 PV_LOADING = false;
-if (r && r.ok && r.data && typeof r.data === "object" && (Array.isArray(r.data.items) || typeof r.data.total === "number")) {
+if (r && r.ok && r.data && Array.isArray(r.data.items) && Number.isSafeInteger(Number(r.data.total ?? r.data.total_count)) && totalOf(r) >= r.data.items.length && (totalOf(r) === 0 || r.data.items.length > 0)) {
 PV_ACTIVE = true;
 PV_TOTAL = Number(r.data.total != null ? r.data.total : r.data.total_count) || 0;
-PV_ITEMS = (r.data.items || []).map(mapPreviewRow);
+PV_ITEMS = (r.data.items || []).map(r => {
+const p = mapPreviewRow(r);
+// 분석월은 실제 출시월과 다를 수 있어 단일 월 조회 조건만 보완에 사용한다.
+if (!p.month && used.p_month) p.month = used.p_month;
+return p;
+});
+if (refreshScrapPrices(r.data.items, "price_text") && state.tab === "scraps") drawScrapGrid();
 if (qNow && PV_TOTAL > 0 && !state.exact) {
 const toks = qNow.toLowerCase().split(/\s+/).filter(Boolean);
 if (PV_ITEMS.length && toks.some(t => PV_ITEMS.every(p => normQ([p.name,p.brand,p.category,p.desc,p.highlight,p.ip,p.price,(p.item_type||""),(p.keywords||[]).join(" ")].join(" ")).indexOf(normQ(t)) < 0))) meta.alias = true;
@@ -1072,14 +1114,14 @@ if (used.p_q) anTrackSearch(used.p_q, PV_TOTAL, "preview");
 renderGrid();
 return;
 }
-if (r && (r.status === 404 || r.status === 400 || r.status === 422 || (r.data && (r.data.code === "PGRST202" || r.data.code === "PGRST204")))) {
+if (r && (r.status === 404 || (r.data && (r.data.code === "PGRST202" || r.data.code === "PGRST204")))) {
 /* RPC 미적용 → 기존 products 20건 미리보기 + 로그인 게이트로 자연 폴백 */
 PV_RPC_OK = false; PV_ACTIVE = false; PV_ITEMS = []; PV_TOTAL = 0;
 if (isFiltered() && !AN_UI.open) openAuthModal(AUTH_GATE_TEXT.db, "fallback");
 renderGrid();
 return;
 }
-PV_ACTIVE = false;
+PV_ACTIVE = false; PV_ITEMS = []; PV_TOTAL = 0;
 PV_ERR = "미리보기를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.";
 renderGrid();
 }
@@ -1208,9 +1250,9 @@ const TABS = ["home","calendar","charts","db","report","scraps","lab"];
 const REP_TABS = ["annual","monthly","upcoming"];
 const SORT_VALUES = ["relevance","date_asc","date_desc","price_asc","price_desc","brand","category","name"];
 let SORT_MANUAL = false;   /* v8.6: 사용자가 정렬을 직접 고르면 검색어 입력 시 자동 관련도순 전환을 하지 않는다 */
-const state = { tab:"home", repTab:"annual", month:null, dateFrom:null, dateTo:null, keywords:[], category:null, brand:"", price:null, q:"", season:null, sort:"date_asc", view:defaultView(), limit:PAGE, preset:null, noAlcohol:false, itemType:null, subcat:null, calView:"grid", calY:null, calM:null, exact:false };   /* v7.2: dateFrom/dateTo — 기간 필터(YYYY-MM-DD, 해시 from/to로 유지) · v7.2.1: exact — 블루오션 매트릭스 클릭 시 _hay 문자 일치 전용(해시 x=1) */
+const state = { tab:"home", repTab:"annual", reportMonth:12, month:null, releaseYear:null, dateFrom:null, dateTo:null, keywords:[], category:null, brand:"", price:null, q:"", season:null, sort:"date_asc", view:defaultView(), limit:PAGE, preset:null, noAlcohol:false, itemType:null, subcat:null, calView:"grid", calY:null, calM:null, exact:false };   /* v7.2: dateFrom/dateTo — 기간 필터(YYYY-MM-DD, 해시 from/to로 유지) · v7.2.1: exact — 블루오션 매트릭스 클릭 시 _hay 문자 일치 전용(해시 x=1) */
 const PRICE_BUCKETS = ["1~2천","2~3천","3~5천","5천~1만","1만+","미표기"];
-const PRICE_BUCKET_LABEL = {"1~2천":"1~2천 원","2~3천":"2~3천 원","3~5천":"3~5천 원","5천~1만":"5천~1만 원","1만+":"1만 원 이상","미표기":"미표기 (미공개)"};
+const PRICE_BUCKET_LABEL = {"1~2천":"2천 원 미만","2~3천":"2~3천 원","3~5천":"3~5천 원","5천~1만":"5천~1만 원","1만+":"1만 원 이상","미표기":"미표기 (미공개)"};
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = (n) => n.toLocaleString("ko-KR");
@@ -1222,7 +1264,7 @@ let TREND_COUNTS = null;
 
 let DATA_IDS = new Set();
 let HEAT = [], HEAT_MAX = 1, BRAND_COUNTS = new Map(), ALL_BRANDS = [], CAT_COUNTS = {};
-let PRICE_COUNTS = {}, TOP_BRANDS = [], BRAND_MAIN_CAT = new Map(), CMP_DEFAULT = { a: "", b: "" };
+let TOP_BRANDS = [], BRAND_MAIN_CAT = new Map(), CMP_DEFAULT = { a: "", b: "" };
 const CMP = { a: "", b: "" };
 let RANK_DEC = new Map(), RANK_NOV = new Map();
 let RELEASE_BY_DATE = {};
@@ -1237,13 +1279,10 @@ const r = new Map(); arr.forEach(([b], i) => r.set(b, i + 1)); return r;
 }
 function initStatsDerived() {
 if (!STATS) return;
-const bmk = STATS.by_month_keyword || {};
-HEAT = Array.from({ length: 12 }, (_, mi) => { const o = bmk[String(mi + 1)] || {}; return KW.map(k => o[k] || 0); });
-HEAT_MAX = Math.max(1, ...HEAT.flat());
+
 BRAND_COUNTS = new Map((STATS.brands || []).map(b => [b.brand, b.count]));
 ALL_BRANDS = (STATS.brands || []).map(b => b.brand);
 CAT_COUNTS = Object.assign(Object.fromEntries(CATS.map(c => [c, 0])), STATS.by_category || {});
-PRICE_COUNTS = Object.assign(Object.fromEntries(PRICE_BUCKETS.map(b => [b, 0])), STATS.by_price_bucket || {});
 TOP_BRANDS = (STATS.top_brands || []).map(x => [x.brand, x.count]);
 BRAND_MAIN_CAT = new Map((STATS.brands || []).map(b => [b.brand, b.main_cat]));
 BRAND_MONTH = new Map((STATS.brands || []).map(b => [b.brand, b.monthly || []]));
@@ -1303,14 +1342,14 @@ function renderKPI() {
 if (!STATS) return;
 const kb = KW.length;
 $("#kpi").innerHTML = [
-["수록 제품", `${fmt(STATS.total_products)}<small>건</small>`, "2026년 집중 · 이전 출시품 일부 포함"],
+["수록 제품", `${fmt(STATS.total_products)}<small>건</small>`, "2026년 중심 · 출시 예정 포함"],
 ["수록 브랜드", `${fmt(STATS.total_brands)}<small>개</small>`, "편의점 4사 · 카페 · QSR · 식품"],
 ["트렌드 키워드", `${kb}<small>개</small>`, "핵심 12 + 확장 4 (다중 태그)"],
-["검증 성과 배지", `${fmt(STATS.highlight_count || 0)}<small>건</small>`, `19세 이상 주류 ${fmt(STATS.age19_count || 0)}건 별도 표기`]
+["성과 배지", `${fmt(STATS.highlight_count || 0)}<small>건</small>`, `19세 이상 주류 ${fmt(STATS.age19_count || 0)}건 별도 표기`]
 ].map(([l,v,s]) => `<div class="kpi"><div class="kpi-label">${l}</div><div class="kpi-value">${v}</div><div class="kpi-sub">${s}</div></div>`).join("");
 const footEl = $("#footTotal"); if (footEl) footEl.textContent = fmt(STATS.total_products);
 applyDynamicCounts();
-const hm = $("#hmMax"); if (hm) hm.textContent = `0 — ${HEAT_MAX}건`;
+
 }
 /* ---------------- overview: 2026 핵심 트렌드 카드 4 ---------------- */
 const TREND_CARDS = [
@@ -1364,13 +1403,80 @@ const counts = m ? ((STATS.by_month_keyword || {})[String(m)] || {}) : (STATS.by
 const total = m ? ((STATS.by_month || {})[String(m)] || 0) : (STATS.total_products || 0);
 const top = KW.slice().sort((a,b) => (counts[b]||0)-(counts[a]||0)).filter(k => (counts[k]||0) > 0).slice(0, 5);
 const kwsHtml = top.map(k => `<button type="button" class="mn-kw${state.keywords.includes(k)?" active":""}" data-mnkw="${esc(k)}">${esc(KW_META[KW_INDEX[k]].short)}<span class="n">${counts[k]||0}</span></button>`).join("");
-const monthBit = m ? `<span class="mn-month">${m}월</span>` : `<span class="mn-month">2026 전체</span>`;
-const sum = m ? MONTH_SUMMARY[m] : "1월 두쫀쿠에서 3월 버터떡, 4월 우베, 10월 피자설기, 12월 머랭롤까지 — 월을 누르면 제품 DB에서 그 달 신제품을 바로 펼칩니다.";
+const monthBit = m ? `<span class="mn-month">${m}월</span>` : `<span class="mn-month">전체 연도</span>`;
+const sum = m ? MONTH_SUMMARY[m] : "1월 두쫀쿠에서 3월 버터떡, 4월 우베, 10월 피자설기, 12월 머랭롤까지 — 월을 누르면 제품 DB에서 해당 분석월의 제품을 바로 펼칩니다.";
 box.innerHTML = `<p class="mn-sum">${monthBit} ${esc(sum)}</p>
     <div class="mn-row"><div class="mn-kws">${kwsHtml}</div>
     <button type="button" class="mn-jump" data-jump="1">${m ? `이 달 제품 ${fmt(total)}건 보기 ↓` : `전체 제품 ${fmt(total)}건 보기 ↓`}</button></div>`;
 }
 /* ---------------- trend stacked chart (category × month) ---------------- */
+let chartBasis = "dated";
+function evidenceMonth(prefix) {
+const e = STATS && STATS.release_evidence;
+const row = e && e.months && e.months[prefix];
+if (!row || !/^\d{4}-\d{2}-\d{2}$/.test(e.cutoff) || e.cutoff > todayISO()) return null;
+if (![row.stored,row.dated,row.proxy,row.through].every(n=>Number.isInteger(n)&&n>=0) ||
+    row.dated+row.proxy > row.stored || row.through > row.dated || !row.cat || !row.kw ||
+    CATS.reduce((n,c)=>n+(row.cat[c]||0),0)!==row.through) return null;
+const days=Object.entries(STATS.by_date || {}).filter(([day])=>day.startsWith(prefix+"-"));
+const sumDays=limit=>days.reduce((n,[date,v])=>n+(!limit || date<=limit ? Number(v) : 0),0);
+if (sumDays(null)!==row.dated || sumDays(e.cutoff)!==row.through) return null;
+return row;
+}
+function releaseKey(m) { return "2026-"+String(m).padStart(2,"0"); }
+function hasReleaseData() {
+return Array.from({length:12},(_,i)=>releaseKey(i+1)).some(k=>!!evidenceMonth(k));
+}
+function releaseMode() { return chartBasis==="dated" && hasReleaseData(); }
+function releaseFilters(m) {
+if (!releaseMode()) return {month:m};
+const prefix = releaseKey(m), last = new Date(Date.UTC(2026,m,0)).toISOString().slice(0,10);
+return {dateFrom:prefix+"-01",dateTo:last<STATS.release_evidence.cutoff ? last : STATS.release_evidence.cutoff};
+}
+function renderBasis() {
+const available = hasReleaseData();
+const dated = chartBasis==="dated" && available;
+for (const button of document.querySelectorAll("[data-basis]")) {
+button.disabled = button.dataset.basis==="dated" && !available;
+button.setAttribute("aria-pressed",String(button.dataset.basis===(dated?"dated":"analysis")));
+}
+const label = $("#basisExplanation");
+label.textContent = dated ?
+  "제품 DB · "+STATS.release_evidence.cutoff+" KST까지 일자가 기록된 2026년 출시 일정입니다. 향후 일정·월 단위는 제외하며 실제 판매·최초 출시를 보장하지 않습니다. — 표시는 집계 자료 없음입니다." :
+  (available?"":"출시일 집계가 준비되지 않았습니다. ")+"전체 연도의 같은 분석월을 합산합니다. 이전에 출시된 제품, 출시 예정과 일자 미확인 제품도 포함합니다.";
+const months = Array.from({length:12},(_,i)=>dated ? evidenceMonth(releaseKey(i+1))?.kw : STATS.by_month_keyword?.[i+1]);
+HEAT = months.map(row=>KW.map(k=>row ? row[k]||0 : null));
+HEAT_MAX = Math.max(1,...HEAT.flat());
+$("#hmMax").textContent = "0 — "+HEAT_MAX+"건";
+}
+function renderEvidence(y,m) {
+const box=$("#calendarEvidence");
+const row=evidenceMonth(y+"-"+String(m).padStart(2,"0"));
+if (!box) return;
+box.hidden=!row;
+if (!row) { box.textContent=""; return; }
+const missing=row.stored-row.dated;
+const rate=row.stored ? (100*row.dated/row.stored).toFixed(1)+"%" : "산출 보류";
+box.innerHTML=`<strong>일자 확보율 ${rate}</strong> · ${fmt(row.stored)}건 중 달력에 ${fmt(row.dated)}건 표시
+<p>${esc(STATS.release_evidence.cutoff)} 기준 해당일까지 ${fmt(row.through)}건 · 이후 예정 ${fmt(row.dated-row.through)}건</p>
+<p>달력 제외 ${fmt(missing)}건 · 월만 기록 ${fmt(missing-row.proxy)}건, 수집월을 대신 기록해 검토 대기 ${fmt(row.proxy)}건</p>`;
+}
+function renderPriceSample() {
+const box=$("#priceSample"); if (!box) return;
+const row=evidenceMonth("2026-12");
+const rate=(n,d)=>d ? (100*n/d).toFixed(1)+"%" : "산출 보류";
+const total=STATS.total_products, missing=STATS.by_price_bucket?.["미표기"];
+let html=Number.isInteger(missing) ? `<p>전체 가격 기재 ${fmt(total-missing)} / ${fmt(total)}건 · ${rate(total-missing,total)}</p>` : "";
+if (row?.prices && CATS.every(c=>!row.prices[c] || (Number.isInteger(row.prices[c].priced) &&
+    row.prices[c].priced>=0 && row.prices[c].n>=row.prices[c].priced)) &&
+    CATS.reduce((n,c)=>n+(row.prices[c]?.n||0),0)===row.stored) {
+const entries=CATS.filter(c=>row.prices[c]);
+const n=entries.reduce((sum,c)=>sum+row.prices[c].priced,0);
+html+=`<strong>2026년 12월 가격 기재율 ${rate(n,row.stored)}</strong> · ${fmt(n)} / ${fmt(row.stored)}건`+
+ entries.map(c=>{const v=row.prices[c];return `<div data-price-row><span>${esc(c)}</span><span>${fmt(v.priced)} / ${fmt(v.n)}건 · ${rate(v.priced,v.n)}</span></div>`;}).join("");
+}
+box.innerHTML=html+"<p>비교 가격을 확인하지 못한 상품은 계산에서 제외합니다. 기재된 가격에는 행사·세트·범위 표기가 섞여 있어 시장 정상가로 해석하기 어렵습니다.</p>";
+}
 function trendData() {
 const counts = Array.from({length:12}, () => { const o = {}; CATS.forEach(c => { o[c] = 0; }); return o; });
 const mc = (STATS && STATS.by_month_category) || {};
@@ -1380,15 +1486,19 @@ return counts;
 function renderTrend() {
 if (!STATS) return;
 const compact = isCompactChart();
+renderBasis();
 const counts = trendData();
+const dated = releaseMode();
+const rows = dated ? counts.map((_,i)=>evidenceMonth(releaseKey(i+1))) : [];
+if (dated) counts.forEach((_,i)=>{ counts[i]=Object.fromEntries(CATS.map(c=>[c,rows[i]?.cat[c]||0])); });
 TREND_COUNTS = counts;
 const TC = chartTheme().cat;
-const totals = counts.map(o => CATS.reduce((s,c) => s + o[c], 0));
+const totals = counts.map(o => CATS.reduce((s,c) => s + (o[c]||0), 0));
 const max = Math.max(...totals, 1);
 const W = compact ? 360 : 720, H = compact ? 250 : 270;
 const padL = compact ? 32 : 42, padR = compact ? 4 : 10, padT = 12, padB = compact ? 27 : 30;
 const iw = W - padL - padR, ih = H - padT - padB, colW = iw / 12, barW = Math.min(compact ? 17 : 30, colW * (compact ? 0.62 : 0.56));
-let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="월별 카테고리 스택 막대 추이 차트">`;
+let s = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="월별 카테고리 스택 막대 추이 차트">`;
 for (let g = 0; g <= 4; g++) {
 const v = Math.round(max * g / 4);
 const y = padT + ih - ih * g / 4;
@@ -1397,15 +1507,19 @@ s += `<text x="${padL-7}" y="${(y+4).toFixed(1)}" text-anchor="end" class="tr-ax
 }
 counts.forEach((o, mi) => {
 const x = padL + mi * colW + (colW - barW) / 2;
+if (dated && (!rows[mi] || releaseKey(mi+1)>STATS.release_evidence.cutoff.slice(0,7))) {
+s+=`<text x="${x+barW/2}" y="${H-10}" text-anchor="middle" class="tr-month">—</text>`; return;
+}
+const on = dated ? state.dateFrom===releaseKey(mi+1)+"-01" : state.month===mi+1;
+s += `<g class="tr-col" data-tm="${mi+1}" tabindex="0" role="button" aria-label="${mi+1}월 ${totals[mi]}건, 월 필터"><rect x="${(padL + mi*colW).toFixed(1)}" y="${padT}" width="${colW.toFixed(1)}" height="${ih}" fill="transparent"></rect>`;
+s += `<text x="${(padL + mi*colW + colW/2).toFixed(1)}" y="${H-10}" text-anchor="middle" class="tr-month${on?" on":""}">${compact ? (mi+1) : (mi+1)+"월"}</text></g>`;
+// 월 전체를 여는 투명 영역 위에 각 카테고리를 그려 포인터와 키보드가 같은 대상을 연다.
 let y = padT + ih;
 CATS.forEach(c => {
 const v = o[c]; if (!v) return;
 const h = v / max * ih; y -= h;
-s += `<rect class="tr-seg" data-tm="${mi+1}" data-tc="${esc(c)}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${TC[c]}"/>`;
+s += `<rect class="tr-seg" data-tm="${mi+1}" data-tc="${esc(c)}" tabindex="0" role="button" aria-label="${mi+1}월 ${esc(c)} ${v}건, 제품 보기" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${TC[c]}"/>`;
 });
-const on = state.month === mi + 1;
-s += `<g class="tr-col" data-tm="${mi+1}" tabindex="0" role="button" aria-label="${mi+1}월 ${totals[mi]}건, 월 필터"><rect x="${(padL + mi*colW).toFixed(1)}" y="${padT}" width="${colW.toFixed(1)}" height="${ih}" fill="transparent"></rect>`;
-s += `<text x="${(padL + mi*colW + colW/2).toFixed(1)}" y="${H-10}" text-anchor="middle" class="tr-month${on?" on":""}">${compact ? (mi+1) : (mi+1)+"월"}</text></g>`;
 });
 s += `</svg>`;
 $("#trendChart").innerHTML = s;
@@ -1422,7 +1536,7 @@ const chart = $("#trendChart");
 const tip = $("#tip");
 const show = (e) => {
 const el = e.target && e.target.closest ? e.target.closest("[data-tm]") : null;
-if (!el || !TREND_COUNTS) { tip.hidden = true; return; }
+if (state.tab !== "charts" || !el || !TREND_COUNTS) { tip.hidden = true; return; }
 const m = Number(el.dataset.tm);
 tip.innerHTML = trendTipHtml(m);
 tip.hidden = false;
@@ -1444,19 +1558,24 @@ chart.addEventListener("focusout", hide);
 /* ---------------- heatmap ---------------- */
 function renderHeatmap() {
 if (!STATS) return;
-let h = `<div class="hm-grid" role="grid" aria-label="월별 키워드 출시 건수 매트릭스"><div class="hm-corner" role="columnheader">키워드 \\ 월</div>`;
+const dated=releaseMode();
+let h = `<div class="hm-grid" role="grid" aria-label="월별 키워드 수록 건수 매트릭스"><div class="hm-corner" role="columnheader">키워드 \\ 월</div>`;
 for (let m=1; m<=12; m++) h += `<div class="hm-colhead" role="columnheader">${m}월</div>`;
 KW_META.forEach((meta, ki) => {
 const onKw = state.keywords.includes(meta.full);
 h += `<button type="button" class="hm-rowlabel${onKw?" active":""}" data-hmkw="${ki}" title="${esc(meta.full)} — 키워드로 필터">${esc(meta.short)}</button>`;
 for (let m=0; m<12; m++) {
-const c = (HEAT[m] && HEAT[m][ki]) || 0;
+const c = HEAT[m]?.[ki];
+if (c==null || (dated && releaseKey(m+1)>STATS.release_evidence.cutoff.slice(0,7))) {
+h += `<button type="button" class="hm-cell zero" disabled aria-label="${m+1}월 집계 없음">—</button>`;
+continue;
+}
 if (c === 0) {
 h += `<button type="button" class="hm-cell zero" disabled aria-label="${m+1}월 ${esc(meta.full)} 0건">·</button>`;
 } else {
 const t = Math.pow(c / HEAT_MAX, 0.55);
 const bg = heatBg(t), fg = heatFg(bg);
-const active = state.month === m+1 && state.keywords.includes(meta.full);
+const active = (dated ? state.dateFrom===releaseKey(m+1)+"-01" : state.month===m+1) && state.keywords.includes(meta.full);
 h += `<button type="button" class="hm-cell${active?" active":""}" style="background:${bg};color:${fg}" data-hm="${m+1}|${ki}" aria-pressed="${active}" title="${m+1}월 × ${esc(meta.full)} — ${c}건" aria-label="${m+1}월 ${esc(meta.full)} ${c}건">${c}</button>`;
 }
 }
@@ -1465,12 +1584,13 @@ h += `</div>`;
 $("#heatmap").innerHTML = h;
 }
 function updateHeatmapActive() {
+const dated=releaseMode();
 const cells = document.querySelectorAll ? document.querySelectorAll("#heatmap .hm-cell[data-hm]") : [];
 for (let i = 0; i < cells.length; i++) {
 const b = cells[i];
 const parts = b.dataset.hm.split("|");
 const m = Number(parts[0]), ki = Number(parts[1]);
-const on = state.month === m && state.keywords.includes(KW[ki]);
+const on = (dated ? state.dateFrom===releaseKey(m)+"-01" : state.month===m) && state.keywords.includes(KW[ki]);
 b.classList.toggle("active", on);
 b.setAttribute("aria-pressed", on ? "true" : "false");
 }
@@ -1515,7 +1635,7 @@ const c = CAT_COUNTS[cat] || 0, len = C * c / total, active = state.category ===
 s += `<circle class="donut-seg" data-cat="${esc(cat)}" cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${TC[cat]}" stroke-width="${active?34:28}" stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})" tabindex="0" role="button" aria-pressed="${active}" aria-label="${esc(cat)} ${c}건"><title>${esc(cat)} ${c}건 (${(c/total*100).toFixed(1)}%)</title></circle>`;
 off += len;
 });
-s += `<text x="120" y="116" text-anchor="middle" class="donut-total">${fmt(total)}</text><text x="120" y="136" text-anchor="middle" class="donut-sub">건 · 2026 DB</text></svg>`;
+s += `<text x="120" y="116" text-anchor="middle" class="donut-total">${fmt(total)}</text><text x="120" y="136" text-anchor="middle" class="donut-sub">건 · 전체 연도</text></svg>`;
 $("#donut").innerHTML = s;
 $("#donutLegend").innerHTML = CATS.map(cat => {
 const c = CAT_COUNTS[cat] || 0, pct = (c / total * 100).toFixed(1), active = state.category === cat;
@@ -1558,16 +1678,34 @@ s += `</svg>`;
 const host = $("#brandRank");
 const card = host && host.closest ? host.closest(".chart-card") : null;
 const ttl = card && card.querySelector ? card.querySelector(".chart-title") : null;
-if (ttl) ttl.textContent = compact ? "브랜드별 출시 TOP 10" : "브랜드별 출시 TOP 20";
+if (ttl) ttl.textContent = compact ? "브랜드별 수록 TOP 10" : "브랜드별 수록 TOP 20";
 if (host) host.innerHTML = s;
 }
 
 /* ---------------- price distribution SVG ----------------
 막대 최대 폭 296px(트랙 128→424), 카운트 라벨은 우측 정렬 x=556 → 최장 라벨과도 40px+ 여백 확보 (겹침 0) */
 function renderPriceDist() {
-if (!STATS) return;
+const distribution = $("#priceDist");
+if (!distribution) return;
+const counts = STATS?.by_price_bucket;
+const valid = n => Number.isSafeInteger(n) && n >= 0;
+const months = Object.entries(STATS?.by_month || {});
+const aligned = counts && valid(STATS.total_products) &&
+  Object.keys(counts).every(k=>PRICE_BUCKETS.includes(k)) &&
+  PRICE_BUCKETS.every(k=>valid(counts[k])) &&
+  PRICE_BUCKETS.reduce((n,k)=>n+counts[k],0) === STATS.total_products &&
+  months.length && months.every(([k,n])=>valid(n) &&
+    valid(STATS.price_stats_by_month?.[k]?.priced) && STATS.price_stats_by_month[k].priced<=n) &&
+  months.reduce((n,[,v])=>n+v,0) === STATS.total_products &&
+  months.reduce((n,[k])=>n+STATS.price_stats_by_month[k].priced,0) + counts["미표기"] === STATS.total_products;
+if (!aligned) {
+  distribution.textContent = "가격대별 집계를 확인하고 있습니다.";
+  const sample = $("#priceSample");
+  if (sample) sample.textContent = "";
+  return;
+}
 const compact = isCompactChart();
-const max = Math.max(...PRICE_BUCKETS.map(b => PRICE_COUNTS[b] || 0), 1);
+const max = Math.max(...PRICE_BUCKETS.map(b => counts[b]), 1);
 const total = STATS.total_products || 1;
 const W = compact ? 360 : 560, rowH = compact ? 44 : 34, H = PRICE_BUCKETS.length * rowH + 4;
 const BAR_X = compact ? 94 : 128, BAR_MAX = compact ? 172 : 296, COUNT_X = compact ? 356 : 556;
@@ -1575,7 +1713,7 @@ const TY = compact ? 26 : 22, BY = compact ? 13 : 9, BH = 18;
 let s = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="가격대별 제품 수 분포 가로 막대 차트">`;
 const TP = chartTheme().price;
 PRICE_BUCKETS.forEach((b, i) => {
-const y = i * rowH, c = PRICE_COUNTS[b] || 0, active = state.price === b;
+const y = i * rowH, c = counts[b], active = state.price === b;
 const w = max ? Math.max(3, (c / max) * BAR_MAX) : 3;
 const pct = (c / total * 100).toFixed(1);
 const col = active ? "var(--accent)" : (TP[b] || "#CBD5E1");
@@ -1589,7 +1727,8 @@ s += `<g class="bar-row price-row${active?" active":""}" data-pricebucket="${esc
     </g>`;
 });
 s += `</svg>`;
-$("#priceDist").innerHTML = s;
+distribution.innerHTML = s;
+renderPriceSample();
 }
 /* ---------------- brand compare (2곳 나란히) ---------------- */
 function median(nums) {
@@ -1667,7 +1806,7 @@ const W = compact ? 360 : 720, H = compact ? 200 : 220, padL = compact ? 30 : 34
 const iw = W - padL - padR, ih = H - padT - padB, colW = iw / 12;
 const TH = chartTheme();
 const max = Math.max(1, ...a.monthly, ...b.monthly);
-let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="월별 출시 건수 비교 차트">`;
+let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="월별 수록 건수 비교 차트">`;
 for (let g = 0; g <= 4; g++) {
 const v = Math.round(max * g / 4), y = padT + ih - ih * g / 4;
 s += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="#EAECEF" stroke-width="1"></line>`;
@@ -1754,13 +1893,13 @@ const r = seasonalTop(s.id);
 const chips = r.top.map((x, i) => `<button type="button" class="sz-chip" data-season="${s.id}" data-ing="${esc(x.term)}" aria-label="${s.label} ${esc(x.term)} ${x.n}건 보기"><i class="sz-dot" style="background:${ROT[(si * 2 + i) % ROT.length]}"></i>${esc(x.term)}<b>${fmt(x.n)}</b></button>`).join("");
 return `<article class="sz-card">
       <div class="sz-top"><span class="sz-name">${s.label}</span><span class="sz-month">${s.note}</span></div>
-      <p class="sz-total">2026년 ${s.note} 제품 ${fmt(r.list.length)}건 · 상위 식재료·맛 ${r.top.length}개</p>
+      <p class="sz-total">전체 연도 ${s.note} 제품 ${fmt(r.list.length)}건 · 상위 식재료·맛 ${r.top.length}개</p>
       <div class="sz-chips">${chips}</div>
     </article>`;
 }).join("");
 }
 
-/* 3) 빈자리(블루오션) 틈새 조합 탐색기 */
+/* 3) 수록 제품이 적은 조합 탐색기 */
 const GAP_TERMS = ["딸기","말차","카다이프","피스타치오","우베","흑임자","트러플","버터떡","초당옥수수","대파"];
 function gapCounts() { return (STATS && STATS.gap_matrix) || {}; }
 function renderGapMatrix() {
@@ -1893,11 +2032,11 @@ const box = $("#sdGrid"); if (!box) return;
 box.innerHTML = SEASON_EVENTS.map(ev => {
 const d = ddayLabel(ev.date), f = monthHitFormula(ev.month);
 const hits = f.top.map((k, i) => `${i + 1}위 ${esc(k.short)} ${fmt(k.n)}`).join(" · ");
-return `<button type="button" class="sd-card" data-sdmonth="${ev.month}" aria-label="${esc(ev.name)} ${d.text}, 2026년 ${ev.month}월 제품 보기">
+return `<button type="button" class="sd-card" data-sdmonth="${ev.month}" aria-label="${esc(ev.name)} ${d.text}, 전체 연도 ${ev.month}월 제품 보기">
       <span class="sd-dday${d.days >= 0 && d.days <= 7 ? " soon" : ""}">${d.text}</span>
       <span class="sd-name">${esc(ev.name)}</span>
       <span class="sd-date">${ev.date.replace(/-/g, ".")}</span>
-      <span class="sd-hits"><b>2026년 ${ev.month}월 히트 키워드</b>${hits}<br>중앙값 ${f.median === null ? "-" : fmt(f.median) + "원"} · ${fmt(f.count)}건</span>
+      <span class="sd-hits"><b>전체 연도 ${ev.month}월 히트 키워드</b>${hits}<br>중앙값 ${f.median === null ? "-" : fmt(f.median) + "원"} · ${fmt(f.count)}건</span>
     </button>`;
 }).join("");
 }
@@ -1917,12 +2056,12 @@ const s = { q: r.term || q, n: r.n || 0, median: r.median, priced: r.priced || 0
 topCat: r.top_cat ? [r.top_cat.cat, r.top_cat.count] : null,
 topBrands: (r.top_brands || []).map(x => [x.brand, x.count]), months: r.months || 0 };
 if (!s.n) {
-box.innerHTML = `<p class="dupe-hint">2026년 수록 ${fmt((STATS && STATS.total_products) || (typeof DATA_META !== "undefined" && DATA_META.products) || 0)}건에서 “${esc(s.q)}” 유사 제품이 없습니다 — 신규 진입 여지가 있는 키워드입니다.</p>`;
+box.innerHTML = `<p class="dupe-hint">수록 제품에서 “${esc(s.q)}”와 비슷한 제품을 찾지 못했습니다. 검색어를 바꿔 보세요.</p>`;
 return s;
 }
 const verdict = s.n >= 20 ? "경쟁 치열" : (s.n >= 5 ? "경쟁 보통" : "틈새 가능");
 box.innerHTML = `<div class="dupe-grid">
-      <div class="dupe-stat"><div class="k">2026 유사 제품</div><div class="v">${fmt(s.n)}<small>건</small></div></div>
+      <div class="dupe-stat"><div class="k">전체 연도 유사 제품</div><div class="v">${fmt(s.n)}<small>건</small></div></div>
       <div class="dupe-stat"><div class="k">중앙값 가격</div><div class="v">${s.median === null ? "-" : fmt(s.median) + "<small>원</small>"}</div></div>
       <div class="dupe-stat"><div class="k">최다 채널</div><div class="v">${s.topCat ? esc(s.topCat[0]) + " <small>" + fmt(s.topCat[1]) + "건</small>" : "-"}</div></div>
       <div class="dupe-stat"><div class="k">대표 브랜드 TOP 3</div><div class="v">${s.topBrands.map(x => esc(x[0]) + " <small>" + fmt(x[1]) + "</small>").join(" · ") || "-"}</div></div>
@@ -1943,7 +2082,7 @@ const v = String(term == null ? "" : term).trim();
 const inp = $("#dupeInput"); if (inp && inp.value !== v) inp.value = v;
 if (!v) { renderDupeResult(""); return; }
 renderDupeResult(v);
-setState({ q: v, month:null, dateFrom:null, dateTo:null, keywords:[], category:null, brand:"", price:null, preset:null, season:null, noAlcohol:false, itemType:null, subcat:null, exact:false }, { tab:"db" });
+setState({ q: v, month:null, releaseYear:null, dateFrom:null, dateTo:null, keywords:[], category:null, brand:"", price:null, preset:null, season:null, noAlcohol:false, itemType:null, subcat:null, exact:false }, { tab:"db" });
 const anchor = $("#resultCount") || $("#filterCard");
 try { if (anchor && anchor.scrollIntoView) anchor.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (err) {}
 }
@@ -1962,8 +2101,8 @@ return diff > 0 ? { text: "▲+" + diff, dir: "up" } : { text: "▼" + diff, dir
 
 /* ---------------- MD 프리셋 ---------------- */
 const PRESET_META = [
-{ id:"recent", label:"최근 신상(12월)", code:"P1", icon:"12" },
-{ id:"proven", label:"성과 검증(완판·돌파)", code:"P2", icon:"★" },
+{ id:"recent", label:"최근 7일 신상", code:"P1", icon:"7" },
+{ id:"proven", label:"성과 관련 검색", code:"P2", icon:"★" },
 { id:"value", label:"가성비(3천원 이하)", code:"P3", icon:"₩" },
 { id:"ip", label:"IP·캐릭터 콜라보", code:"P4", icon:"IP" },
 { id:"healthy", label:"저당·프로틴·헬시", code:"P5", icon:"H" }
@@ -1975,7 +2114,10 @@ const PROVEN_RE = /완판|돌파|매진|품절|조기 소진|만\s*개|만개|1�
 function isPresetActive(id) {
 if (state.preset === id) return true;
 if (state.preset) return false;
-if (id === "recent") return state.month === 12 && !state.keywords.length;
+if (id === "recent") {
+const range = new3Range(7);
+return state.dateFrom === range.from && state.dateTo === range.to;
+}
 if (id === "ip") return state.keywords.length === 1 && state.keywords[0] === "IP·캐릭터·엔터 콜라보";
 if (id === "healthy") return state.keywords.length === 1 && state.keywords[0] === "헬시플레저·저당·프로틴·제로";
 return false;
@@ -1983,7 +2125,6 @@ return false;
 function clearPresetFilters() {
 const p = state.preset;
 const patch = { preset: null };
-if (p === "recent") patch.month = null;
 if (p === "ip") patch.keywords = state.keywords.filter(k => k !== "IP·캐릭터·엔터 콜라보");
 if (p === "healthy") patch.keywords = state.keywords.filter(k => k !== "헬시플레저·저당·프로틴·제로");
 setState(patch, { keepPreset: true });
@@ -1993,17 +2134,22 @@ if (PRESET_IDS.indexOf(id) < 0) return;
 if (isPresetActive(id)) {
 if (state.preset === id) { clearPresetFilters(); return; }
 const patch = { preset: null };
-if (id === "recent") patch.month = null;
+if (id === "recent") patch.dateFrom = patch.dateTo = null;
 if (id === "ip") patch.keywords = state.keywords.filter(k => k !== "IP·캐릭터·엔터 콜라보");
 if (id === "healthy") patch.keywords = state.keywords.filter(k => k !== "헬시플레저·저당·프로틴·제로");
 setState(patch, { keepPreset: true });
 return;
 }
 const base = { month:null, keywords:[], category:null, brand:"", price:null, q:"", preset:id, season:null, noAlcohol:false, itemType:null, subcat:null };
-if (id === "recent") base.month = 12;
+if (id === "recent") {
+// 링크·저장 검색에는 절대 날짜를 남겨 이후에도 같은 기간을 재현한다.
+const range = new3Range(7);
+base.dateFrom = range.from;
+base.dateTo = range.to;
+base.preset = null;
+}
 if (id === "ip") base.keywords = ["IP·캐릭터·엔터 콜라보"];
 if (id === "healthy") base.keywords = ["헬시플레저·저당·프로틴·제로"];
-base.preset = id;
 setState(base, { keepPreset: true });
 }
 function renderPresetChips() {
@@ -2015,6 +2161,11 @@ return `<button type="button" class="preset-chip${on?" active":""}" data-preset=
 }
 
 /* ---------------- filter controls ---------------- */
+function syncSortControl() {
+const select = $("#sortSelect");
+select.querySelector('[value="relevance"]').disabled = !state.q.trim();
+select.value = isDefaultPreviewSort() ? "date_desc" : state.sort;
+}
 function renderChips() {
 if (!STATS) return;
 const counts = STATS.by_keyword || {};
@@ -2026,7 +2177,9 @@ $("#catTabs").innerHTML = [`<button type="button" class="cat-tab${state.category
 const brands = Array.from(BRAND_COUNTS.entries()).sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0], "ko"));
 $("#brandSelect").innerHTML = `<option value="">전체 브랜드 (${brands.length})</option>` + brands.map(([b,n]) => `<option value="${esc(b)}">${esc(b)} (${n})</option>`).join("");
 $("#brandSelect").value = state.brand;
-$("#sortSelect").value = state.sort;
+$("#releaseYear").value = state.releaseYear || "";
+$("#releaseScope").textContent = state.dateFrom || state.dateTo ? "연도 선택 시 일자 조건 해제" : "출시 일정 기준 · 예정 포함";
+syncSortControl();
 const subBox = $("#subcatChips");
 if (subBox) {
 const sc = STATS.by_sub_category || {};
@@ -2063,7 +2216,9 @@ const b = typ[i], on = b.dataset.itemtype === state.itemType;
 b.classList.toggle("active", on); b.setAttribute("aria-pressed", on ? "true" : "false");
 }
 $("#brandSelect").value = state.brand;
-$("#sortSelect").value = state.sort;
+$("#releaseYear").value = state.releaseYear || "";
+$("#releaseScope").textContent = state.dateFrom || state.dateTo ? "연도 선택 시 일자 조건 해제" : "출시 일정 기준 · 예정 포함";
+syncSortControl();
 renderPresetChips();
 }
 
@@ -2072,7 +2227,8 @@ function renderActiveChips() {
 const parts = [];
 if (state.preset) parts.push(`<button type="button" class="ac-chip" data-remove="preset">프리셋 ${esc(PRESET_LABEL[state.preset])} <span class="x">×</span></button>`);
 if (state.noAlcohol) parts.push(`<button type="button" class="ac-chip" data-remove="noAlcohol">주류 19+ 제외 <span class="x">×</span></button>`);
-if (state.month) parts.push(`<button type="button" class="ac-chip" data-remove="month">${state.month}월 <span class="x">×</span></button>`);
+if (state.releaseYear) parts.push(`<button type="button" class="ac-chip" data-remove="releaseYear">출시 연도 ${state.releaseYear}년 <span class="x">×</span></button>`);
+if (state.month) parts.push(`<button type="button" class="ac-chip" data-remove="month">분석월 ${state.month}월 <span class="x">×</span></button>`);
 if (state.dateFrom || state.dateTo) parts.push(`<button type="button" class="ac-chip ac-date" data-remove="dateRange">기간 ${esc(dateRangeLabel(state.dateFrom, state.dateTo))} <span class="x">×</span></button>`);
 if (state.season) { const sm = SEASON_META.filter(s => s.id === state.season)[0]; if (sm) parts.push(`<button type="button" class="ac-chip" data-remove="season">${sm.label}(${sm.note}) <span class="x">×</span></button>`); }
 state.keywords.forEach(k => parts.push(`<button type="button" class="ac-chip" data-remove="keyword" data-val="${esc(k)}">${esc(k)} <span class="x">×</span></button>`));
@@ -2108,6 +2264,11 @@ if (bucket === "5천~1만") return { p_price_min: 5000, p_price_max: 9999 };
 if (bucket === "1만+") return { p_price_min: 10000 };
 return {};
 }
+// 현재 수록 범위. 일 단위만 수록한 연도라고 가정하지 않는다.
+const RELEASE_YEARS = ["2024","2025","2026","2027"];
+function validReleaseYear(value) {
+return RELEASE_YEARS.includes(String(value)) ? String(value) : null;
+}
 function dbPayload(offset, limit) {
 /* v8.6: relevance 는 서버가 모르는 정렬값 → 최신순(recent) 50건을 받아 클라이언트에서 관련도 재정렬 */
 const pSort = (state.sort === "relevance" || SORT_VALUES.indexOf(state.sort) < 0) ? "recent" : state.sort;
@@ -2116,6 +2277,10 @@ const q = state.q.trim();
 if (q) { p.p_q = q; if (!state.exact) p.p_q_groups = qGroupsFor(q); }
 if (state.month) p.p_month = state.month;
 if (state.season && SEASON_MONTHS[state.season]) p.p_months = SEASON_MONTHS[state.season];
+if (state.releaseYear && !state.dateFrom && !state.dateTo) {
+p.p_date_from = state.releaseYear + "-01";
+p.p_date_to = state.releaseYear + "-12-31";
+}
 if (state.dateFrom) p.p_date_from = state.dateFrom;
 if (state.dateTo) p.p_date_to = state.dateTo;
 if (state.category) p.p_category = state.category;
@@ -2129,7 +2294,7 @@ Object.assign(p, priceRangeFor(state.price));
 return p;
 }
 function isFiltered() {
-return !!(state.month || state.dateFrom || state.dateTo || state.season || state.keywords.length || state.category || state.brand || state.price || state.q.trim() || state.preset || state.noAlcohol || state.subcat || state.itemType);
+return !!(state.releaseYear || state.month || state.dateFrom || state.dateTo || state.season || state.keywords.length || state.category || state.brand || state.price || state.q.trim() || state.preset || state.noAlcohol || state.subcat || state.itemType);
 }
 /* ---------- v8.6: 검색 관련도(정확도) 점수 · 정렬 ----------
 · 제목(name): 원문구 완전 일치/포함 +100 · 전체 토큰 일치(별칭 포함) +30 (일부는 비례)
@@ -2179,8 +2344,11 @@ return d(to) + " 이전";
 function condParts() {
 const parts = [];
 if (state.preset) parts.push("프리셋 " + PRESET_LABEL[state.preset]);
-if (state.dateFrom || state.dateTo) parts.push("기간 " + dateRangeLabel(state.dateFrom, state.dateTo));
-else parts.push(state.month ? `${state.month}월` : "전체 1~12월");
+if (state.dateFrom || state.dateTo) parts.push("기간 " + dateRangeLabel(state.dateFrom, state.dateTo) + " · 일자 기준");
+else {
+parts.push(state.releaseYear ? "출시 연도 " + state.releaseYear + "년" : "전체 연도");
+if (state.month) parts.push(`분석월 ${state.month}월`);
+}
 if (state.season) { const sm = SEASON_META.filter(s => s.id === state.season)[0]; if (sm) parts.push(`계절 ${sm.label}(${sm.note})`); }
 parts.push(state.keywords.length ? state.keywords.join(" + ") : "전체 키워드");
 parts.push(state.category ? state.category : "전체 카테고리");
@@ -2195,11 +2363,14 @@ return parts;
 function condText() { return condParts().filter(x => !/^전체 /.test(x)).map(esc).join('<span class="sep">·</span>'); }
 function condPlain() {
 const parts = condParts().filter(x => !/^전체 /.test(x));
-return parts.length ? parts.join(" · ") : "전체 (2026.01—12)";
+return parts.length ? parts.join(" · ") : "전체 연도 · 출시 예정 포함";
 }
 
 /* ---------------- insight strip (선택 필터 자동 요약) ---------------- */
-function priceNum(v) { const m = String(v == null ? "" : v).match(/([0-9][0-9,]{2,})/); if (!m) return null; const n = parseInt(m[1].replace(/,/g, ""), 10); return isNaN(n) ? null : n; }
+function priceNum(v) {
+const m = String(v ?? "").trim().match(/^([1-9]\d{0,2}(?:,\d{3})+|[1-9]\d*)원$/);
+return m ? Number(m[1].replace(/,/g, "")) : null;
+}
 function computeInsight(list) {
 const n = list.length;
 const prices = [];
@@ -2208,8 +2379,10 @@ const mc = new Array(12).fill(0);
 let a19 = 0;
 for (let i = 0; i < n; i++) {
 const p = list[i];
-const pn = p.price_krw != null ? Number(p.price_krw) : priceNum(p.price);
-if (pn !== null) prices.push(pn);
+// 명시적 null은 행사 등으로 비교 가격을 보류한 경우다. 구형 사본만 단일 가격을 읽는다.
+const raw = Object.hasOwn(p, "price_krw") ? p.price_krw : priceNum(p.price);
+const pn = typeof raw === "string" && /^[1-9]\d*$/.test(raw) ? Number(raw) : raw;
+if (Number.isSafeInteger(pn) && pn > 0) prices.push(pn);
 bc.set(p.brand, (bc.get(p.brand) || 0) + 1);
 if (p.month >= 1 && p.month <= 12) mc[p.month - 1]++;
 if (p.age19) a19++;
@@ -2228,7 +2401,7 @@ function insightText(list) {
 const s = computeInsight(list);
 if (!s.count) return "필터 결과 0건 · 조건에 맞는 제품이 없습니다";
 const parts = [`필터 결과 ${fmt(s.count)}건`];
-parts.push(s.median === null ? "가격 미표기" : `중앙값 ${fmt(s.median)}원`);
+parts.push(s.median === null ? "비교 가격 미확인" : `중앙값 ${fmt(s.median)}원`);
 parts.push(s.topBrand ? `최다 브랜드 ${s.topBrand}(${fmt(s.topBrandN)})` : "최다 브랜드 -");
 parts.push(s.peakMonth ? `피크 ${s.peakMonth}월` : "피크 -");
 parts.push(`19+ ${fmt(s.age19)}건`);
@@ -2237,20 +2410,20 @@ return parts.join(" · ");
 
 function dbInsightLine() {
 if (!isAuthed()) {
-if (!PV_RPC_OK) { const tAll = fmt((STATS && STATS.total_products) || (typeof DATA_META !== "undefined" && DATA_META.products) || 0); return isFiltered() ? `무료 가입하면 ${tAll}건 전체 검색·필터·CSV를 사용할 수 있어요.` : `최신 20건 미리보기 · 무료 가입하면 ${tAll}건 전체 검색·필터·CSV가 열립니다.`; }
-if (PV_LOADING && !PV_ITEMS.length) return "미리보기를 불러오는 중…";
-if (PV_ERR && !PV_ITEMS.length) return "미리보기를 불러오지 못했어요";
+if (!PV_RPC_OK) { return isFiltered() ? `무료 가입하면 전체 검색·필터·CSV를 사용할 수 있어요.` : `최신 20건 미리보기 · 무료 가입하면 전체 검색·필터·CSV가 열립니다.`; }
+if (PV_LOADING) return "미리보기를 불러오는 중…";
+if (PV_ERR) return "미리보기를 불러오지 못했어요";
 if (PV_TOTAL === 0) return "필터 결과 0건 · 조건에 맞는 제품이 없습니다";
 if (PV_TOTAL > PV_ITEMS.length) return `총 ${fmt(PV_TOTAL)}건 중 ${fmt(PV_ITEMS.length)}건 미리보기 · 무료 가입하면 전체 ${fmt(PV_TOTAL)}건과 인사이트 요약이 열려요.`;
 return `총 ${fmt(PV_TOTAL)}건 전체를 미리보기로 볼 수 있어요 · CSV 다운로드는 무료 가입 후 바로 열려요.`;
 }
 const s = DB_SUMMARY; if (!s) return DB_LOADING ? "불러오는 중…" : "";
 if (!s.count) return "필터 결과 0건 · 조건에 맞는 제품이 없습니다";
-return [`필터 결과 ${fmt(s.count)}건`, s.median == null ? "가격 미표기" : `중앙값 ${fmt(s.median)}원`, s.top_brand ? `최다 브랜드 ${s.top_brand}(${fmt(s.top_brand_count)})` : "최다 브랜드 -", s.peak_month ? `피크 ${s.peak_month}월` : "피크 -", `19+ ${fmt(s.age19)}건`].join(" · ");
+return [`필터 결과 ${fmt(s.count)}건`, s.median == null ? "비교 가격 미확인" : `중앙값 ${fmt(s.median)}원`, s.top_brand ? `최다 브랜드 ${s.top_brand}(${fmt(s.top_brand_count)})` : "최다 브랜드 -", s.peak_month ? `피크 ${s.peak_month}월` : "피크 -", `19+ ${fmt(s.age19)}건`].join(" · ");
 }
-function dbCopyText() { return `[TASTE ON 2026 F&B 트렌드 분석] ${condPlain()}\n${dbInsightLine()}`; }
+function dbCopyText() { return `[TASTE ON F&B 트렌드 분석 · 제품 DB] ${condPlain()}\n${dbInsightLine()}`; }
 function insightCopyText(list) {
-return `[TASTE ON 2026 F&B 트렌드 분석] ${condPlain()}\n${insightText(list)}`;
+return `[TASTE ON F&B 트렌드 분석 · 제품 DB] ${condPlain()}\n${insightText(list)}`;
 }
 
 /* ---------------- ★ 스크랩함 (localStorage + 제품 스냅샷) ---------------- */
@@ -2286,6 +2459,37 @@ localStorage.setItem(SCRAP_SNAP_KEY, JSON.stringify(keep));
 }
 } catch (err) {}
 }
+// 이미 받은 제품 DB 응답만 사용한다. 부분 응답의 누락과 명시적 null을 구분한다.
+function refreshScrapPrices(rows, textKey = "price") {
+if (!SCRAPS.size || !Array.isArray(rows)) return false;
+let stored, dirty = false, changed = false;
+for (const row of rows) {
+if (!row || !SCRAPS.has(row.id)) continue;
+const snap = SCRAP_SNAP[row.id];
+if (!snap || snap.id !== row.id) continue;
+const price = row[textKey];
+if (typeof price !== "string" || !price.trim()) continue;
+const raw = row.price_krw;
+const value = typeof raw === "string" && /^[1-9]\d*$/.test(raw) ? Number(raw) : raw;
+if (value !== null && !(Number.isSafeInteger(value) && value > 0)) continue;
+if (snap.price === price && snap.price_krw === value) continue;
+const patch = {price, price_krw:value};
+Object.assign(snap, patch);
+changed = true;
+// 다른 탭의 추가·삭제를 유지하고 스크랩 ID 목록은 쓰지 않는다.
+if (!stored) stored = loadScrapSnap();
+const saved = stored[row.id];
+if (saved && saved.id === row.id) {
+Object.assign(saved, patch);
+dirty = true;
+}
+}
+if (dirty) {
+try { localStorage.setItem(SCRAP_SNAP_KEY, JSON.stringify(stored)); }
+catch (err) { /* 저장 불가 시 현재 화면에만 반영 */ }
+}
+return changed;
+}
 function scrapList() { return Array.from(SCRAPS).map(id => SCRAP_SNAP[id] || SCRAP_FETCHED[id] || findProduct(id)).filter(Boolean); }
 async function fetchScrapsByIds(ids) {
 for (let i = 0; i < ids.length; i += 50) {
@@ -2297,12 +2501,12 @@ saveScraps();
 }
 function scrapSummaryText() {
 const list = scrapList();
-const lines = [`[TASTE ON] 2026 F&B 스크랩 ${list.length}건`];
+const lines = [`[TASTE ON] F&B 스크랩 ${list.length}건`];
 const cap = 40;
 list.slice(0, cap).forEach((p, i) => {
 let line = `${i + 1}. ${p.brand} · ${p.name}`;
 const meta = [];
-if (p.dateLabel) meta.push(p.dateLabel);
+if (p.date || p.dateLabel) meta.push(releaseLabel(p));
 if (p.price && p.price !== "미공개") meta.push(p.price);
 if (meta.length) line += ` (${meta.join(" / ")})`;
 if (p.highlight) line += ` — ${p.highlight}`;
@@ -2313,6 +2517,67 @@ return lines.join("\n");
 }
 
 /* ---------------- product grid (JS 동적 카드 — HTML에 제품 배열 0건) ---------------- */
+function productLink(p) {
+return `<button type="button" class="product-name" data-detail="${esc(p.id)}" aria-haspopup="dialog" aria-label="${esc(p.name)} 상세 보기">${esc(p.name)}</button>`;
+}
+function productSource(p) {
+const missing = '<span class="source-missing">출처 확인 필요</span>';
+if (typeof p.source !== "string" || !/^https?:\/\/[^/?#]/i.test(p.source) ||
+    /[\s\\\u0000-\u001f\u007f]/.test(p.source)) return missing;
+try {
+const url = new URL(p.source);
+if (["https:", "http:"].includes(url.protocol) && !url.username && !url.password) {
+const insecure = url.protocol === "http:";
+const review = insecure || p.source_review_required === true ||
+  (Array.isArray(p.review_flags) && p.review_flags.some(f=>typeof f === "string" && f.trim().startsWith("출처")));
+const label = (review ? "출처 재확인" : "출처") + (insecure ? " (HTTP)" : "");
+return `<a class="src-link" href="${esc(url.href)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(p.name)} ${label} 열기">${label} ↗</a>`;
+}
+} catch {}
+return missing;
+}
+function closeProductDetail() {
+const dialog = $("#productDetail");
+if (dialog && dialog.open) dialog.close();
+}
+function openProductDetail(trigger) {
+const id = trigger.dataset.detail;
+const p = trigger.closest("#scrapGrid") ? scrapList().find(x => x.id === id) : DATA.find(x => x.id === id);
+if (!p) { toast("목록이 바뀌었습니다. 다시 선택해 주세요."); return; }
+const dialog = $("#productDetail"), save = $("#productSave");
+const monthOnly = p.date_precision === "month" || /^\d{4}-\d{2}$/.test(p.date);
+const date = releaseLabel(p) + (monthOnly && p.date && !p.month_basis_unknown && !isCollectionMonth(p) ? " · 일자 미확인" : "");
+const yearMonth = v => typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(v) ? v.replace("-", ".") : "";
+const original = yearMonth(p.original_release);
+const trend = yearMonth(p.trend_date);
+const pastSeason = /(?:지난|이전)\s*시즌|(?:^|\s)전\s*시즌/.test(p.highlight || "");
+const tags = (p.keywords || []).map(k => `<span class="tag-kw">${esc(k)}</span>`).join("");
+$("#productContent").innerHTML =
+`<div class="pd-brand">${esc(p.brand)}${p.age19 ? ' <span class="age19">19세 이상</span>' : ""}</div>
+<h2 id="productTitle">${esc(p.name)}</h2>
+<dl><dt>${original ? "등록된 일정" : "출시 일정"}</dt><dd>${esc(date)}</dd>
+${original ? `<dt>최초 출시월 기록</dt><dd>${esc(original)} · 최초 출시일은 별도 확인</dd>` : ""}
+${trend ? `<dt>트렌드 기준월</dt><dd>${esc(trend)}</dd>` : ""}
+<dt>판매 가격</dt><dd>${esc(p.price || "미공개")}</dd>
+<dt>분류</dt><dd>${esc([p.category,p.sub_category].filter(Boolean).join(" · ") || "확인 필요")}</dd></dl>
+${p.desc ? `<p>${esc(p.desc)}</p>` : ""}
+${p.highlight ? `<p class="card-highlight">${esc(p.highlight)}</p>` : ""}
+${pastSeason ? "<p>이전 시즌 실적이 포함되어 있습니다. 이번 시즌 판매량과 구분해 주세요.</p>" : p.highlight ? "<p>성과가 여러 제품에 걸쳐 집계됐을 수 있습니다. 개별 제품 실적으로 인용하기 전에 출처에서 대상과 기간을 확인해 주세요.</p>" : ""}
+${tags ? `<div class="card-kws">${tags}</div>` : ""}
+<div class="pd-source">${productSource(p)}</div>`;
+const showSaved = on => {
+save.setAttribute("aria-pressed", String(on));
+save.textContent = on ? "★ 스크랩 해제" : "☆ 스크랩";
+};
+showSaved(SCRAPS.has(id));
+save.onclick = () => {
+const on = toggleScrap(id);
+showSaved(on);
+if (!on && state.tab === "scraps") { dialog.close(); $("#scrapTabLabel").closest("button").focus(); }
+};
+dialog.showModal();
+dialog.scrollTop = 0;
+}
 function cardHTML(p) {
 const tags = (p.keywords || []).map(k => `<span class="tag-kw">${esc(k)}</span>`).join("");
 const a19 = p.age19 ? '<span class="age19">19세 이상</span>' : "";
@@ -2320,16 +2585,16 @@ const hl = p.highlight ? `<div class="card-highlight">${esc(p.highlight)}</div>`
 const ip = p.ip ? `<div class="card-ip">IP · ${esc(p.ip)}</div>` : "";
 const kws = tags ? `<div class="card-kws">${tags}</div>` : "";
 return `<article class="card" id="${esc(p.id)}" data-id="${esc(p.id)}" data-month="${p.month}" data-cat="${esc(p.category)}" data-brand="${esc(p.brand)}" data-kw="${esc((p.keywords || []).join("|"))}">` +
-`<div class="card-meta"><span class="date">${esc(p.dateLabel)}</span><span class="cat">${esc(p.category)}</span></div>` +
+`<div class="card-meta"><span class="date">${esc(releaseLabel(p))}</span><span class="cat">${esc(p.category)}</span></div>` +
 `<div class="card-brand"><span class="brand">${esc(p.brand)}</span>${a19}<button type="button" class="scrap-btn" data-scrap="${esc(p.id)}" aria-pressed="${SCRAPS.has(p.id) ? "true" : "false"}" aria-label="${esc(p.name)} 스크랩" title="스크랩 ★">★</button></div>` +
-`<h3 class="card-name">${esc(p.name)}</h3><div class="card-price">${esc(p.price)}</div>${kws}${hl}<p class="card-desc">${esc(p.desc)}</p>${ip}` +
+`<h3 class="card-name">${productLink(p)}</h3><div class="card-price">${esc(p.price)}</div>${kws}${hl}<p class="card-desc">${esc(p.desc)}</p>${ip}` +
 `<div class="card-foot"><button type="button" class="report-btn" data-report="${esc(p.id)}" title="오류 신고">오류 신고</button>` +
-`<a class="src-link" href="${esc(p.source || "#")}" target="_blank" rel="noopener" aria-label="${esc(p.name)} 출처 열기">출처 ↗</a></div></article>`;
+`${productSource(p)}</div></article>`;
 }
 function dbGateHTML() {
 return `<article class="gate-card" id="loginGateCard"><div class="gate-kicker">MEMBERS · 무료</div>` +
-`<h3 class="gate-title">무료 가입하면 ${fmt((STATS && STATS.total_products) || 4867)}건 전체 검색·필터·CSV가 바로 열려요</h3>` +
-`<p class="gate-desc">이메일 1초 로그인(비밀번호 없음 · Google 1초 로그인)이면 수록 제품 ${fmt((STATS && STATS.total_products) || 4867)}건을 서버에서 검색·정렬·필터하고 CSV로 내려받을 수 있어요.</p>` +
+`<h3 class="gate-title">무료 가입하면 전체 검색·필터·CSV가 바로 열려요</h3>` +
+`<p class="gate-desc">이메일 1초 로그인(비밀번호 없음 · Google 1초 로그인)이면 수록 제품을 서버에서 검색·정렬·필터하고 CSV로 내려받을 수 있어요.</p>` +
 `<button type="button" class="btn btn-accent gate-btn" data-authopen="1">1초 로그인하고 전체 보기 →</button></article>`;
 }
 /* v8.5: 잠금 카드는 미리보기(최대 50건)보다 결과가 많을 때(total > 50)만 표시 */
@@ -2346,7 +2611,7 @@ function emptyQueryNotice(q) {
 const s = String(q == null ? "" : q).trim();
 if (!s) return "";
 if (/2027/.test(s)) {
-return `<div class="empty-notice" id="emptyYearNotice"><strong>2027년 자료는 1월 2일부터 자동 수집됩니다</strong><span>지금은 2026년 수록 제품만 검색됩니다. 2027 시즌 일정은 캘린더에서 먼저 확인해 보세요.</span><div><button type="button" class="btn btn-dark" data-gocal="1">캘린더 보기 →</button></div></div>`;
+return `<div class="empty-notice" id="emptyYearNotice"><strong>2027년 출시 일정 확인</strong><span>제품명이나 브랜드로 검색해 주세요. 2027 시즌 일정은 캘린더에서 먼저 확인해 보세요.</span><div><button type="button" class="btn btn-dark" data-gocal="1">캘린더 보기 →</button></div></div>`;
 }
 if (/패밀리\s*마트|패밀리마트|로손|lawson|family\s*mart|일본\s*편의점|대만\s*편의점|해외/.test(s.toLowerCase())) {
 return `<div class="empty-notice" id="emptyOverseasNotice"><strong>국내 제품만 수록 · 해외 선행 데이터는 준비 중</strong><span>일본·대만 편의점 선행 데이터는 준비 중이에요. 지금은 국내 브랜드 신제품만 검색됩니다.</span></div>`;
@@ -2361,10 +2626,10 @@ const topicBtn = state.q.trim() ? `<button type="button" class="btn empty-topic-
 return `<div class="empty" id="emptyState"><b>조건에 맞는 제품이 없습니다</b>필터를 초기화하거나 다른 키워드·월을 골라 보세요.${notice}<div class="empty-reco" id="emptyReco">${recs.length ? `<span class="reco-label">혹시 이 검색어인가요?</span>` + recs.map(x => `<button type="button" class="reco-chip" data-emptyq="${esc(x)}">${esc(x)}</button>`).join("") : ""}</div><button type="button" class="btn btn-dark" data-reset="1">필터 초기화</button>${topicBtn}</div>`;
 }
 function makeCSV(list) {
-const head = ["ID","출시일","월","카테고리","브랜드","제품명","가격","핵심키워드","성과/하이라이트","특징","IP콜라보","19세이상","출처URL"];
+const head = ["ID","출시 일정","분석월","카테고리","브랜드","제품명","가격","핵심키워드","성과/하이라이트","특징","IP콜라보","19세이상","출처URL"];
 const q = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
 const rows = [head].concat(list.map(p => [
-p.id, p.dateLabel, p.month + "월", p.category, p.brand, p.name, p.price,
+p.id, p.month_basis_unknown || isCollectionMonth(p) ? "" : p.date || p.dateLabel, p.month ? p.month + "월" : "", p.category, p.brand, p.name, p.price,
 (p.keywords || []).join(" / "), p.highlight, p.desc, p.ip, p.age19 ? "19세 이상" : "", p.source
 ]));
 return rows.map(r => r.map(q).join(",")).join("\r\n");
@@ -2378,15 +2643,15 @@ const hl = p.highlight ? `<div class="card-highlight" style="display:inline-bloc
 const type = p.item_type || "신상품";
 return `<tr data-id="${esc(p.id)}">
       <td class="t-scrap col-scrap"><button type="button" class="scrap-btn${on ? " on" : ""}" data-scrap="${esc(p.id)}" aria-pressed="${on}" aria-label="${esc(p.name)} 스크랩" title="스크랩 ★">★</button></td>
-      <td class="t-date col-date">${esc(p.dateLabel)}</td>
+      <td class="t-date col-date">${esc(releaseLabel(p))}</td>
       <td class="t-cat col-cat">${esc(p.category)}</td>
       <td class="t-brand col-brand">${esc(p.brand)}${p.age19 ? ' <span class="age19">19세 이상</span>' : ""}</td>
-      <td class="t-name col-name">${esc(p.name)}</td>
+      <td class="t-name col-name">${productLink(p)}</td>
       <td class="t-price col-price">${esc(p.price)}</td>
       <td class="t-kw col-kw">${kws}</td>
       <td class="t-desc col-desc">${hl}${esc(p.desc)}</td>
       <td class="t-type col-type"><span class="itype itype-${esc(type)}">${esc(type)}</span></td>
-      <td class="col-src"><a href="${esc(p.source || "#")}" target="_blank" rel="noopener" aria-label="${esc(p.name)} 출처 열기">출처 ↗</a><button type="button" class="report-btn tbl-report" data-report="${esc(p.id)}" title="오류 신고">오류 신고</button></td>
+      <td class="col-src">${productSource(p)}<button type="button" class="report-btn tbl-report" data-report="${esc(p.id)}" title="오류 신고">오류 신고</button></td>
     </tr>`;
 }).join("");
 const body = $("#tableBody");
@@ -2397,6 +2662,40 @@ const b = ths[i], k = b.dataset.sortbtn;
 const on = (k === "date" && (state.sort === "date_asc" || state.sort === "date_desc")) || (k !== "date" && (state.sort === k + "_asc" || state.sort === k + "_desc" || state.sort === k));
 b.classList.toggle("on", on);
 }
+}
+// 출시 일정은 KST 기준이다. 지난 날짜만으로 실제 판매 여부를 단정하지 않는다.
+function isCollectionMonth(p) {
+return /^\d{4}-\d{2}$/.test(p.date) && (p.is_collection_month === true ||
+(Array.isArray(p.review_flags) && p.review_flags.some(f => /출시일미공개.*수집월/.test(String(f).replace(/\s/g,"")))));
+}
+function isScheduled(p, today) {
+if (p.month_basis_unknown || isCollectionMonth(p)) return false;
+const date = String(p.date || "");
+if (/^\d{4}-\d{2}$/.test(date)) return date > today.slice(0,7);
+return /^\d{4}-\d{2}-\d{2}$/.test(date) && date > today;
+}
+function releaseLabel(p) {
+if (isCollectionMonth(p)) return p.date.replace("-", ".") + " 수집 · 출시 미확인";
+const date = String(p.date || "");
+if (!/^\d{4}-\d{2}(-\d{2})?$/.test(date)) return p.dateLabel || "일정 미확인";
+if (p.month_basis_unknown) return date.replace("-", ".") + " 기록 · 기준 미확인";
+return date.replace(/-/g, ".") + (isScheduled(p, todayISO()) ? " 예정" : "");
+}
+function releaseBreakdown(list, total) {
+// 미리보기 일부만으로 서버 전체의 출시 연도 분포를 추산하지 않는다.
+if (!total || list.length !== total || list.some(p => !p.id) || new Set(list.map(p => p.id)).size !== total) return "";
+const groups = new Map(), today = todayISO();
+for (const p of list) {
+const key = !p.month_basis_unknown && !isCollectionMonth(p) && /^\d{4}-\d{2}(-\d{2})?$/.test(p.date) ? p.date.slice(0,4) + "년" : "미확인";
+const g = groups.get(key) || {n:0, scheduled:0};
+g.n++;
+if (isScheduled(p, today)) g.scheduled++;
+groups.set(key, g);
+}
+return "출시 연도별 수록 · " + [...groups.keys()].sort().map(year => {
+const g = groups.get(year);
+return `${year} ${fmt(g.n)}건` + (g.scheduled ? ` (예정 ${fmt(g.scheduled)}건)` : "");
+}).join(" · ");
 }
 function renderGrid() {
 const grid = $("#productGrid"); if (!grid) return;
@@ -2413,8 +2712,8 @@ const pvMode = !auth && PV_RPC_OK;                      /* v8.2 비회원 미리
 let list = [], total = 0, gate = false, loading = false, pvErr = false, previewList = false;
 if (!auth) {
 if (pvMode) {
-if (PV_LOADING && !PV_ITEMS.length) loading = true;
-else if (PV_ERR && !PV_ITEMS.length) pvErr = true;
+if (PV_LOADING) loading = true;
+else if (PV_ERR) pvErr = true;
 else { list = PV_ITEMS.slice(); total = PV_TOTAL; previewList = true; }
 DATA = list; DATA_IDS = new Set(list.map(p => p.id));
 } else if (filteredNow) { gate = true; DATA = []; DATA_IDS = new Set(); }
@@ -2446,9 +2745,9 @@ tw.hidden = !isTable;
 if (isTable) {
 const body = $("#tableBody");
 if (loading) { if (body) body.innerHTML = `<tr><td colspan="10" style="padding:26px;text-align:center;color:var(--sub)">서버에서 불러오는 중…</td></tr>`; }
-else if (gate) { if (body) body.innerHTML = `<tr><td colspan="10" style="padding:26px;text-align:center;color:var(--sub)">무료 가입하면 ${fmt((STATS && STATS.total_products) || 4867)}건 전체를 표로 검색·정렬·CSV로 내려받을 수 있어요. <button type="button" class="btn btn-accent" data-authopen="1">1초 로그인</button></td></tr>`; }
-else if (pvErr) { if (body) body.innerHTML = `<tr><td colspan="10" style="padding:26px;text-align:center;color:var(--sub)">${esc(PV_ERR)}</td></tr>`; }
-else if (auth && DB_ERR) { if (body) body.innerHTML = `<tr><td colspan="10" style="padding:26px;text-align:center;color:var(--sub)">${esc(DB_ERR)}</td></tr>`; }
+else if (gate) { if (body) body.innerHTML = `<tr><td colspan="10" style="padding:26px;text-align:center;color:var(--sub)">무료 가입하면 전체를 표로 검색·정렬·CSV로 내려받을 수 있어요. <button type="button" class="btn btn-accent" data-authopen="1">1초 로그인</button></td></tr>`; }
+else if (pvErr) { if (body) body.innerHTML = `<tr><td colspan="10" style="padding:26px;text-align:center;color:var(--sub)">${esc(PV_ERR)} <button type="button" class="btn" data-dbretry="1">다시 시도</button></td></tr>`; }
+else if (auth && DB_ERR) { if (body) body.innerHTML = `<tr><td colspan="10" style="padding:26px;text-align:center;color:var(--sub)">${esc(DB_ERR)} <button type="button" class="btn" data-dbretry="1">다시 시도</button></td></tr>`; }
 else {
 renderTable(list);
 if (!auth && body && list.length) {
@@ -2457,16 +2756,22 @@ const rest = Math.max(0, total - list.length);
 const gtxt = rest > 0 ? `나머지 ${fmt(rest)}건과 CSV 다운로드는 무료 가입(카카오·Google 1초) 후 바로 열려요.` : `CSV 다운로드와 전체 검색은 무료 가입(카카오·Google 1초) 후 바로 열려요.`;
 body.innerHTML += `<tr><td colspan="10" style="padding:18px;text-align:center;color:var(--sub)">${gtxt} <button type="button" class="btn btn-accent" data-authopen="preview">무료 가입하고 전체 보기 →</button></td></tr>`;
 } else {
-body.innerHTML += `<tr><td colspan="10" style="padding:18px;text-align:center;color:var(--sub)">무료 가입하면 ${fmt((STATS && STATS.total_products) || 4867)}건 전체를 표로 검색·정렬·CSV로 내려받을 수 있어요. <button type="button" class="btn btn-accent" data-authopen="1">1초 로그인하고 전체 보기 →</button></td></tr>`;
+body.innerHTML += `<tr><td colspan="10" style="padding:18px;text-align:center;color:var(--sub)">무료 가입하면 전체를 표로 검색·정렬·CSV로 내려받을 수 있어요. <button type="button" class="btn btn-accent" data-authopen="1">1초 로그인하고 전체 보기 →</button></td></tr>`;
 }
 }
 }
 }
+}
+const breakdown = $("#releaseBreakdown");
+if (breakdown) {
+const ready = state.month && (auth ? !DB_LOADING && !DB_ERR : previewList && !PV_LOADING && !PV_ERR);
+breakdown.textContent = ready ? releaseBreakdown(list,total) : "";
+breakdown.hidden = !breakdown.textContent;
 }
 const rc = $("#resultCount");
 if (rc) {
 if (!auth) {
-if (pvMode && PV_LOADING && !PV_ITEMS.length) rc.innerHTML = `미리보기 불러오는 중…`;
+if (pvMode && PV_LOADING) rc.innerHTML = `미리보기 불러오는 중…`;
 else if (pvMode && previewList) rc.innerHTML = `<b>총 ${fmt(total)}건</b>` + (total > list.length ? ` 중 ${fmt(list.length)}건 미리보기` : (total ? ` 전체` : ""));
 else if (pvErr) rc.innerHTML = `<b>미리보기</b>를 불러오지 못했어요`;
 else rc.innerHTML = filteredNow ? `<b>로그인 후</b> 전체 결과를 볼 수 있어요` : `<b>최신 ${fmt(total)}건</b> 미리보기`;
@@ -2474,6 +2779,12 @@ else rc.innerHTML = filteredNow ? `<b>로그인 후</b> 전체 결과를 볼 수
 }
 const _q = state.q.trim(); let _note = "";
 if (_q && LAST_SEARCH_META && LAST_SEARCH_META.q === _q.toLowerCase() && (LAST_SEARCH_META.alias || LAST_SEARCH_META.fuzzy)) _note = `<div class="search-note">‘${esc(_q)}’ — ${LAST_SEARCH_META.fuzzy ? "오타·유사어" : "별칭·유사어"} 검색으로 결과를 찾았습니다</div>`;
+if (state.preset === "proven") {
+_note += '<div class="search-note">성과 배지 외에 설명에 ‘완판’, ‘누적’ 등의 표현이 있는 제품도 검색합니다.</div>';
+}
+if (_q && state.sort === "relevance" && total > list.length && list.length) {
+_note += '<div class="search-note">화면은 불러온 제품 안에서 관련도순으로 표시합니다.' + (auth ? ' CSV는 전체 결과를 같은 기준으로 정렬합니다.' : '') + '</div>';
+}
 const rconds = $("#resultConds"); if (rconds) rconds.innerHTML = condText() + _note;
 const rb = $("#resetBtn"); if (rb) rb.disabled = !filteredNow;
 const ins = $("#insightText"); if (ins) ins.textContent = dbInsightLine();
@@ -2484,7 +2795,7 @@ else more.hidden = true;
 }
 if (csvA) {
 csvA.href = "#";
-csvA.download = `tasteon-2026-fnb-dashboard_${total}건.csv`;
+csvA.download = `tasteon-fnb-dashboard_${total}건.csv`;
 csvA.textContent = !auth ? "CSV 다운로드 (무료 가입 후)" : `CSV 다운로드 (${fmt(total)}건)`;
 csvA.classList.toggle("btn-accent", filteredNow);
 csvA.classList.toggle("btn-dark", !filteredNow);
@@ -2501,6 +2812,12 @@ if (isAuthed()) {
 const missing = ids.filter(id => !SCRAP_SNAP[id] && !SCRAP_FETCHED[id]);
 if (missing.length) { grid.innerHTML = `<div class="db-state">스크랩 제품을 불러오는 중…</div>`; await fetchScrapsByIds(missing); }
 }
+drawScrapGrid();
+}
+// 가격 갱신만으로는 상세 조회를 재요청하지 않는다.
+function drawScrapGrid() {
+const grid = $("#scrapGrid"); if (!grid) return;
+const ids = Array.from(SCRAPS);
 /* v8.9 P0-3: 스냅샷이 없어도 현재 미리보기/로드된 목록(findProduct)에서 찾아 카드로 표시 */
 const list = ids.map(id => SCRAP_SNAP[id] || SCRAP_FETCHED[id] || findProduct(id)).filter(Boolean);
 const missing = ids.filter(id => !(SCRAP_SNAP[id] || SCRAP_FETCHED[id] || findProduct(id)));
@@ -2536,7 +2853,7 @@ if (scrapCsvUrl && typeof URL !== "undefined" && URL.revokeObjectURL) URL.revoke
 const csv = "\uFEFF" + makeCSV(list);
 scrapCsvUrl = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
 a.href = scrapCsvUrl;
-a.download = `tasteon-2026-scrap_${n}건.csv`;
+a.download = `tasteon-scrap_${n}건.csv`;
 a.textContent = `스크랩 CSV 다운 (${fmt(n)}건)`;
 a.classList.toggle("disabled", list.length === 0);
 }
@@ -2560,7 +2877,7 @@ toast(nowOn ? "★ 스크랩에 담았습니다" : "스크랩에서 뺐습니다
 if (state.tab === "scraps") renderScraps();
 else {
 syncScrapUI();
-if (state.tab === "db" && state.view === "table") renderTable(DATA);
+/* 표의 스크랩 상태도 syncScrapUI에서 갱신한다. */
 }
 return nowOn;
 }
@@ -2569,6 +2886,7 @@ return nowOn;
 let dbTimer = null, pvTimer = null;
 function scheduleDbFetch() {
 clearTimeout(dbTimer); clearTimeout(pvTimer);
+++DB_REQ; ++PV_SEQ;
 if (!isAuthed()) {
 /* v8.2: 비회원은 로그인 모달로 막지 않고 search_products_preview 로 미리보기 (v8.5 최대 50건) */
 if (PV_RPC_OK) {
@@ -2581,6 +2899,7 @@ renderGrid();
 }
 return;
 }
+DB_LOADING = true;
 dbTimer = setTimeout(() => { dbFetch(false); }, 50);
 }
 async function dbFetch(append) {
@@ -2590,14 +2909,16 @@ DB_LOADING = true; DB_ERR = "";
 if (!append) { DATA = []; DB_TOTAL = 0; DB_SUMMARY = null; }
 renderGrid();
 const payload = dbPayload(append ? DATA.length : 0, PAGE);
-LAST_DB_PAYLOAD = payload;
+let resolvedPayload = payload;
 let res = await searchV2(payload);
+if (seq !== DB_REQ) return;
 let meta = { q: state.q.trim().toLowerCase(), alias: false, fuzzy: false };
 const q = state.q.trim();
 if (res && res.total === 0 && q && !state.exact && fuzzyAllowed(q)) {
-const p2 = dbPayload(append ? DATA.length : 0, PAGE); delete p2.p_q_groups; p2.p_fuzzy = true;
+const p2 = { ...payload }; delete p2.p_q_groups; p2.p_fuzzy = true;
 const res2 = await searchV2(p2);
-if (res2 && res2.total > 0) { res = res2; meta.fuzzy = true; LAST_DB_PAYLOAD = p2; }
+if (!res2) res = null;
+if (res2 && res2.total > 0) { res = res2; meta.fuzzy = true; resolvedPayload = p2; }
 }
 if (seq !== DB_REQ) return;
 if (!res) {
@@ -2605,7 +2926,10 @@ DB_LOADING = false;
 DB_ERR = "검색 결과를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.";
 renderGrid(); return;
 }
+// 같은 요청에서 확정한 목록과 다운로드 조건을 함께 갱신한다.
+LAST_DB_PAYLOAD = resolvedPayload;
 const items = res.items || [];
+if (refreshScrapPrices(items) && state.tab === "scraps") drawScrapGrid();
 if (append) DATA = DATA.concat(items); else DATA = items;
 DATA_IDS = new Set(DATA.map(p => p.id));
 DB_TOTAL = res.total || 0; DB_SUMMARY = res.summary || null; DB_LOADING = false;
@@ -2618,80 +2942,135 @@ const qq = state.q.trim();
 if (!append && qq) anTrackSearch(qq, DB_TOTAL, "db");
 renderGrid();
 }
+let csvInProgress = false;
 async function buildCsvDownload() {
-if (!isAuthed()) return;
-if (DB_LOADING) { toast("목록을 불러오는 중…"); return; }
-const total = DB_TOTAL;
-if (!total) { toast("내려받을 제품이 없습니다"); return; }
+if (!isAuthed() || csvInProgress) return;
+if (DB_LOADING || DB_ERR) { toast("목록을 다시 확인한 후 내려받아 주세요."); return; }
+const total = Number(DB_TOTAL);
+if (!Number.isSafeInteger(total) || total <= 0) { toast("내려받을 제품이 없습니다"); return; }
 const btn = $("#csvBtn");
 const base = LAST_DB_PAYLOAD || dbPayload(0, 50);
-const rows = [];
+const request = DB_REQ, token = AUTH.session.access_token;
+const rows = [], ids = new Set();
+const rankQuery = state.sort === "relevance" ? state.q.trim() : "";
+csvInProgress = true;
+try {
+// 검색 결과에 이미 표시된 행은 내려받기 시작 시점의 값과도 일치해야 한다.
+const signature = item => JSON.stringify([makeCSV([item]),item.price_krw ?? null]);
+const visible = new Map(DATA.map(item => [String(item?.id ?? "").trim(), signature(item)]));
+if (!visible.size || visible.size !== DATA.length || visible.has("")) {
+toast("표시된 제품 정보를 다시 검색해 주세요.");
+return;
+}
 for (let off = 0; off < total; off += 50) {
 const payload = Object.assign({}, base, { p_limit: 50, p_offset: off });
 const r = await searchV2(payload);
-if (!r) { toast("CSV를 만들지 못했어요. 다시 시도해 주세요"); renderGrid(); return; }
-(r.items || []).forEach(p => rows.push(p));
-if (btn) btn.textContent = `CSV 준비 중… ${fmt(Math.min(rows.length, total))} / ${fmt(total)}`;
-if (!(r.items || []).length) break;
+if (request !== DB_REQ || !isAuthed() || token !== AUTH.session.access_token ||
+    !r || Number(r.total) !== total || !Array.isArray(r.items) || r.items.length !== Math.min(50, total - off)) {
+toast("목록이 변경되었거나 일부 결과가 누락되어 저장을 중단했어요. 다시 시도해 주세요.");
+return;
 }
-try {
-const csv = "\uFEFF" + makeCSV(rows);
+for (const item of r.items) {
+const id = String(item?.id ?? "").trim();
+if (!id || ids.has(id)) { toast("제품 번호가 없거나 중복되어 저장을 중단했어요."); return; }
+if (visible.has(id) && visible.get(id) !== signature(item)) {
+toast("제품 정보가 변경되어 저장을 중단했어요. 다시 검색한 뒤 내려받아 주세요.");
+return;
+}
+ids.add(id);
+rows.push(item);
+}
+if (btn) btn.textContent = `CSV 준비 중… ${fmt(rows.length)} / ${fmt(total)}`;
+}
+// 관련도순은 화면에서 재정렬되므로 순서와 무관하게 이미 본 제품이 빠졌는지 확인한다.
+if (Array.from(visible.keys()).some(id => !ids.has(id))) {
+toast("표시된 제품과 내려받을 목록이 달라 저장을 중단했어요. 다시 검색해 주세요.");
+return;
+}
+const csv = "\uFEFF" + makeCSV(rankQuery ? sortByRelevance(rows, rankQuery) : rows);
 const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-const a = document.createElement("a"); a.href = url; a.download = `tasteon-2026-fnb-dashboard_${rows.length}건.csv`;
+const a = document.createElement("a"); a.href = url; a.download = `tasteon-fnb-dashboard_${rows.length}건.csv`;
 if (document.body && document.body.appendChild) document.body.appendChild(a);
 if (a.click) a.click();
 if (document.body && document.body.removeChild) document.body.removeChild(a);
 setTimeout(() => { try { if (URL.revokeObjectURL) URL.revokeObjectURL(url); } catch (err) {} }, 4000);
 trackEvent("feature_use", { feature: "csv" });
 toast(`CSV ${fmt(rows.length)}건을 내려받았습니다`);
-} catch (err) { toast("CSV 저장에 실패했어요"); }
-renderGrid();
+} catch (err) { toast("CSV 저장에 실패했어요. 다시 시도해 주세요."); }
+finally { csvInProgress = false; renderGrid(); }
 }
 
 /* ---------------- 월간 스냅샷 리포트 (실시간 자동 계산) ---------------- */
-function decStats() {
+function decStats(month = 12) {
 const s = STATS || {};
-const ps = ((s.price_stats_by_month || {})["12"]) || {};
+const ps = ((s.price_stats_by_month || {})[month]) || {};
+const sample = s.release_evidence?.plain_price_by_month?.[month];
+const plain = !!sample && Number.isInteger(sample.total) && sample.total === s.by_month?.[month] &&
+    Number.isInteger(sample.listed) && sample.listed === ps.priced && sample.listed <= sample.total &&
+    Number.isInteger(sample.n) && sample.n >= 0 && sample.n <= sample.listed &&
+    (sample.n === 0 ? sample.avg === null && sample.median === null :
+     [sample.avg,sample.median].every(v => Number.isSafeInteger(v) && v > 0));
+const metrics = plain ? sample : ps;
+const badges = s.by_month_highlight?.[month];
+const validBadges = Number.isSafeInteger(badges) && badges >= 0 && badges <= s.by_month?.[month];
+const examples = Array.isArray(s.recent_highlights) ? s.recent_highlights.filter(p =>
+    typeof p?.highlight === "string" && p.highlight.trim() && /^\d{4}-(0[1-9]|1[0-2])(?:-\d{2})?$/.test(p.date) &&
+    Number(p.date.slice(5,7)) === Number(month)) : null;
 return {
-count: (s.by_month || {})["12"] || 0,
-brandCount: (s.brands || []).filter(b => ((b.monthly || [])[11] || 0) > 0).length,
-median: ps.median == null ? null : ps.median, avg: ps.avg == null ? null : ps.avg, priced: ps.priced || 0,
-highlight: (s.by_month_highlight || {})["12"] || 0, age19: (s.by_month_age19 || {})["12"] || 0,
-topBrands: ((s.top_brands_by_month || {})["12"] || []).map(x => [x.brand, x.count]),
-kc: (s.by_month_keyword || {})["12"] || {}, cc: (s.by_month_category || {})["12"] || {},
-highlights: s.recent_highlights || []
+count: (s.by_month || {})[month] || 0,
+brandCount: (s.brands || []).filter(b => ((b.monthly || [])[month-1] || 0) > 0).length,
+median: metrics.median ?? null, avg: metrics.avg ?? null, priced: ps.priced || 0,
+priceBasis: plain ? "plain" : "mixed", sample: plain ? sample.n : ps.priced || 0,
+highlight: validBadges ? badges : null, age19: (s.by_month_age19 || {})[month] || 0,
+topBrands: ((s.top_brands_by_month || {})[month] || []).map(x => [x.brand, x.count]),
+kc: (s.by_month_keyword || {})[month] || {}, cc: (s.by_month_category || {})[month] || {},
+highlights: examples
 };
 }
 function monthlySummaryText() {
-const d = decStats();
+const month = state.reportMonth;
+const d = decStats(month);
 const topB = d.topBrands.slice(0, 5).map(([b,n]) => `${b} ${fmt(n)}`).join(" / ");
 const topK = KW.slice().sort((a,b) => (d.kc[b]||0)-(d.kc[a]||0)).slice(0, 5).map(k => `${KW_META[KW_INDEX[k]].short} ${fmt(d.kc[k]||0)}`).join(" / ");
 return [
-"[TASTE ON] 2026년 12월 월간 스냅샷",
-`· 출시 ${fmt(d.count)}건 · 브랜드 ${d.brandCount}개 · 중앙값 ${d.median === null ? "-" : fmt(d.median) + "원"} · 성과 배지 ${fmt(d.highlight)}건 · 19+ ${fmt(d.age19)}건`,
+`[TASTE ON] ${month}월 수록 현황 (전체 연도)`,
+`· 수록 ${fmt(d.count)}건 · 브랜드 ${d.brandCount}개 · 중앙값(${d.priceBasis==="plain" ? "신상품 단일 금액" : "행사·범위 등 혼합"} ${fmt(d.sample)}건) ${d.median === null ? "-" : fmt(d.median) + "원"} · 성과 문구 수록 ${d.highlight == null ? "집계 미확인" : fmt(d.highlight) + "건"} (실적 발생월과 다를 수 있음) · 19+ ${fmt(d.age19)}건`,
 `· TOP 브랜드: ${topB}`,
 `· TOP 키워드: ${topK}`
 ].join("\n");
 }
 function renderMonthlyReport() {
 if (!STATS) return;
-const d = decStats();
+const month = state.reportMonth;
+const d = decStats(month);
+$("#reportMonth").value = String(month);
+$("#decProducts").textContent = month + "월 수록 제품 보기";
+document.querySelectorAll("[data-report-month]").forEach(el => { el.textContent = month; });
 const lead = $("#monthlyLead");
-if (lead) lead.innerHTML = `<b>12월 한 달(2026.12.01—12.31)</b> ${fmt(STATS.total_products)}건 DB에 수록된 신제품은 <b>${fmt(d.count)}건</b>, <b>${d.brandCount}개 브랜드</b>입니다. 가격 표기 기준 중앙값은 <b>${d.median === null ? "-" : fmt(d.median) + "원"}</b>, 성과 배지 <b>${fmt(d.highlight)}건</b>, 19세 이상 <b>${fmt(d.age19)}건</b>, 가장 많이 등장한 브랜드는 <b>${esc(d.topBrands[0] ? d.topBrands[0][0] : "-")}(${fmt(d.topBrands[0] ? d.topBrands[0][1] : 0)}건)</b>입니다.`;
+const days = Object.entries(STATS.by_date || {}).filter(([day]) => /^2026-\d{2}-\d{2}$/.test(day) && Number(day.slice(5,7)) === month);
+const today = todayISO();
+const scheduled = days.reduce((sum, [day,n]) => sum + (day > today ? Number(n) : 0), 0);
+const dayNote = days.length
+    ? ` 2026년 ${month}월 달력에는 일자가 있는 <b>${fmt(days.reduce((sum, [,n]) => sum + Number(n), 0))}건</b>이 표시됩니다.${scheduled ? " 오늘(KST) 이후 예정 " + fmt(scheduled) + "건을 포함합니다." : ""}`
+    : " 해당 월의 2026년 일자별 자료를 확인할 수 없습니다.";
+const priceNote = d.priceBasis==="plain"
+    ? `신상품 중 한 가지 금액만 적힌 ${fmt(d.sample)}건으로 계산했습니다. 단품 정상가나 시장 전체를 대표하지 않습니다.`
+    : "행사가·할인액·범위가 섞인 참고값으로 정상가 비교에는 적합하지 않습니다.";
+if (lead) lead.innerHTML = `수록월이 ${month}월인 제품은 <b>${fmt(d.count)}건</b>, <b>${d.brandCount}개 브랜드</b>입니다. 실제 출시 연월이 다르거나 미확인인 기록도 포함합니다.${dayNote} 가격 표기 ${fmt(d.priced)}건(${d.count ? (100*d.priced/d.count).toFixed(1)+"%" : "산출 보류"})입니다. ${priceNote} 중앙값은 <b>${d.median === null ? "-" : fmt(d.median) + "원"}</b>, 성과 배지 <b>${fmt(d.highlight)}건</b>, 19세 이상 <b>${fmt(d.age19)}건</b>, 가장 많이 등장한 브랜드는 <b>${esc(d.topBrands[0] ? d.topBrands[0][0] : "-")}(${fmt(d.topBrands[0] ? d.topBrands[0][1] : 0)}건)</b>입니다.`;
 const kpis = $("#monthlyKpis");
 if (kpis) kpis.innerHTML = [
-["12월 출시 제품", `${fmt(d.count)}<small>건</small>`, "2026.12 수록분"],
-["참여 브랜드", `${d.brandCount}<small>개</small>`, "12월 신제품 기준"],
-["성과 배지", `${fmt(d.highlight)}<small>건</small>`, "완판·돌파·누적 판매"],
+[`${month}월 수록 제품`, `${fmt(d.count)}<small>건</small>`, "전체 연도 기준"],
+["참여 브랜드", `${d.brandCount}<small>개</small>`, `${month}월 수록 기준`],
+["성과 배지", d.highlight == null ? "미확인" : `${fmt(d.highlight)}<small>건</small>`, "성과 문구가 있는 수록 건수"],
 ["19세 이상", `${fmt(d.age19)}<small>건</small>`, "주류·논알코올"],
-["중앙값 가격", d.median === null ? "-" : `${fmt(d.median)}<small>원</small>`, `가격 표기 ${fmt(d.priced)}건`],
-["평균 가격", d.avg === null ? "-" : `${fmt(d.avg)}<small>원</small>`, "미공개 제외"]
+["중앙값 가격", d.median === null ? "-" : `${fmt(d.median)}<small>원</small>`, `가격 표본 ${fmt(d.sample)}건`],
+["평균 가격", d.avg === null ? "-" : `${fmt(d.avg)}<small>원</small>`, d.priceBasis==="plain" ? "신상품 단일 금액" : "행사·범위 등 혼합"]
 ].map(([k,v,s]) => `<div class="rep-stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
 
 const topB = d.topBrands.slice(0, 8);
 const maxB = topB.length ? topB[0][1] : 1;
 const mBrands = $("#monthlyBrands");
-if (mBrands) mBrands.innerHTML = topB.map(([b, n]) => { const dl = rankDelta(b); return `<div class="mini-bar-row"><span class="mini-bar-name">${esc(b)}</span><span class="mini-bar-track"><span class="mini-bar-fill" style="width:${(n/maxB*100).toFixed(1)}%"></span></span><span class="mini-bar-n">${fmt(n)} <em>· ${(n/(d.count||1)*100).toFixed(1)}%</em>${dl ? `<span class="rk-badge ${dl.dir}">${esc(dl.text)}</span>` : ""}</span></div>`; }).join("") || `<div class="mini-row">12월 브랜드 데이터가 없습니다.</div>`;
+if (mBrands) mBrands.innerHTML = topB.map(([b, n]) => { const dl = month === 12 ? rankDelta(b) : null; return `<div class="mini-bar-row"><span class="mini-bar-name">${esc(b)}</span><span class="mini-bar-track"><span class="mini-bar-fill" style="width:${(n/maxB*100).toFixed(1)}%"></span></span><span class="mini-bar-n">${fmt(n)} <em>· ${(n/(d.count||1)*100).toFixed(1)}%</em>${dl ? `<span class="rk-badge ${dl.dir}">${esc(dl.text)}</span>` : ""}</span></div>`; }).join("") || `<div class="mini-row">${month}월 브랜드 데이터가 없습니다.</div>`;
 
 const topK = KW.slice().sort((a,b) => (d.kc[b]||0)-(d.kc[a]||0) || a.localeCompare(b, "ko"));
 const maxK = d.kc[topK[0]] || 1;
@@ -2702,11 +3081,19 @@ const mCats = $("#monthlyCats");
 if (mCats) mCats.innerHTML = CATS.map(c => { const n = d.cc[c] || 0; return `<div class="mini-bar-row"><span class="mini-bar-name">${esc(c)}</span><span class="mini-bar-track"><span class="mini-bar-fill" style="width:${(n/(d.count||1)*100).toFixed(1)}%"></span></span><span class="mini-bar-n">${(n/(d.count||1)*100).toFixed(1)}% <em>· ${fmt(n)}건</em></span></div>`; }).join("");
 
 const mHl = $("#monthlyHighlights");
-if (mHl) mHl.innerHTML = d.highlights.map(p => `<div class="mini-hl-row"><div class="mh-l"><b>${esc(p.brand)}</b> · ${esc(p.name)}</div><span class="mh-badge">${esc(p.highlight)}</span></div>`).join("") || `<div class="mini-row">12월 성과 배지 항목이 없습니다.</div>`;
+if (mHl) {
+const countText = d.highlight == null ? "배지 건수 미확인" : `성과 문구 ${fmt(d.highlight)}건`;
+const exampleText = d.highlights == null ? "최근 사례 자료 미제공" :
+    d.highlights.length ? `표기 일정이 ${month}월인 최근 사례 ${fmt(d.highlights.length)}건` :
+    `최근 미리보기에 ${month}월 일정 사례 없음`;
+mHl.innerHTML = `<p class="search-note">${month}월 수록 기준 · ${countText}<br>${exampleText}</p>` +
+    (d.highlights || []).map(p => `<div class="mini-hl-row"><div class="mh-l"><b>${esc(p.brand)}</b> · ${esc(p.name)}</div><span class="mh-badge">${esc(p.highlight)}</span></div>`).join("") +
+    '<p class="search-note">실적 집계 기간은 수록월과 다를 수 있습니다. 여러 제품의 합산 실적이나 이전 시즌 기록도 포함될 수 있습니다.</p>';
+}
 
-const latest = PREVIEW.slice(0, 10);
+const latest = PREVIEW.filter(p => String(p.date || "").slice(5,7) === String(month).padStart(2,"0")).slice(0, 10);
 const mLatest = $("#monthlyLatest");
-if (mLatest) mLatest.innerHTML = latest.map(p => `<div class="mini-row"><div class="mr-l"><b>${esc(p.name)}</b><span>${esc(p.brand)} · ${esc(p.category)}${p.age19 ? " · 19세 이상" : ""}</span></div><div class="mr-r">${esc(p.dateLabel)}<br>${esc(p.price)}</div></div>`).join("");
+if (mLatest) mLatest.innerHTML = latest.map(p => `<div class="mini-row"><div class="mr-l"><b>${esc(p.name)}</b><span>${esc(p.brand)} · ${esc(p.category)}${p.age19 ? " · 19세 이상" : ""}</span></div><div class="mr-r">${esc(releaseLabel(p))}<br>${esc(p.price)}</div></div>`).join("") || `<div class="mini-row">최신 미리보기에 ${month}월 제품이 없습니다.</div>`;
 }
 /* ---------------- 🔒 Lab (관리자 전용 · 일본·대만 선행 레이더) ----------------
 · 탭·패널은 관리자 계정 Supabase 로그인 상태에서만 노출된다.
@@ -2722,16 +3109,23 @@ if (!isAuthed()) { LAB_ADMIN_OK = false; LAB_ADMIN_TOKEN = ""; refreshLabTab(); 
 const tok = AUTH.session.access_token;
 if (LAB_ADMIN_TOKEN === tok) return LAB_ADMIN_OK;
 LAB_ADMIN_TOKEN = tok;
+LAB_ADMIN_OK = false;
+refreshLabTab();
 try {
 const r = await sbRpc("is_admin", {}, true);
+if (LAB_ADMIN_TOKEN !== tok || AUTH.session?.access_token !== tok) return false;
 LAB_ADMIN_OK = !!(r && r.ok && r.data === true);
-} catch (err) { LAB_ADMIN_OK = false; }
+if (!r?.ok) LAB_ADMIN_TOKEN = "";
+} catch (err) {
+if (LAB_ADMIN_TOKEN !== tok || AUTH.session?.access_token !== tok) return false;
+LAB_ADMIN_TOKEN = ""; LAB_ADMIN_OK = false;
+}
 refreshLabTab();
 if (LAB_ADMIN_OK && typeof location !== "undefined" && /[#&]tab=lab/.test(location.hash || "") && state.tab !== "lab") setTab("lab");
 return LAB_ADMIN_OK;
 }
 function isLabAdmin() {
-return !!(isAuthed() && LAB_ADMIN_OK);
+return !!(isAuthed() && LAB_ADMIN_OK && LAB_ADMIN_TOKEN === AUTH.session.access_token);
 }
 function refreshLabTab() {
 const on = isLabAdmin();
@@ -2739,23 +3133,25 @@ const btn = $("#labTabBtn");
 if (btn) btn.hidden = !on;
 if (!on) {
 /* 로그아웃 시 Lab 데이터(선행 레이더 + 운영 대시보드) 즉시 비움 */
-LAB.rows = null; LAB.loaded = false; LAB.error = "";
+LAB.rows = null; LAB.loading = false; LAB.loaded = false; LAB.error = "";
 LAB_OPS.an = null; LAB_OPS.fb = null; LAB_OPS.st = null; LAB_OPS.anLoaded = false; LAB_OPS.fbLoaded = false; LAB_OPS.stLoaded = false;
 LAB_OPS.anLoading = false; LAB_OPS.fbLoading = false; LAB_OPS.stLoading = false; LAB_OPS.anError = ""; LAB_OPS.fbError = ""; LAB_OPS.stError = "";
-renderLabOps();
+renderLab(); renderLabOps();
 }
 if (!on && state.tab === "lab") { state.tab = "home"; applyTabVisibility(); syncHash(); }
 }
 async function loadLabRadar(force) {
 if (!isLabAdmin() || LAB.loading) return false;
 if (LAB.loaded && !force) return true;
+const tok = AUTH.session.access_token;
 LAB.loading = true; LAB.error = "";
 renderLab();
 try {
 const res = await authFetch("/rest/v1/" + LAB_TABLE + "?select=*&order=release_date.desc", { token: AUTH.session.access_token });
+if (!isLabAdmin() || LAB_ADMIN_TOKEN !== tok) return false;
 if (res && res.ok && Array.isArray(res.data)) { LAB.rows = res.data; LAB.loaded = true; LAB.error = ""; }
 else { LAB.error = "서버에서 데이터를 불러오지 못했어요 (" + ((res && res.status) || "network") + ")"; }
-} catch (err) { LAB.error = "네트워크 연결을 확인한 뒤 다시 시도해 주세요"; }
+} catch (err) { if (!isLabAdmin() || LAB_ADMIN_TOKEN !== tok) return false; LAB.error = "네트워크 연결을 확인한 뒤 다시 시도해 주세요"; }
 LAB.loading = false;
 renderLab();
 return LAB.loaded;
@@ -2799,7 +3195,7 @@ const flag = r.country === "JP" ? "🇯🇵" : (r.country === "TW" ? "🇹🇼" 
 const st = String(r.kr_status || "");
 const stCls = st === "한국 미출시" ? " unlisted" : (st === "유사 제품 존재" ? " similar" : (st === "국내 출시 확인" ? " listed" : ""));
 const kws = (r.keywords || []).map(k => '<span class="tag-kw">' + esc(k) + '</span>').join("");
-const src = r.source_url ? '<a class="src-link" href="' + esc(r.source_url) + '" target="_blank" rel="noopener" aria-label="' + esc(r.name_ko || r.name_orig) + ' 출처 열기">출처 ↗</a>' : "";
+const src = productSource({source:r.source_url,name:r.name_ko || r.name_orig || "제품"});
 const a19 = r.age19 ? '<span class="age19">19세 이상</span>' : "";
 return '<article class="card lab-card" data-labid="' + esc(r.id) + '" data-labcountry="' + esc(r.country) + '" data-labchain="' + esc(r.channel) + '">'
 + '<div class="card-meta"><span class="date">' + esc(r.release_date || "출시일 미정") + '</span><span class="cat">' + flag + ' ' + esc(labChainShort(r.channel)) + '</span></div>'
@@ -2875,7 +3271,7 @@ return `<div class="lab-op-kpis">`
 + `<div class="lab-op-kpi"><span>해외 선행 레이더</span><b>${num(ov.total)}</b><i>🇯🇵 ${num(ov.jp)} · 🇹🇼 ${num(ov.tw)} · 한국 미출시 ${num(ov.kr_unreleased)}</i></div>`
 + `</div>`
 + `<div class="lab-op-funnel">`
-+ `<div class="lab-op-row"><span>자동 수집 마지막 성공 (KST)</span><b>${esc(kk(c.last_success_kst))}</b></div>`
++ `<div class="lab-op-row"><span>전체 작업 중 마지막 성공 (KST)</span><b>${esc(kk(c.last_success_kst))}</b></div>`
 + `<div class="lab-op-row"><span>마지막 시도</span><b>${esc(stMap[c.last_status] || c.last_status || "—")}</b><i>${esc(kk(c.last_attempt_kst))}${c.last_job ? " · " + esc(c.last_job) : ""}</i></div>`
 + jobRows
 + `</div>`
@@ -2960,29 +3356,32 @@ const jobs = [];
 if (!LAB_OPS.stLoaded && !LAB_OPS.stLoading) {
 LAB_OPS.stLoading = true;
 jobs.push(authFetch("/rest/v1/ops_status?id=eq.1&select=payload,updated_at", { token: tok }).then(function(r) {
+if (!isLabAdmin() || LAB_ADMIN_TOKEN !== tok) return;
 LAB_OPS.stLoading = false;
 if (r && r.ok && Array.isArray(r.data) && r.data[0] && r.data[0].payload) { LAB_OPS.st = r.data[0].payload; LAB_OPS.stLoaded = true; LAB_OPS.stError = ""; }
 else LAB_OPS.stError = "서버에서 운영 현황을 불러오지 못했어요 (" + ((r && r.status) || "network") + ")";
 renderLabOps();
-}).catch(function() { LAB_OPS.stLoading = false; LAB_OPS.stError = "네트워크 연결을 확인한 뒤 다시 시도해 주세요"; renderLabOps(); }));
+}).catch(function() { if (!isLabAdmin() || LAB_ADMIN_TOKEN !== tok) return; LAB_OPS.stLoading = false; LAB_OPS.stError = "네트워크 연결을 확인한 뒤 다시 시도해 주세요"; renderLabOps(); }));
 }
 if (!LAB_OPS.anLoaded && !LAB_OPS.anLoading) {
 LAB_OPS.anLoading = true;
 jobs.push(authFetch("/rest/v1/rpc/get_analytics_summary", { method: "POST", token: tok, body: { p_days: 7 } }).then(function(r) {
+if (!isLabAdmin() || LAB_ADMIN_TOKEN !== tok) return;
 LAB_OPS.anLoading = false;
 if (r && r.ok && r.data && typeof r.data === "object") { LAB_OPS.an = r.data; LAB_OPS.anLoaded = true; LAB_OPS.anError = ""; }
 else LAB_OPS.anError = "서버에서 통계를 불러오지 못했어요 (" + ((r && r.status) || "network") + ")";
 renderLabOps();
-}).catch(function() { LAB_OPS.anLoading = false; LAB_OPS.anError = "네트워크 연결을 확인한 뒤 다시 시도해 주세요"; renderLabOps(); }));
+}).catch(function() { if (!isLabAdmin() || LAB_ADMIN_TOKEN !== tok) return; LAB_OPS.anLoading = false; LAB_OPS.anError = "네트워크 연결을 확인한 뒤 다시 시도해 주세요"; renderLabOps(); }));
 }
 if (!LAB_OPS.fbLoaded && !LAB_OPS.fbLoading) {
 LAB_OPS.fbLoading = true;
 jobs.push(authFetch("/rest/v1/user_feedback?select=*&order=created_at.desc&limit=20", { token: tok }).then(function(r) {
+if (!isLabAdmin() || LAB_ADMIN_TOKEN !== tok) return;
 LAB_OPS.fbLoading = false;
 if (r && r.ok && Array.isArray(r.data)) { LAB_OPS.fb = r.data; LAB_OPS.fbLoaded = true; LAB_OPS.fbError = ""; }
 else LAB_OPS.fbError = "서버에서 제보·문의를 불러오지 못했어요 (" + ((r && r.status) || "network") + ")";
 renderLabOps();
-}).catch(function() { LAB_OPS.fbLoading = false; LAB_OPS.fbError = "네트워크 연결을 확인한 뒤 다시 시도해 주세요"; renderLabOps(); }));
+}).catch(function() { if (!isLabAdmin() || LAB_ADMIN_TOKEN !== tok) return; LAB_OPS.fbLoading = false; LAB_OPS.fbError = "네트워크 연결을 확인한 뒤 다시 시도해 주세요"; renderLabOps(); }));
 }
 renderLabOps();
 if (jobs.length) { try { await Promise.all(jobs); } catch (err) {} }
@@ -2992,6 +3391,9 @@ return true;
 
 /* ---------------- 탭 & URL 해시 ---------------- */
 function applyTabVisibility() {
+closeProductDetail();
+const tip = $("#tip");
+if (tip) tip.hidden = true;
 TABS.forEach(t => {
 const el = $("#tab-" + t);
 if (!el) return;
@@ -3024,10 +3426,11 @@ if (el.style) el.style.display = on ? "block" : "none";
 function scrollTop(smooth) {
 try {
 if (typeof window === "undefined" || !window.scrollTo) return;
-if (smooth) window.scrollTo({ top: 0, behavior: "smooth" }); else window.scrollTo(0, 0);
+window.scrollTo({ top: 0, left: 0, behavior: smooth ? "smooth" : "instant" });
 } catch (err) { try { window.scrollTo(0, 0); } catch (e2) {} }
 }
 function setTab(tab, opts) {
+clearTimeout(searchTimer);
 if (tab === "lab" && !isLabAdmin()) tab = "home";
 if (TABS.indexOf(tab) < 0) tab = "home";
 const tabChanged = state.tab !== tab;
@@ -3046,11 +3449,13 @@ if (tab === "calendar") trackEvent("feature_use", { feature: "calendar" });
 else if (tab === "charts") trackEvent("feature_use", { feature: "analytics" });
 }
 if (!opts || opts.scroll !== false) scrollTop(false);
-syncHash();
+syncHash(tabChanged);
 }
 function serializeHash() {
 const parts = ["tab=" + state.tab];
 if (state.tab === "report" && state.repTab !== "annual") parts.push("rt=" + state.repTab);
+if (state.reportMonth && state.reportMonth !== 12) parts.push("rm=" + state.reportMonth);
+if (state.releaseYear) parts.push("yr=" + state.releaseYear);
 if (state.month) parts.push("m=" + state.month);
 if (state.dateFrom) parts.push("from=" + state.dateFrom);
 if (state.dateTo) parts.push("to=" + state.dateTo);
@@ -3066,7 +3471,7 @@ if (state.noAlcohol) parts.push("na=1");
 if (state.subcat) parts.push("sc=" + encodeURIComponent(state.subcat));
 if (state.itemType) parts.push("it=" + encodeURIComponent(state.itemType));
 if (state.view !== defaultView()) parts.push("v=" + encodeURIComponent(state.view));
-if (state.sort !== "date_asc") parts.push("s=" + encodeURIComponent(state.sort));
+if (state.sort !== "date_asc" || SORT_MANUAL) parts.push("s=" + encodeURIComponent(state.sort));
 if (CMP.a !== CMP_DEFAULT.a || CMP.b !== CMP_DEFAULT.b) {
 parts.push("c1=" + encodeURIComponent(CMP.a));
 parts.push("c2=" + encodeURIComponent(CMP.b));
@@ -3081,7 +3486,7 @@ if (h.indexOf("=") < 0) {
 const legacy = { explore:"db", charts:"charts", timeline:"home", lifespan:"charts", compare:"charts", report:"report", scraps:"scraps", overview:"home", home:"home", calendar:"calendar" };
 return legacy[h] ? { tab: legacy[h] } : null;
 }
-const out = { tab:"home", repTab:"annual", month:null, dateFrom:null, dateTo:null, keywords:[], category:null, brand:"", price:null, q:"", season:null, preset:null, noAlcohol:false, view:null, sort:"date_asc", sortExplicit:false, cmpA:null, cmpB:null, subcat:null, itemType:null, exact:false };
+const out = { tab:"home", repTab:"annual", reportMonth:12, month:null, releaseYear:null, dateFrom:null, dateTo:null, keywords:[], category:null, brand:"", price:null, q:"", season:null, preset:null, noAlcohol:false, view:null, sort:"date_asc", sortExplicit:false, cmpA:null, cmpB:null, subcat:null, itemType:null, exact:false };
 h.split("&").forEach(pair => {
 const eq = pair.indexOf("=");
 if (eq < 0) return;
@@ -3090,7 +3495,9 @@ let v = "";
 try { v = decodeURIComponent(pair.slice(eq + 1)); } catch (err) { v = pair.slice(eq + 1); }
 if (k === "tab") { if (TABS.indexOf(v) >= 0) out.tab = v; }
 else if (k === "rt") { if (REP_TABS.indexOf(v) >= 0) out.repTab = v; }
-else if (k === "m") { const n = Number(v); if (n >= 1 && n <= 12) out.month = n; }
+else if (k === "rm" && /^(?:[1-9]|1[0-2])$/.test(v)) out.reportMonth = Number(v);
+else if (k === "m") { const n = Number(v); if (Number.isInteger(n) && n >= 1 && n <= 12) out.month = n; }
+else if (k === "yr") out.releaseYear = validReleaseYear(v);
 else if (k === "from") { if (/^\d{4}-\d{2}-\d{2}$/.test(v)) out.dateFrom = v; }
 else if (k === "to") { if (/^\d{4}-\d{2}-\d{2}$/.test(v)) out.dateTo = v; }
 else if (k === "k") { out.keywords = v ? v.split("|").filter(s => KW.indexOf(s) >= 0) : []; }
@@ -3118,6 +3525,8 @@ clearTimeout(searchTimer);
 if ("tab" in h) state.tab = h.tab;
 if (state.tab === "lab" && !isLabAdmin()) state.tab = "home";
 if ("repTab" in h) state.repTab = h.repTab;
+state.reportMonth = h.reportMonth || 12;
+state.releaseYear = h.dateFrom || h.dateTo ? null : validReleaseYear(h.releaseYear);
 if ("month" in h) state.month = h.month;
 if ("dateFrom" in h) state.dateFrom = h.dateFrom;
 if ("dateTo" in h) state.dateTo = h.dateTo;
@@ -3128,7 +3537,7 @@ if ("price" in h) state.price = h.price;
 if ("q" in h) state.q = h.q;
 if ("exact" in h) state.exact = !!h.exact;
 if ("season" in h) state.season = h.season;
-if ("preset" in h) state.preset = h.preset;
+if ("preset" in h) state.preset = h.preset === "recent" ? null : h.preset;
 if ("noAlcohol" in h) state.noAlcohol = h.noAlcohol;
 if ("subcat" in h) state.subcat = h.subcat;
 if ("itemType" in h) state.itemType = h.itemType;
@@ -3139,8 +3548,8 @@ SORT_MANUAL = false;
 if (h.q && String(h.q).trim()) { if (!h.sortExplicit) state.sort = "relevance"; }
 else if (state.sort === "relevance") state.sort = "date_asc";
 if (h.sortExplicit && h.sort && h.sort !== "relevance") SORT_MANUAL = true;
-if (h.cmpA) CMP.a = h.cmpA;
-if (h.cmpB) CMP.b = h.cmpB;
+CMP.a = h.cmpA || CMP_DEFAULT.a;
+CMP.b = h.cmpB || CMP_DEFAULT.b;
 state.limit = PAGE;
 const inp = $("#searchInput"); if (inp) inp.value = state.q;
 renderAll();
@@ -3153,17 +3562,19 @@ else if (state.tab === "calendar") renderCalendar();
 else if (state.tab === "lab") { renderLab(); if (isLabAdmin() && !LAB.loaded && !LAB.loading) loadLabRadar(false); if (isLabAdmin()) loadLabOps(false); }
 return true;
 }
-function syncHash() {
+function syncHash(push = false) {
 try {
 if (typeof history === "undefined" || !history.replaceState || typeof location === "undefined") return;
 const base = location.pathname + location.search;
 const next = base + serializeHash();
-if (base + (location.hash || "") !== next) history.replaceState(null, "", next);
+if (base + (location.hash || "") === next) return;
+if (push && history.pushState) history.pushState(null, "", next);
+else history.replaceState(null, "", next);
 } catch (err) {}
 }
 
 /* ---------------- renderAll / setState / reset ---------------- */
-function renderAll() {
+function renderAll(skipHash = false) {
 const inp = $("#searchInput");
 if (inp && inp.value !== state.q) inp.value = state.q;
 const hinp = $("#heroSearchInput");
@@ -3180,19 +3591,26 @@ updateChips();
 renderPinBar();
 renderActiveChips();
 scheduleDbFetch();
-syncHash();
+if (!skipHash) syncHash();
+}
+// 전체 통계에서 이동할 때 기존 DB의 세부 조건을 섞지 않는다.
+function openChartProducts(filters) {
+setState(Object.assign({
+month:null, releaseYear:null, dateFrom:null, dateTo:null, keywords:[], category:null, brand:"", price:null,
+q:"", preset:null, season:null, itemType:null, subcat:null, noAlcohol:false, exact:false
+}, filters), {tab:"db", scrollTo:true});
 }
 function setState(patch, opts) {
-/* v7.2: 기간 필터(dateFrom/dateTo) — 다른 필터를 바꾸면 기간 필터는 풀리고, 기간을 세우면 월 필터는 풀린다 */
+/* 기간 안에서 검색·브랜드·상세 조건을 좁힌다. 월·계절 선택은 기존 기간을 대체한다. */
 const hasDatePatch = ("dateFrom" in patch) || ("dateTo" in patch);
-if (!hasDatePatch && ("month" in patch || "keywords" in patch || "category" in patch || "brand" in patch || "price" in patch || "preset" in patch || "q" in patch || "subcat" in patch || "itemType" in patch || "season" in patch || "noAlcohol" in patch)) {
-if (state.dateFrom || state.dateTo) patch = Object.assign({}, patch, { dateFrom: null, dateTo: null });
+if (!hasDatePatch && ("month" in patch || "season" in patch) && (state.dateFrom || state.dateTo)) {
+patch = Object.assign({}, patch, { dateFrom: null, dateTo: null });
 }
 if (hasDatePatch) {
 patch = Object.assign({}, patch, { month: ("month" in patch) ? patch.month : null, season: ("season" in patch) ? patch.season : null });
 if (!("preset" in patch)) patch.preset = null;
 }
-if (!("season" in patch) && ("month" in patch || "keywords" in patch || "category" in patch || "brand" in patch || "price" in patch || "preset" in patch || "q" in patch || "subcat" in patch || "itemType" in patch)) {
+if (!("season" in patch) && "month" in patch) {
 patch = Object.assign({}, patch, { season: null });
 }
 if (!("preset" in patch) && state.preset && ("month" in patch || "keywords" in patch || "category" in patch || "brand" in patch || "price" in patch || "q" in patch)) {
@@ -3206,23 +3624,33 @@ const qNew = String(patch.q == null ? "" : patch.q).trim();
 if (qNew) { if (!SORT_MANUAL) patch = Object.assign({}, patch, { sort: "relevance" }); }
 else if (state.sort === "relevance") { patch = Object.assign({}, patch, { sort: "date_asc" }); SORT_MANUAL = false; }
 }
+if (patch.sort === "relevance" && !String(("q" in patch ? patch.q : state.q) || "").trim()) {
+patch.sort = "date_asc";
+SORT_MANUAL = false;
+}
+if (patch.dateFrom || patch.dateTo) patch.releaseYear = null;
+else if ("releaseYear" in patch) {
+patch.releaseYear = validReleaseYear(patch.releaseYear);
+if (patch.releaseYear) { patch.dateFrom = null; patch.dateTo = null; }
+} else if (opts && opts.tab === "db" && state.tab !== "db") patch.releaseYear = null;
 Object.assign(state, patch);
 if (!opts || !opts.keepLimit) state.limit = PAGE;
 if ("brand" in patch && patch.brand) trackEvent("brand_view", { brand: String(patch.brand).slice(0, 40) });
-renderAll();
-if (opts && opts.tab && opts.tab !== state.tab) {
+const switching = !!(opts && opts.tab && opts.tab !== state.tab);
+renderAll(true);
+if (switching) {
 state.tab = opts.tab;
 applyTabVisibility();
 if (state.tab === "scraps") renderScraps();
-else if (state.tab === "db") { scheduleDbFetch(); }
 else if (state.tab === "report") { renderMonthlyReport(); applyRepTab(); }
 else if (state.tab === "calendar") renderCalendar();
 }
-if (opts && opts.scrollTo) scrollTop(true);
-syncHash();
+if (switching) scrollTop(false);
+else if (opts && opts.scrollTo) scrollTop(true);
+syncHash(switching || "releaseYear" in patch);
 }
 function resetFilters(opts) {
-state.month = null; state.dateFrom = null; state.dateTo = null; state.keywords = []; state.category = null; state.brand = ""; state.price = null; state.q = "";
+state.month = null; state.releaseYear = null; state.dateFrom = null; state.dateTo = null; state.keywords = []; state.category = null; state.brand = ""; state.price = null; state.q = "";
 state.season = null; state.preset = null; state.noAlcohol = false; state.itemType = null; state.subcat = null; state.exact = false; state.limit = PAGE;
 if (state.sort === "relevance") state.sort = "date_asc";
 SORT_MANUAL = false;
@@ -3247,7 +3675,7 @@ csv: "CSV 다운로드는 무료 가입(카카오·Google 1초 로그인) 후 �
 scrapCsv: "스크랩 CSV 다운로드는 무료 가입(카카오·Google 1초 로그인) 후 바로 받을 수 있어요.",
 scrapCopy: "카톡 요약 복사는 무료 가입(카카오·Google 1초 로그인) 후 바로 쓸 수 있어요.",
 annual: "2026 연간 결산 심층 본문은 무료 가입(카카오·Google 1초 로그인) 후 전체를 볼 수 있어요.",
-monthly: "12월 스냅샷 심층 본문은 무료 가입(카카오·Google 1초 로그인) 후 전체를 볼 수 있어요.",
+monthly: "월별 스냅샷 심층 본문은 무료 가입(카카오·Google 1초 로그인) 후 전체를 볼 수 있어요.",
 db: "무료 가입(카카오·Google 1초 로그인) 후 전체 검색·필터·CSV가 바로 열려요.",
 previewMore: "나머지 건과 CSV 다운로드는 무료 가입(카카오·Google 1초) 후 바로 열려요.",
 previewGate: "나머지 건과 CSV 다운로드는 무료 가입(카카오·Google 1초) 후 바로 열려요."
@@ -3355,7 +3783,9 @@ return true;
 }
 function fetchAuthUser() {
 if (!isAuthed()) return Promise.resolve(false);
-return authFetch("/auth/v1/user", { token: AUTH.session.access_token }).then(function(r) {
+const session = AUTH.session;
+return authFetch("/auth/v1/user", { token: session.access_token }).then(function(r) {
+if (session !== AUTH.session) return false;
 if (r && r.ok && r.data && r.data.email) {
 const u = r.data, md = u.user_metadata || {};
 AUTH.session.email = u.email;
@@ -3374,8 +3804,10 @@ return false;
 }
 function refreshAuthSession() {
 if (!AUTH.session || !AUTH.session.refresh_token) return Promise.resolve(false);
+const session = AUTH.session;
 return authFetch("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: { refresh_token: AUTH.session.refresh_token } })
 .then(function(r) {
+if (session !== AUTH.session) return false;
 if (r && r.ok && r.data && r.data.access_token) {
 AUTH.session.access_token = r.data.access_token;
 if (r.data.refresh_token) AUTH.session.refresh_token = r.data.refresh_token;
@@ -3476,6 +3908,7 @@ if (chip) { onboardSetRole(chip.dataset.orole); const err = $("#onboardError"); 
 
 /* 헤더 로그인 상태 · 잠금 해제 */
 function refreshAuthUI() {
+closeProductDetail();
 const on = isAuthed();
 const slot = $("#authSlot");
 if (slot) {
@@ -3499,10 +3932,11 @@ if (el.classList) el.classList.toggle("gated", !on);
 if (el.setAttribute) el.setAttribute("data-gated", on ? "false" : "true");
 });
 refreshLabTab();
-if (on) loadLabAdminFlag(); else { LAB_ADMIN_OK = false; LAB_ADMIN_TOKEN = ""; }
+loadLabAdminFlag();
 const was = AUTH._uiOn;
 AUTH._uiOn = on;
 if (was !== undefined && was !== on) {
+closeCalDay(false);
 if (state.tab === "scraps") renderScraps();
 scheduleDbFetch();
 if (!on) closeAuthModal();
@@ -3776,7 +4210,7 @@ savePins(); renderPinBar(); renderPulse(); toast("핀을 해제했습니다");
 const COLS_KEY = "tasteon_table_cols_v1";
 const TABLE_COLS = [
 { id: "scrap", label: "★ 스크랩" },
-{ id: "date", label: "출시일" },
+{ id: "date", label: "출시 일정" },
 { id: "cat", label: "카테고리" },
 { id: "brand", label: "브랜드" },
 { id: "name", label: "제품명", locked: true },
@@ -3825,7 +4259,7 @@ try { const raw = localStorage.getItem(MYP_KEY); const arr = raw ? JSON.parse(ra
 }
 function saveMyPresets() { try { localStorage.setItem(MYP_KEY, JSON.stringify(MY_PRESETS)); } catch (err) {} }
 function snapshotFilterState() {
-return { month: state.month, dateFrom: state.dateFrom, dateTo: state.dateTo, keywords: state.keywords.slice(), category: state.category, brand: state.brand, price: state.price, q: state.q, season: state.season, preset: state.preset, noAlcohol: state.noAlcohol, itemType: state.itemType, subcat: state.subcat, sort: state.sort };
+return { month: state.month, releaseYear: state.releaseYear, dateFrom: state.dateFrom, dateTo: state.dateTo, keywords: state.keywords.slice(), category: state.category, brand: state.brand, price: state.price, q: state.q, season: state.season, preset: state.preset, noAlcohol: state.noAlcohol, itemType: state.itemType, subcat: state.subcat, sort: state.sort };
 }
 function renderMyPresets() {
 const box = $("#myPresetChips"); if (!box) return;
@@ -3846,8 +4280,8 @@ function applyMyPreset(id) {
 const item = MY_PRESETS.filter(p => p.id === id)[0]; if (!item) return;
 const s = item.state || {};
 setState({
-month: s.month || null, dateFrom: s.dateFrom || null, dateTo: s.dateTo || null, keywords: Array.isArray(s.keywords) ? s.keywords.slice() : [], category: s.category || null, brand: s.brand || "", price: s.price || null,
-q: s.q || "", season: s.season || null, preset: s.preset || null, noAlcohol: !!s.noAlcohol, itemType: s.itemType || null, subcat: s.subcat || null, sort: s.sort || "date_asc"
+month: s.month || null, releaseYear: validReleaseYear(s.releaseYear), dateFrom: s.dateFrom || null, dateTo: s.dateTo || null, keywords: Array.isArray(s.keywords) ? s.keywords.slice() : [], category: s.category || null, brand: s.brand || "", price: s.price || null,
+q: s.q || "", season: s.season || null, preset: s.preset === "recent" ? null : s.preset || null, noAlcohol: !!s.noAlcohol, itemType: s.itemType || null, subcat: s.subcat || null, sort: s.sort || "date_asc"
 }, { keepPreset: true });
 toast(`‘${item.name}’ 프리셋을 적용했습니다`);
 }
@@ -3936,32 +4370,24 @@ if (r && r.ok && r.data && typeof r.data === "object") { COLLECTION = r.data; re
 COLLECTION = null;
 return false;
 }
+function newsBasisLabel(data) {
+return (data?.updated_at && kstLabel(data.updated_at)) || "확인 필요";
+}
 function renderHomeMeta() {
 const el = $("#homeMeta"); if (!el) return;
-const m = (typeof DATA_META !== "undefined" && DATA_META) || {};
 const cs = COLLECTION || {};
-/* v8.7: 화면 업데이트 시각 = 실제 마지막 정상 수집 성공 시각(KST). 수집 실패해도 성공 시각은 그대로 둔다. */
-/* v9.0: 제품 DB 동기화 시각(STATS.updated_at)과 트렌드 수집 시각(get_collection_status.last_success_kst)을 라벨로 분리 */
-const dbUpd = (STATS && STATS.updated_at) ? kstLabel(STATS.updated_at) : (m.updatedLabel || "—");
-const trUpd = cs.last_success_kst ? kstLabel(cs.last_success_kst) : (m.trendsUpdatedLabel || "—");
-const total = (STATS && STATS.total_products) ? fmt(STATS.total_products) : fmt(m.products || 0);
-const failNote = cs.last_status === "fail" ? ` <span class="hm-warn">⚠ 최근 트렌드 수집 실패${cs.last_attempt_kst ? " (" + esc(kstLabel(cs.last_attempt_kst).replace(" KST", "")) + ")" : ""} — 마지막 성공 시각 표시 중</span>` : "";
-el.innerHTML = `<span class="hm-dot" aria-hidden="true"></span>제품 DB 동기화 <b>${esc(dbUpd)}</b><span class="sep">·</span>트렌드 수집 <b>${esc(trUpd)}</b>${failNote}<span class="sep">·</span>수록 제품 ${total}건 (2026년 집중 · 이전 출시품 일부 포함)`;
+const dbUpd = (STATS?.updated_at && kstLabel(STATS.updated_at)) || "확인 필요";
+const total = STATS?.total_products != null ? fmt(STATS.total_products) : "—";
+const failNote = cs.last_job === "trends" && ["fail","failed"].includes(cs.last_status)
+? ' <span class="hm-warn">최근 뉴스 업데이트 지연</span>' : "";
+el.innerHTML = `<span class="hm-dot" aria-hidden="true"></span>제품 정보 갱신 <b>${esc(dbUpd)}</b><span class="sep">·</span>뉴스 기준 <b>${esc(newsBasisLabel(REALTIME))}</b>${failNote}<span class="sep">·</span>수록 제품 ${total}건 (2026년 중심 · 출시 예정 포함)`;
 renderBasisDate();
 }
-/* v8.8: 작성 기준 날짜 자동 — DB 최신 updated_at(get_dashboard_stats) → ops_status(get_collection_status) → 빌드 시점(meta.basisDate) */
+/* 제품 기준일에 뉴스·스냅샷 작업 시각을 사용하지 않는다. */
 function basisDateOf() {
 const m = (typeof DATA_META !== "undefined" && DATA_META) || {};
-const cs = (typeof COLLECTION !== "undefined" && COLLECTION) || {};
-const cands = [(STATS && STATS.updated_at) || "", cs.updated_at_kst || "", cs.last_success_kst || ""];
-for (let i = 0; i < cands.length; i++) {
-const t = cands[i]; if (!t) continue;
-const d = new Date(t); if (isNaN(d.getTime())) continue;
-const k = new Date(d.getTime() + 9 * 3600 * 1000);
-const p = (n) => String(n).padStart(2, "0");
-return k.getUTCFullYear() + "." + p(k.getUTCMonth() + 1) + "." + p(k.getUTCDate());
-}
-return m.basisDate || "";
+const productTime = STATS?.updated_at && kstLabel(STATS.updated_at);
+return productTime ? productTime.split(" ")[0] : (m.basisDate || "");
 }
 function renderBasisDate() {
 const v = basisDateOf();
@@ -3976,6 +4402,25 @@ return `${k.getUTCFullYear()}.${p(k.getUTCMonth()+1)}.${p(k.getUTCDate())} ${p(k
 }
 /* v7.2: 뉴스 언급 키워드에서 기사 유형·품목 일반명사(디저트·음료·식품·신제품·출시·편의점 등)는 제외 */
 const NEWS_STOPWORDS = ["디저트","음료","식품","신제품","신메뉴","출시","편의점","한정판","콜라보","판매","할인","이벤트","리뉴얼","기념","브랜드","국내","최초","인기","공개","메뉴","제품","가격","카페","업계","시장","소비자","고객","매장"];
+// 뉴스 제목 전체가 아닌 집계 단어에 대한 분류. 다의어는 추측하지 않는다.
+function newsTopic(keyword) {
+const groups = [
+["유통채널",["CU","GS25","세븐일레븐","이마트24","편의점","대형마트"]],
+["브랜드",["투썸","투썸플레이스","스타벅스","빽다방"]],
+["원재료",["버터","딸기","초당옥수수","피스타치오"]],
+["맛",["매운맛","단짠","새콤달콤","매콤"]],
+["제품군",["라면","커피","빵","우유","치킨","아이스크림"]],
+["소비 트렌드",["헬시플레저","가성비","소확행"]],
+["이벤트",["행사","할인","사은품","프로모션"]],
+["제품명",["새우깡","초코파이"]],
+["식감",["쫀득","바삭","꾸덕","쫄깃"]],
+["소비자 불만",["불만","불량","이물","환불"]],
+["품절·판매",["품절","완판","판매량","매출"]]
+];
+const term = String(keyword || "").trim().toUpperCase();
+const hit = groups.find(([,words]) => words.includes(term));
+return hit ? hit[0] : "미분류";
+}
 function newsKeywordsTop(r, n) {
 const list = ((r && r.top_news_keywords) || []).filter(k => k && k.keyword && NEWS_STOPWORDS.indexOf(String(k.keyword).trim()) < 0);
 return list.slice(0, n || 5);
@@ -3983,18 +4428,17 @@ return list.slice(0, n || 5);
 function renderBentoKeywords() {
 const box = $("#bentoKeywords"); if (!box) return;
 const r = REALTIME || {};
-const m = (typeof DATA_META !== "undefined" && DATA_META) || {};
 const top = newsKeywordsTop(r, 5);
 const max = top.length ? Math.max(1, top[0].count || 1) : 1;
-const rows = top.map((k, i) => `<button type="button" class="kw-hot-row" data-homeq="${esc(k.keyword)}" aria-label="${esc(k.keyword)} 검색">
+const rows = top.map((k, i) => `<button type="button" class="kw-hot-row" data-homeq="${esc(k.keyword)}" aria-label="${esc(k.keyword)} · ${newsTopic(k.keyword)} 제품 검색">
       <span class="kw-hot-rank">${i + 1}</span>
-      <span class="kw-hot-name">${esc(k.keyword)}</span>
+      <span class="kw-hot-name">${esc(k.keyword)}<small>${newsTopic(k.keyword)}</small></span>
       <span class="kw-hot-bar" aria-hidden="true"><i style="width:${Math.round((k.count || 0) / max * 100)}%"></i></span>
       <span class="kw-hot-n">${fmt(k.count || 0)}회</span>
     </button>`).join("");
 box.innerHTML = `<div class="bento-head"><h3 class="bento-title">최근 뉴스 언급 키워드 <span class="bento-top5">TOP 5</span></h3><span class="bento-sub">최근 7일 뉴스</span></div>
     <div class="kw-hot-list">${rows || `<p class="bento-empty">최근 뉴스 언급 키워드 데이터가 없습니다.</p>`}</div>
-    <p class="bento-foot">${esc(m.trendsUpdatedLabel || "—")} · 기사 ${fmt(r.news_articles_count || 0)}건 기준 · 최근 7일 뉴스 제목에 언급된 횟수 상위 5개</p>`;
+    <p class="bento-foot">${esc(newsBasisLabel(r))} · 기사 ${fmt(r.news_articles_count || 0)}건 기준 · 7일간 제목 언급 상위 5개 · 유형은 키워드 사전 기준입니다. 소비자 반응·판매량은 별도입니다.</p>`;
 }
 let NEW_WEEK = { from: "", to: "", count: 0, items: null, loading: false, error: false, seq: 0 };
 function bentoWeekRange() { return { from: isoDaysAgo(6), to: todayISO() }; }
@@ -4063,7 +4507,7 @@ box.innerHTML = `<div class="bento-head"><h3 class="bento-title">다음 시즌 D
     <div class="dday-bento">
       <div class="dday-big"><span class="dday-num">${d.text}</span><span class="dday-name">${esc(ev.name)}</span></div>
       <p class="dday-date">${ev.date.replace(/-/g, ".")} · 오늘 기준 자동 계산</p>
-      <div class="dday-hits"><b>2026년 ${ev.month}월 히트 공식 (실측 ${fmt(f.count)}건)</b>${hits || "-"}${f.median === null ? "" : " · 중앙값 " + fmt(f.median) + "원"}</div>
+      <div class="dday-hits"><b>전체 연도 ${ev.month}월 히트 공식 (실측 ${fmt(f.count)}건)</b>${hits || "-"}${f.median === null ? "" : " · 중앙값 " + fmt(f.median) + "원"}</div>
       <button type="button" class="dday-btn" data-gocal="1">캘린더에서 2027 시즌 일정 보기 →</button>
     </div>`;
 }
@@ -4075,8 +4519,9 @@ function new3Range(days) { return { from: isoDaysAgo((days || 3) - 1), to: today
 function new3Key(days) { const r = new3Range(days); return r.from + "|" + r.to; }
 async function loadNew3(days, force) {
 const d = days || NEW3.days; const range = new3Range(d); const key = range.from + "|" + range.to;
-if (!force && NEW3.cache[key]) { renderNew3(d); return; }
-const seq = ++NEW3.seq; NEW3.loading = true; renderNew3(d);
+const seq = ++NEW3.seq;
+if (!force && NEW3.cache[key]) { NEW3.loading = false; renderNew3(d); return; }
+NEW3.loading = true; renderNew3(d);
 try {
 const r = await sbRpc("search_products_preview", { p_date_from: range.from, p_date_to: range.to, p_sort: "recent", p_limit: 50 }, false);
 if (seq !== NEW3.seq) return;
@@ -4106,6 +4551,8 @@ return `<button type="button" class="new3-row" data-homeq="${esc(p.name)}" aria-
 }
 function renderNew3(days) {
 const d = days || NEW3.days; const box = $("#new3List"), foot = $("#new3Foot"); if (!box) return;
+const heading = $("#t-new3");
+if (heading) heading.textContent = d === 1 ? "🆕 오늘 신상" : `🆕 최근 ${d}일 신상`;
 const tabs = document.querySelectorAll ? document.querySelectorAll("#homeNew3 .new3-tab") : [];
 for (let i = 0; i < tabs.length; i++) { const on = tabs[i].dataset.new3 === String(d); tabs[i].classList.toggle("active", on); tabs[i].setAttribute("aria-selected", on ? "true" : "false"); }
 const range = new3Range(d), key = range.from + "|" + range.to, c = NEW3.cache[key];
@@ -4137,9 +4584,9 @@ function renderLaunchRadar() {
 const box = $("#launchRadar"); if (!box) return;
 const total = (STATS && STATS.total_products) || 0, dec = (STATS && STATS.by_month && STATS.by_month["12"]) || 0;
 const stages = [
-{ key: "tm", tag: "1단 · 예고", name: "상표 출원", when: "출시 1~6개월 전", api: "2027년 1월 2일부터 자동으로 채워져요", desc: "출시 1~6개월 전 상표 출원 공고를 모아 새 제품 예고 신호를 잡아내는 단계예요. 2027년 1월 2일부터 자동으로 채워집니다.", ready: false },
-{ key: "mf", tag: "2단 · 임박", name: "제조보고", when: "출시 2~6주 전", api: "2027년 1월 2일부터 자동으로 채워져요", desc: "출시 2~6주 전 품목제조보고를 모아 곧 나올 신제품을 미리 알려 주는 단계예요. 2027년 1월 2일부터 자동으로 채워집니다.", ready: false },
-{ key: "of", tag: "3단 · 확정", name: "공식 출시", when: "출시 당일", api: `${fmt(total)}건 수록 · 12월 ${fmt(dec)}건`, desc: "공식 출처로 확인한 수록 제품 데이터 — 누르면 제품 DB로 이동", ready: true }
+{ key: "tm", tag: "상표", name: "상표 출원", when: "일정 미정", api: "연결 준비 중", desc: "상표 출원만으로 제품 출시 여부나 시점을 알 수 없습니다.", ready: false },
+{ key: "mf", tag: "품목", name: "제조보고", when: "일정 미정", api: "연결 준비 중", desc: "품목제조보고와 실제 시장 출시일은 별도 자료로 확인해야 합니다.", ready: false },
+{ key: "of", tag: "제품", name: "제품 DB", when: "출시 예정 포함", api: `${fmt(total)}건 수록 · 12월 ${fmt(dec)}건`, desc: "출시 정보가 수록된 제품 — 누르면 제품 DB로 이동", ready: true }
 ];
 box.innerHTML = stages.map((s, i) => `<button type="button" class="radar-stage ${s.ready ? "ready" : "waiting"}" ${s.ready ? 'data-radardb="1"' : 'data-radarsoon="1"'} aria-label="${s.name} ${esc(s.api)}">
       <span class="rs-tag">${s.tag}</span>
@@ -4147,9 +4594,9 @@ box.innerHTML = stages.map((s, i) => `<button type="button" class="radar-stage $
       <span class="rs-when">${s.when}</span>
       <span class="rs-api">${esc(s.api)}</span>
       <span class="rs-desc">${esc(s.desc)}</span>
-    </button>${i < stages.length - 1 ? '<span class="radar-arrow" aria-hidden="true">→</span>' : ""}`).join("");
+    </button>${i < stages.length - 1 ? '<span class="radar-arrow" aria-hidden="true">·</span>' : ""}`).join("");
 const note = $("#radarNote");
-if (note) note.textContent = "1~2단계(상표 출원·제조보고)는 2027년 1월 2일부터 자동으로 연결됩니다. 그 전까지는 공식 출처로 확인한 출시(확정) 데이터만 실측으로 보여 드려요.";
+if (note) note.textContent = "상표 출원과 제조보고는 준비 중입니다. 제품 DB에는 출시 예정 제품도 포함됩니다.";
 }
 function monthlyTotals() { const m = new Array(12).fill(0); const bm = (STATS && STATS.by_month) || {}; for (let i = 1; i <= 12; i++) m[i - 1] = bm[String(i)] || 0; return m; }
 function renderPulse() {
@@ -4163,7 +4610,7 @@ const pts = totals.map((v, i) => [x(i), y(v)]);
 const line = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
 const area = line + " L" + x(11).toFixed(1) + " " + (padT + ih).toFixed(1) + " L" + x(0).toFixed(1) + " " + (padT + ih).toFixed(1) + " Z";
 let peakI = 0; totals.forEach((n, i) => { if (n > totals[peakI]) peakI = i; });
-let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="2026년 월별 출시 건수 펄스 스파크라인">`;
+let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="전체 연도 월별 수록 건수 펄스 스파크라인">`;
 for (let i = 0; i < 12; i++) {
 svg += `<line x1="${x(i).toFixed(1)}" y1="${padT}" x2="${x(i).toFixed(1)}" y2="${(padT + ih).toFixed(1)}" stroke="#EFEFEF" stroke-width="1"></line>`;
 svg += `<text x="${x(i).toFixed(1)}" y="${(H - 8)}" text-anchor="middle" class="ps-month${i === peakI ? " on" : ""}">${i + 1}월</text>`;
@@ -4207,9 +4654,11 @@ state.calY = 2026 + Math.floor(idx / 12); state.calM = (idx % 12) + 1;
 renderCalendar();
 }
 function renderCalendar() {
+closeCalDay(false);
 const grid = $("#calGrid"); if (!grid) return;
 if (!state.calY || !state.calM) { const n = kstParts(0); state.calY = Math.min(2027, Math.max(2026, n.y)); state.calM = n.m; }
 const y = state.calY, m = state.calM;
+renderEvidence(y,m);
 const monthStr = String(m).padStart(2, "0"), prefix = y + "-" + monthStr;
 const label = $("#calMonthLabel"); if (label) label.textContent = `${y}년 ${m}월`;
 const isGrid = state.calView !== "list";
@@ -4241,7 +4690,7 @@ const badges = evs.map(ev => { const b = calendarBadge(iso); return `<span class
 const cls = `cal-cell${iso === today ? " today" : ""}${relN ? " has-rel" : ""}${evs.length ? " has-ev" : ""}`;
 const inner = `<span class="cal-daynum">${d}</span>` + (relN ? `<span class="cal-count">${fmt(relN)}</span>` : "") + (badges ? `<span class="cal-evs">${badges}</span>` : "");
 h += (relN || evs.length)
-? `<button type="button" class="${cls}" data-calday="${iso}" aria-label="${m}월 ${d}일${relN ? " 출시 " + relN + "건" : ""}${evs.length ? " " + evs.map(e => e.name).join(" ") : ""}">${inner}</button>`
+? `<button type="button" class="${cls}" data-calday="${iso}" aria-label="${m}월 ${d}일${relN ? (iso > today ? " 출시 예정 " : " 수록 ") + relN + "건" : ""}${evs.length ? " " + evs.map(e => e.name).join(" ") : ""}">${inner}</button>`
 : `<div class="${cls}">${inner}</div>`;
 }
 grid.innerHTML = h;
@@ -4257,16 +4706,16 @@ return `<div class="cal-list-ev"><span class="cal-list-date">${ev.date.replace(/
 }).join("") + `</div>`;
 }
 if (dateKeys.length) {
-lh += `<div class="cal-list-sec"><h4>확정 출시일</h4>` + dateKeys.map(iso => {
+lh += `<div class="cal-list-sec"><h4>출시 일정</h4>` + dateKeys.map(iso => {
 const relN = RELEASE_BY_DATE[iso] || 0;
 const relItems = PREVIEW.filter(p => p.date === iso);
 const shownN = Math.min(relItems.length, 4);
 const names = (relItems.slice(0, 4).map(p => `<button type="button" class="cal-prod" data-homeq="${esc(p.name)}">${esc(p.brand)} · ${esc(p.name)}</button>`).join("") +
-(relN > shownN ? `<span class="cal-more">외 ${fmt(relN - shownN)}건</span>` : ""));
+(relN > shownN ? `<button type="button" class="cal-more" data-calday="${iso}" aria-controls="calDayDetail" aria-expanded="false" aria-label="${iso} 출시 제품 ${fmt(relN)}건">${shownN ? "외 " : ""}${fmt(relN - shownN)}건 보기</button>` : ""));
 return `<div class="cal-list-row"><button type="button" class="cal-list-date" data-calday="${iso}">${Number(iso.slice(5, 7))}.${iso.slice(8, 10)}</button><span class="cal-list-count">${fmt(relN)}건</span><span class="cal-list-names">${names}</span></div>`;
 }).join("") + `</div>`;
 } else {
-lh += `<p class="cal-list-empty">${y}년 ${m}월은 확정 출시일 데이터가 없습니다.${evs.length ? "" : " 2027년 1월부터 매일 자동으로 쌓입니다."}</p>`;
+lh += `<p class="cal-list-empty">${y}년 ${m}월은 일자까지 확인된 출시 일정이 없습니다.</p>`;
 }
 list.innerHTML = lh;
 }
@@ -4282,29 +4731,65 @@ return `<button type="button" class="cal-event ${b.cls}" data-caljump="${ev.mont
       <span class="ce-top"><span class="cal-badge-b ${b.cls}">${b.text}</span><span class="ce-dday">${d.text}</span></span>
       <b class="ce-name">${esc(ev.name)}</b>
       <span class="ce-date">${ev.date.replace(/-/g, ".")}</span>
-      <span class="ce-hits">2026년 ${ev.month}월 히트: ${hits || "-"} · ${fmt(f.count)}건</span>
+      <span class="ce-hits">전체 연도 ${ev.month}월 히트: ${hits || "-"} · ${fmt(f.count)}건</span>
     </button>`;
 }).join("");
 }
 function dayRowHTML(p) {
 return `<button type="button" class="cal-day-row" data-homeq="${esc(p.name)}"><span class="cdr-brand">${esc(p.brand)}</span><b>${esc(p.name)}</b><span class="cdr-meta">${esc(p.category)} · ${esc(p.price)}</span></button>`;
 }
+let calDaySeq = 0, calTrigger = null;
+function closeCalDay(restore) {
+++calDaySeq;
+const box = $("#calDayDetail"), list = $("#calList");
+if (box) {
+box.hidden = true;
+box.textContent = "";
+if (list && list.contains(box)) list.after(box);
+}
+if (calTrigger) {
+calTrigger.setAttribute("aria-expanded", "false");
+if (restore) calTrigger.focus();
+calTrigger = null;
+}
+}
+function selectCalDay(button) {
+const iso = button.dataset.calday;
+const box = $("#calDayDetail");
+if (button === calTrigger) { closeCalDay(true); return; }
+if (!box.contains(button)) {
+closeCalDay(false);
+calTrigger = button;
+button.setAttribute("aria-expanded", "true");
+const row = button.closest(".cal-list-row");
+if (row) row.after(box);
+}
+renderCalDay(iso);
+box.focus({preventScroll:true});
+box.scrollIntoView({block:"start"});
+}
 async function renderCalDay(iso) {
+const seq = ++calDaySeq;
 const box = $("#calDayDetail"); if (!box) return;
 const relN = RELEASE_BY_DATE[iso] || 0;
 const evs = SEASON_EVENTS.filter(ev => ev.date === iso);
 if (!relN && !evs.length) { box.hidden = true; return; }
 box.hidden = false;
 const evTxt = evs.map(e => esc(e.name) + " (" + calendarBadge(iso).text + ")").join(" · ");
-const head = `<div class="cal-day-head"><b>${iso.replace(/-/g, ".")}</b><span>${evTxt}${evs.length && relN ? " · " : ""}${relN ? "확정 출시 " + fmt(relN) + "건" : ""}</span><button type="button" class="pin-x" id="calDayClose" aria-label="닫기">×</button></div>`;
+const head = `<div class="cal-day-head"><b>${iso.replace(/-/g, ".")}</b><span>${evTxt}${evs.length && relN ? " · " : ""}${relN ? (iso > todayISO() ? "출시 예정 " : "수록 ") + fmt(relN) + "건" : ""}</span><button type="button" class="pin-x" id="calDayClose" aria-label="닫기">×</button></div>`;
 if (!relN) { box.innerHTML = head; return; }
 if (!isAuthed()) {
 if (PV_RPC_OK) {
 box.innerHTML = head + `<div class="db-state">이 날 제품을 불러오는 중…</div>`;
-const pr = await sbRpc("search_products_preview", { p_date_from: iso, p_date_to: iso, p_sort: "recent" }, false);
+const pr = await sbRpc("search_products_preview", { p_date_from: iso, p_date_to: iso, p_sort: "recent" }, false).catch(() => null);
+if (seq !== calDaySeq) return;
 if (pr && pr.ok && pr.data && Array.isArray(pr.data.items)) {
-const items = pr.data.items.map(mapPreviewRow);
-const tot = Number(pr.data.total || 0);
+const items = pr.data.items.slice(0, PV_LIMIT).map(mapPreviewRow);
+const tot = Number(pr.data.total ?? relN);
+if (tot !== relN || !items.length || items.length > tot) {
+box.innerHTML = head + `<div class="db-state">달력과 제품 목록의 건수가 달라요. <button type="button" class="btn" data-calday="${esc(iso)}">다시 확인</button></div>`;
+return;
+}
 const rest = Math.max(0, tot - items.length);
 const msg = rest > 0
 ? `이 날 출시 ${fmt(tot)}건 중 ${items.length}건만 미리보기로 보여요. 나머지 ${fmt(rest)}건과 CSV 다운로드는 무료 가입(카카오·Google 1초) 후 바로 열려요.`
@@ -4313,16 +4798,22 @@ box.innerHTML = head + (items.map(dayRowHTML).join("") || `<div class="db-state"
 `<div class="cal-day-gate"><p>${msg}</p><button type="button" class="btn btn-accent" data-authopen="preview">무료 가입하고 전체 보기 →</button></div>`;
 return;
 }
-PV_RPC_OK = false;
+box.innerHTML = head + `<div class="db-state db-err">이 날 제품을 불러오지 못했어요. <button type="button" class="btn" data-calday="${esc(iso)}">다시 시도</button></div>`;
+return;
 }
-const pv = PREVIEW.filter(p => p.date === iso);
-box.innerHTML = head + pv.slice(0, 10).map(dayRowHTML).join("") +
-`<div class="cal-day-gate"><p>${relN > pv.length ? `이 날 출시 ${fmt(relN)}건 중 최신 ${pv.length}건만 미리보기로 보여요. ` : ""}나머지 ${fmt(Math.max(0, relN - pv.length))}건과 CSV 다운로드는 무료 가입(카카오·Google 1초) 후 바로 열려요.</p><button type="button" class="btn btn-accent" data-authopen="preview">무료 가입하고 전체 보기 →</button></div>`;
+const pv = PREVIEW.filter(p => p.date === iso).slice(0, PV_LIMIT);
+box.innerHTML = head + pv.map(dayRowHTML).join("") +
+`<div class="cal-day-gate"><p>${relN > pv.length ? `이 날 출시 ${fmt(relN)}건 중 최신 ${pv.length}건만 미리보기로 보여요. ` : ""}전체 검색과 CSV 다운로드는 로그인 후 이용할 수 있어요.</p><button type="button" class="btn btn-accent" data-authopen="preview">무료 가입하고 전체 보기 →</button></div>`;
 return;
 }
 box.innerHTML = head + `<div class="db-state">이 날 제품을 불러오는 중…</div>`;
+const session = AUTH.session;
 const r = await searchV2({ p_date_from: iso, p_date_to: iso, p_limit: 50, p_offset: 0, p_sort: "recent" });
-if (!r) { box.innerHTML = head + `<div class="db-state db-err">불러오지 못했어요. 잠시 후 다시 시도해 주세요.</div>`; return; }
+if (seq !== calDaySeq || session !== AUTH.session) return;
+if (!r || Number(r.total) !== relN || !r.items.length || r.items.length > relN) {
+box.innerHTML = head + `<div class="db-state db-err">${r ? "달력과 제품 목록의 건수가 달라요." : "목록을 불러오지 못했어요."} <button type="button" class="btn" data-calday="${esc(iso)}">다시 확인</button></div>`;
+return;
+}
 const items = r.items || [];
 box.innerHTML = head + (items.map(dayRowHTML).join("") || `<div class="db-state">이 날 제품이 없습니다.</div>`) +
 (r.total > items.length ? `<div class="cal-day-gate"><button type="button" class="btn btn-dark" data-caldaydb="${iso}">이 날 ${fmt(r.total)}건 제품 DB에서 전체 보기 →</button></div>` : "");
@@ -4490,6 +4981,8 @@ if (typeof document !== "undefined" && document.addEventListener) {
 document.addEventListener("click", e => {
 const t = e && e.target;
 if (!t || !t.closest) return;
+const productTrigger = t.closest("[data-detail]");
+if (productTrigger) { openProductDetail(productTrigger); return; }
 const hq = t.closest("[data-homeq]");
 if (hq) { applyHeroSearch(hq.dataset.homeq, false); return; }
 const hs = t.closest("[data-hseason]");
@@ -4497,7 +4990,7 @@ if (hs) { setState({ season: hs.dataset.hseason, month: null, keywords: [], cate
 const rd = t.closest("[data-radardb]");
 if (rd) { setState({ month: null, keywords: [], category: null, brand: "", price: null, q: "", preset: null, season: null, itemType: null, subcat: null }, { tab: "db" }); return; }
 const rs = t.closest("[data-radarsoon]");
-if (rs) { toast("상표 출원·제조보고 예고 신호는 2027년 1월 2일부터 표시됩니다 — 지금은 공식 출시(확정) 데이터만 실측으로 보여 드려요"); return; }
+if (rs) { toast("상표 출원과 제조보고는 준비 중입니다"); return; }
 const rb = t.closest("[data-report]");
 if (rb) { openReportProduct(rb.dataset.report); return; }
 if (t.closest("#reportOpenBtn") || t.closest("#headReportBtn") || t.closest("#dbReportBtn")) { openReportModal(null); return; }
@@ -4537,10 +5030,10 @@ if (eq) { const inp = $("#searchInput"); if (inp) inp.value = eq.dataset.emptyq;
 const tr = t.closest("[data-topicreport]");
 if (tr) { openTopicReport(); return; }
 const cld = t.closest("[data-calday]");
-if (cld) { renderCalDay(cld.dataset.calday); return; }
+if (cld) { selectCalDay(cld); return; }
 const clj = t.closest("[data-caljump]");
 if (clj) { setState({ month: Number(clj.dataset.caljump), keywords: [], category: null, brand: "", price: null, q: "", preset: null, season: null, itemType: null, subcat: null }, { tab: "db" }); return; }
-if (t.closest("#calDayClose")) { const d = $("#calDayDetail"); if (d) d.hidden = true; return; }
+if (t.closest("#calDayClose")) { closeCalDay(true); return; }
 if (t.closest("#privacyCloseBtn") || t.closest("#privacyOkBtn")) { closePrivacyModal(); return; }
 if (t.id === "privacyOverlay") { closePrivacyModal(); return; }
 });
@@ -4609,6 +5102,21 @@ trackEvent("product_view", { id: String(id).slice(0, 20), name: p ? String(p.nam
 
 /* ---------------- events ---------------- */
 function bind() {
+const pd = $("#productDetail");
+pd.addEventListener("close", () => {
+if (pd.open) return;
+$("#productContent").textContent = "";
+$("#productSave").onclick = null;
+});
+const reportMonth = $("#reportMonth");
+for (let m = 1; m <= 12; m++) reportMonth.add(new Option(m + "월", m));
+reportMonth.value = String(state.reportMonth);
+reportMonth.addEventListener("change", () => {
+state.reportMonth = Number(reportMonth.value);
+renderMonthlyReport();
+syncHash(true);
+});
+$("#decProducts").addEventListener("click", () => openChartProducts({month:state.reportMonth}));
 // fixed tab nav
 const tabNav = $("#tabNav");
 if (tabNav && tabNav.addEventListener) tabNav.addEventListener("click", e => {
@@ -4616,14 +5124,7 @@ const b = e.target && e.target.closest ? e.target.closest("[data-tab]") : null;
 if (!b) return;
 setTab(b.dataset.tab);
 });
-// year chips
-const yearChips = document.querySelector(".year-chips");
-if (yearChips && yearChips.addEventListener) yearChips.addEventListener("click", e => {
-const b = e.target && e.target.closest ? e.target.closest("[data-year]") : null;
-if (!b) return;
-if (b.dataset.year === "2027") toast("2027 데이터는 2027년 1월부터 매월 업데이트됩니다 · 연간 리포트 자동 추가 예정");
-else toast(`2026 데이터 ${fmt((STATS && STATS.total_products) || 4867)}건을 보고 있습니다`);
-});
+$("#scopeHelp").addEventListener("click", () => toast("차트는 전체 연도 기준입니다. 제품 DB에서 출시 연도를 선택하면 해당 연도 일정만 조회합니다."));
 // overview: quick nav + trend cards
 const quickNav = $("#quickNav");
 if (quickNav && quickNav.addEventListener) quickNav.addEventListener("click", e => {
@@ -4657,16 +5158,21 @@ if (e.target.closest && e.target.closest("[data-jump]")) setState({}, { tab:"db"
 });
 
 // trend chart: click → month filter, legend → category filter (제품 DB 탭으로 이동)
+for (const button of document.querySelectorAll("[data-basis]")) {
+button.addEventListener("click",()=>{ chartBasis=button.dataset.basis; renderTrend(); renderHeatmap(); });
+}
 const trendClick = e => {
 const el = e.target && e.target.closest ? e.target.closest("[data-tm],[data-trendcat]") : null;
 if (!el) return;
 if (el.dataset.trendcat) {
 const c = el.dataset.trendcat;
-setState({category: state.category === c ? null : c, month:null, keywords:[], brand:"", price:null, q:"", preset:null, limit:PAGE}, {tab:"db"});
+openChartProducts({category:c});
 return;
 }
 const m = Number(el.dataset.tm);
-setState({month: state.month === m ? null : m, keywords:[], category:null, brand:"", price:null, q:"", preset:null, limit:PAGE}, {tab:"db"});
+const filters = releaseFilters(m);
+if (el.dataset.tc) filters.category = el.dataset.tc;
+openChartProducts(filters);
 };
 $("#trendChart").addEventListener("click", trendClick);
 $("#trendChart").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); trendClick(e); } });
@@ -4686,15 +5192,13 @@ const cell = e.target && e.target.closest ? e.target.closest("[data-hm]") : null
 if (cell) {
 const parts = cell.dataset.hm.split("|");
 const m = Number(parts[0]), ki = Number(parts[1]);
-setState({month:m, keywords:[KW[ki]], category:null, brand:"", price:null, q:"", preset:null, limit:PAGE}, {tab:"db"});
+openChartProducts({...releaseFilters(m), keywords:[KW[ki]]});
 return;
 }
 const rl = e.target && e.target.closest ? e.target.closest("[data-hmkw]") : null;
 if (rl) {
 const k = KW[Number(rl.dataset.hmkw)];
-const arr = state.keywords.slice(); const i = arr.indexOf(k);
-if (i >= 0) arr.splice(i, 1); else arr.push(k);
-setState({keywords: arr, month:null, category:null, brand:"", price:null, q:"", preset:null, limit:PAGE}, {tab:"db"});
+openChartProducts({keywords:[k]});
 }
 });
 
@@ -4703,7 +5207,7 @@ const barActivate = e => {
 const g = e.target && e.target.closest ? e.target.closest(".bar-row") : null; if (!g) return;
 const k = g.dataset.kw;
 if (!k) return;
-setState({keywords: state.keywords.includes(k) ? state.keywords.filter(x => x !== k) : [k], month:null, category:null, brand:"", price:null, q:"", preset:null, limit:PAGE}, {tab:"db"});
+openChartProducts({keywords:[k]});
 };
 $("#kwBars").addEventListener("click", barActivate);
 $("#kwBars").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); barActivate(e); } });
@@ -4712,7 +5216,7 @@ $("#kwBars").addEventListener("keydown", e => { if (e.key === "Enter" || e.key =
 const rankActivate = e => {
 const g = e.target && e.target.closest ? e.target.closest("[data-rankbrand]") : null; if (!g) return;
 const b = g.dataset.rankbrand;
-setState({brand: state.brand === b ? "" : b, month:null, keywords:[], category:null, price:null, q:"", preset:null, limit:PAGE}, {tab:"db"});
+openChartProducts({brand:b});
 };
 $("#brandRank").addEventListener("click", rankActivate);
 $("#brandRank").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); rankActivate(e); } });
@@ -4721,7 +5225,7 @@ $("#brandRank").addEventListener("keydown", e => { if (e.key === "Enter" || e.ke
 const priceActivate = e => {
 const g = e.target && e.target.closest ? e.target.closest("[data-pricebucket]") : null; if (!g) return;
 const b = g.dataset.pricebucket;
-setState({price: state.price === b ? null : b, month:null, keywords:[], category:null, brand:"", q:"", preset:null, limit:PAGE}, {tab:"db"});
+openChartProducts({price:b});
 };
 $("#priceDist").addEventListener("click", priceActivate);
 $("#priceDist").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); priceActivate(e); } });
@@ -4730,7 +5234,7 @@ $("#priceDist").addEventListener("keydown", e => { if (e.key === "Enter" || e.ke
 const donutActivate = e => {
 const el = e.target && e.target.closest ? e.target.closest("[data-cat]") : null; if (!el) return;
 const c = el.dataset.cat;
-setState({category: state.category === c ? null : c, month:null, keywords:[], brand:"", price:null, q:"", preset:null, limit:PAGE}, {tab:"db"});
+openChartProducts({category:c});
 };
 $("#donut").addEventListener("click", donutActivate);
 $("#donut").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); donutActivate(e); } });
@@ -4743,7 +5247,7 @@ $("#cmpSwapBtn").addEventListener("click", () => { const t = CMP.a; CMP.a = CMP.
 $("#cmpStats").addEventListener("click", e => {
 const btn = e.target && e.target.closest ? e.target.closest("[data-cmpjump]") : null;
 if (!btn) return;
-setState({ brand: btn.dataset.cmpjump, month:null, keywords:[], category:null, price:null, q:"", preset:null, limit:PAGE }, { tab:"db" });
+openChartProducts({brand:btn.dataset.cmpjump});
 });
 
 // presets
@@ -4766,6 +5270,10 @@ $("#catTabs").addEventListener("click", e => {
 const b = e.target && e.target.closest ? e.target.closest("[data-cattab]") : null; if (!b) return;
 setState({category: b.dataset.cattab || null});
 });
+const releaseSelect = $("#releaseYear");
+for (const year of RELEASE_YEARS) releaseSelect.add(new Option(year + "년", year));
+releaseSelect.value = state.releaseYear || "";
+releaseSelect.addEventListener("change", e => setState({releaseYear:e.target.value}));
 $("#brandSelect").addEventListener("change", e => setState({brand: e.target.value}));
 $("#sortSelect").addEventListener("change", e => { SORT_MANUAL = true; setState({sort: e.target.value}, {keepLimit:true}); });
 $("#searchInput").addEventListener("input", e => {
@@ -4805,6 +5313,7 @@ const f = c.dataset.remove;
 if (f === "preset") clearPresetFilters();
 else if (f === "noAlcohol") setState({noAlcohol:false});
 else if (f === "month") setState({month:null});
+else if (f === "releaseYear") setState({releaseYear:null});
 else if (f === "dateRange") setState({dateFrom:null, dateTo:null});
 else if (f === "season") setState({season:null});
 else if (f === "keyword") setState({keywords: state.keywords.filter(k => k !== c.dataset.val)});
@@ -4832,7 +5341,7 @@ const tableSort = e => {
 const b = e.target && e.target.closest ? e.target.closest("[data-sortbtn]") : null; if (!b) return;
 const k = b.dataset.sortbtn;
 let next = state.sort;
-if (k === "date") next = state.sort === "date_asc" ? "date_desc" : "date_asc";
+if (k === "date") next = !isDefaultPreviewSort() && state.sort === "date_asc" ? "date_desc" : "date_asc";
 else if (k === "price") next = state.sort === "price_asc" ? "price_desc" : "price_asc";
 else if (k === "brand") next = "brand";
 else if (k === "name") next = "name";
@@ -4895,7 +5404,7 @@ if (state.repTab === "monthly") renderMonthlyReport();
 syncHash();
 });
 $("#monthlyCopyBtn").addEventListener("click", () => {
-copyText(monthlySummaryText(), "12월 월간 스냅샷 요약을 복사했습니다");
+copyText(monthlySummaryText(), `${state.reportMonth}월 수록 현황 요약을 복사했습니다`);
 });
 
 // hashchange (shared links / back-forward)
@@ -4911,6 +5420,7 @@ if (typeof location !== "undefined" && location.hash) applyHash(location.hash);
 const hsForm = $("#heroSearchForm");
 if (hsForm && hsForm.addEventListener) hsForm.addEventListener("submit", e => {
 if (e && e.preventDefault) e.preventDefault();
+clearTimeout(heroTimer);
 const hi = $("#heroSearchInput");
 applyHeroSearch(hi ? hi.value : "", false);
 });
@@ -4919,7 +5429,7 @@ const heroInput = $("#heroSearchInput");
 if (heroInput && heroInput.addEventListener) heroInput.addEventListener("input", e => {
 const v = e && e.target ? e.target.value : heroInput.value;
 if (heroTimer) clearTimeout(heroTimer);
-heroTimer = setTimeout(() => { if (String(v || "").trim().length >= 2) applyHeroSearch(v, true); }, 650);
+heroTimer = setTimeout(() => { if (state.tab === "home" && heroInput.value === v && String(v || "").trim().length >= 2) applyHeroSearch(v, true); }, 650);
 });
 const hsChips = $("#heroSearchChips");
 if (hsChips && hsChips.addEventListener) hsChips.addEventListener("click", e => {
@@ -5011,7 +5521,7 @@ updateSwipeFades();
 function bindShortcuts() {
 if (typeof document === "undefined" || !document.addEventListener) return;
 document.addEventListener("keydown", (e) => {
-if (!e) return;
+if (!e || $("#productDetail").open) return;
 const t = e.target || {};
 const tag = String(t.tagName || "").toUpperCase();
 const inField = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || !!t.isContentEditable;
@@ -5089,7 +5599,7 @@ const nmw = t.closest("[data-newmoretry]");
 if (nmw) { loadBentoNew(true); return; }
 if (t.closest("[data-statsretry]")) { retryStats(); return; }
 const cdb = t.closest("[data-caldaydb]");
-if (cdb) { const iso = cdb.dataset.caldaydb; setState({ month: null, keywords: [], category: null, brand: "", price: null, q: "", preset: null, season: null, itemType: null, subcat: null, dateFrom: iso, dateTo: iso }, { tab: "db" }); return; }
+if (cdb) { const iso = cdb.dataset.caldaydb; openChartProducts({dateFrom:iso, dateTo:iso}); return; }
 });
 }
 const csv = $("#csvBtn");
