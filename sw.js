@@ -1,31 +1,27 @@
-/* TASTE ON · v8.2 최소 서비스워커 — 오프라인 셸(HTML·CSS·manifest·아이콘)만 캐시, Supabase 응답 캐시 0
-   - 오프라인 셸(HTML·manifest·아이콘)만 캐시한다.
+/* TASTE ON · v10.0 최소 서비스워커 — 오프라인 셸(HTML·CSS·JS·manifest·아이콘)만 캐시, Supabase 응답 캐시 0
+   - v10.0: 메가 리디자인(3단 레이아웃 · 인터랙티브 분석 대시보드 · 글로벌 레이더 · TASTE ON SIGNAL)
    - DB·인증·트렌드 등 외부 API 응답은 절대 캐시하지 않는다(항상 네트워크). */
-/* v8.6: PC DB 첫 화면 접기 + 검색 관련도순 정렬 + 0건 주제 제보 버튼 (v8.6b 컴팩트 간격 반영) */
-/* v8.6.1: 모바일(≤768px) 제품 DB 상단 드롭다운(브랜드·정렬) 글씨 잘림 수정 CSS 반영 */
-/* v8.6.2: 검색어 정규화(하이픈·공백·가운뎃점) · 노이즈 2건 삭제(4,531건) · 상단 2027 예정 단일 표기 · 중복검사 검색 1클릭 직행 · 온보딩 직군 필수 */
-/* v8.7: 홈 🆕 최근 3일 신상(오늘/최근 3일/7일 · 오늘 KST 제품 NEW 배지) · KST 날짜 통일 · Lab 서버 검증(is_admin) + 수집·운영 현황 카드 · 최종 수집 성공 시각 표시 */
-/* v8.8: 작성 기준 날짜 자동(DB 최신 updated_at·ops_status 기준) · 일별 DB 자동 동기화 반영(4,680건 · 361브랜드) */
-/* v8.9: 제조사 5곳 124건 통합(4,804건 · 361브랜드) · 성과 배지 정리(86건) · 하드코딩 건수 동적 치환 · 스크랩 모순 상태 수정 · 유행 수명 차트 중복 렌더 수정 · 이번 주 신상 실제 주간 조회 */
-/* v9.0: 품질 감사 승인 항목 정리(중복 10행 삭제 → 4,867건 · 361브랜드 · 성과 배지 77건 · 휴먼메이드 출시일 7.27 정정 · x0547 재작성) · CU 신상 73건 반영 · 제품 DB 동기화/트렌드 수집 시각 라벨 분리 */
-/* v9.1: 공공데이터 공개 레이더 — 홈 상단 PUBLIC DATA 요약(품목제조보고·원재료·수입신고·상표출원 누적·최종 자동 수집 시각) · 🔭 출시 전 레이더 탭(식약처·관세청·KAMIS·KIPRIS 별도 테이블) · 홈 출격 대기 레이더 실데이터 연결 · 홈 뉴스 기준 실시간 피드 · 캘린더 리스트 지연조회 · 모바일 로딩 스켈레톤(CLS) */
-/* v9.2: WCAG AA 대비 보정(라이트 보조 회색·다크 KPI 라벨·주황 버튼) · 리포트 0건 키워드 제거 · 홈 라벨 '최근 7일 신상'·카테고리 칩 콤마 · 브랜드/제품명 정확·접두 우선 검색 정렬 · 미공개 가격 칩 · 제품 상세 #p= 딥링크 + 링크 복사 */
-const CACHE_NAME = "tasteon-shell-v920-polish";
+/* v9.2: WCAG AA 대비 보정 · 리포트 0건 키워드 제거 · 홈 '최근 7일 신상' 라벨·카테고리 칩 콤마 · 브랜드/제품명 정확·접두 우선 검색 정렬 · 미공개 가격 칩 · 제품 상세 #p= 딥링크 + 링크 복사 */
+/* v10.0: PC 3단 레이아웃(좌측 소메뉴 · 우측 브랜드/실검/광고 레일) · 탭 개편(출시 캘린더·글로벌 신설) · API 원천명 → TASTE ON SIGNAL 자체 용어 · 홈 전면 개편 · 제품 DB 기업 필터 · 인터랙티브 SVG 대시보드 · 문의 창구 tasteon.kr@gmail.com 통일 */
+const CACHE_NAME = "tasteon-shell-v1000-redesign";
 const SHELL = [
   "./",
   "./index.html",
   "./styles.css",
+  "./charts.js",
+  "./app.js",
   "./manifest.json",
   "./favicon.png",
   "./icon-192.png",
   "./icon-512.png",
-  "./apple-touch-icon.png"
+  "./apple-touch-icon.png",
+  "./assets/mascot-flame-240.png"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      /* v8.3: HTTP 캐시(max-age)를 건너뛰고 최신 셸 파일을 받아 캐시에 넣는다 */
+      /* HTTP 캐시(max-age)를 건너뛰고 최신 셸 파일을 받아 캐시에 넣는다 */
       .then((cache) => cache.addAll(SHELL.map((u) => new Request(u, { cache: "reload" }))))
       .then(() => self.skipWaiting())
   );
