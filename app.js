@@ -1,6 +1,6 @@
 /* ==========================================================================
    TASTE ON v10.0 — app.js
-   · 데이터: stats 스냅샷(+라이브 갱신) · 공개 신호 피드 · 글로벌 레이더 · 실시간 검색 시그널 · 공개 제품 미리보기
+   · 데이터: stats 스냅샷(+라이브 갱신) · 공개 신호 피드 · 글로벌 레이더 · 검색·언급 시그널 · 공개 제품 미리보기
    · 라우터: #/tab/sub · 제품 상세 #p=<id>
    · 모든 외부 문자열은 esc() 로 이스케이프, 출처 URL은 http(s)만 허용
    ========================================================================== */
@@ -98,9 +98,10 @@
     drill: { brand: "", loading: false, items: [], req: 0 },
     an: { period: "30d", compare: false, cat: "", brand: "", hide: { prev: false, ma: false }, zoom: null, heatSel: "", bcat: "전체", anim: "" },
     resting: false,
+    liveOpen: false,
   };
   let route = { tab: "home", sub: "brief" };
-  let detailBefore = null, DETAIL_ID = null;
+  let detailBefore = null, DETAIL_ID = null, DB_FOCUS_PENDING = false;
 
   function loadScraps() { try { const a = JSON.parse(localStorage.getItem(SCRAP_KEY) || "[]"); state.scraps = new Set(Array.isArray(a) ? a.map(String) : []); } catch (e) { state.scraps = new Set(); } }
   function saveScraps() { try { localStorage.setItem(SCRAP_KEY, JSON.stringify(Array.from(state.scraps))); } catch (e) { /* noop */ } updateScrapCount(); }
@@ -295,12 +296,13 @@
     const btn = $(`#tabNav .tab-btn[data-tab="${route.tab}"]`);
     if (!btn || btn.offsetParent === null) { ind.style.width = "0px"; return; }
     ind.style.width = btn.offsetWidth + "px";
-    ind.style.transform = `translateX(${btn.offsetLeft}px)`;
+    ind.style.transform = `translate(${btn.offsetLeft}px, ${btn.offsetTop + btn.offsetHeight - 3}px)`;
   }
   function setTabsSelected() {
     $$("#tabNav .tab-btn").forEach((b) => { const on = b.getAttribute("data-tab") === route.tab; b.setAttribute("aria-selected", on ? "true" : "false"); });
     const btn = $(`#tabNav .tab-btn[data-tab="${route.tab}"]`);
-    if (btn && btn.scrollIntoView) { try { btn.scrollIntoView({ inline: "nearest", block: "nearest" }); } catch (e) { /* noop */ } }
+    const nav = $("#tabNav");
+    if (btn && nav && nav.scrollWidth > nav.clientWidth + 1 && btn.scrollIntoView) { try { btn.scrollIntoView({ inline: "nearest", block: "nearest" }); } catch (e) { /* noop */ } }
     moveTabInd();
   }
   function parseHash() {
@@ -375,19 +377,18 @@
   function brandCardHTML() {
     return `<section class="rail-card brand-card" aria-label="TASTE ON 공식 채널">
       <div class="bc-head">
-        <img class="bc-mascot" src="assets/mascot-flame-240.png" width="52" height="60" alt="TASTE ON 오렌지 불꽃 선글라스 캐릭터" loading="lazy">
+        <img class="bc-mascot" src="assets/mascot-flame-240.png" width="40" height="46" alt="TASTE ON 오렌지 불꽃 선글라스 캐릭터" loading="lazy">
         <div>
-          <div class="bc-kicker">OFFICIAL CHANNEL</div>
-          <div class="bc-name">TASTE ON<small>@tasteon.kr · F&amp;B 신상 인텔리전스</small></div>
+          <div class="bc-name">TASTE ON</div>
+          <div class="bc-handle">@tasteon.kr · F&amp;B 신상 인텔리전스</div>
         </div>
       </div>
       <a class="bc-ig" href="${IG_URL}" target="_blank" rel="noopener noreferrer"><span>인스타그램 @tasteon.kr</span><span>바로가기 ↗</span></a>
-      <div class="bc-mail-label">문의 · 제휴 · 제보</div>
       <div class="bc-mail-row">
+        <span class="bc-mail-label">문의·제보</span>
         <a class="bc-mail" href="mailto:${MAIL}">${MAIL}</a>
         <button type="button" class="bc-copy" data-act="copy" data-copy="mail" data-val="${MAIL}" aria-label="이메일 주소 복사">복사</button>
       </div>
-      <p class="bc-note">신제품 제보·광고·협업 문의는 모두 이 메일로 받습니다.</p>
     </section>`;
   }
 
@@ -397,8 +398,9 @@
       return {
         source: "naver",
         items: ng.slice(0, 10).map((it) => ({ rank: num(it.rank), keyword: String(it.keyword || ""), badge: String(it.badge || "—"), score: it.score, one: String(it.one_liner || "") })),
-        label: "검색어 트렌드 · 쇼핑 클릭 추이 · 뉴스·블로그 언급 · 실시간 검색 교차 신호",
-        foot: "실시간 검색·언급 시그널" + (/첫 스냅샷/.test(String(LIVE.silgeom.baseline || "")) ? " · 첫 집계라 순위 변동은 다음 집계부터" : (LIVE.silgeom.baseline ? " · " + LIVE.silgeom.baseline : "")) + " · TASTE ON 자체 산식 점수 · " + timeKST(LIVE.generated_at_kst || LIVE.generated_at),
+        label: "검색어 트렌드 · 쇼핑 클릭 추이 · 뉴스·블로그 언급 · 검색 교차 신호",
+        foot: "검색·언급 시그널" + (/첫 스냅샷/.test(String(LIVE.silgeom.baseline || "")) ? " · 첫 집계라 순위 변동은 다음 집계부터" : (LIVE.silgeom.baseline ? " · " + LIVE.silgeom.baseline : "")) + " · TASTE ON 자체 산식 점수 · " + timeKST(LIVE.generated_at_kst || LIVE.generated_at),
+        short: "검색·언급 시그널 · 하루 4회 집계",
         updated: LIVE.generated_at_kst || "",
       };
     }
@@ -406,8 +408,9 @@
     return {
       source: "news",
       items: fb.map((k, i) => ({ rank: i + 1, keyword: String(k.keyword || ""), count: num(k.count), badge: "" })),
-      label: "최근 7일 국내 뉴스 헤드라인 키워드 언급 수 (실시간 검색 연동 전 폴백)",
-      foot: "기준: 뉴스 키워드 언급 수 · 순위 변동은 실시간 검색 연동 후 표시" + (REALTIME && REALTIME.news_articles_count ? " · 기사 " + fmt(REALTIME.news_articles_count) + "건" : ""),
+      label: "최근 7일 국내 뉴스 헤드라인 키워드 언급 수 (검색 연동 전 대체)",
+      foot: "기준: 뉴스 키워드 언급 수 · 순위 변동은 검색 연동 후 표시" + (REALTIME && REALTIME.news_articles_count ? " · 기사 " + fmt(REALTIME.news_articles_count) + "건" : ""),
+      short: "뉴스 키워드 언급 수 기준",
     };
   }
   function liveBoxHTML() {
@@ -428,28 +431,29 @@
     const series = LIVE && LIVE.shopping_insight && LIVE.shopping_insight.category_food_90d;
     if (series && Array.isArray(series.ratio) && series.ratio.length > 5) {
       spark = `<div class="rail-spark" role="img" aria-label="식품 카테고리 검색 클릭 추이 최근 90일">${sparklineSVG(series.ratio.slice(-45).map((v) => num(v)), "var(--accent)")}</div>` +
-        `<div class="rt-foot" style="border-top:0;padding-top:2px;margin-top:2px">식품 카테고리 클릭 추이 <b>최근 90일</b> · 최고 100 상대지수</div>`;
+        `<p class="rt-note">식품 카테고리 클릭 추이 <b>최근 90일</b> · 최고 100 상대지수</p>`;
     } else if (LIVE && LIVE.search_trend && LIVE.search_trend.summary) {
       const keys = Object.keys(LIVE.search_trend.summary);
       const top = m.items[0] && m.items[0].keyword;
       const s = top && LIVE.search_trend.series_30d ? LIVE.search_trend.series_30d[top] : null;
       if (s && Array.isArray(s.ratio) && s.ratio.length > 4) {
         spark = `<div class="rail-spark" role="img" aria-label="${attr(top)} 검색어 트렌드 최근 30일">${sparklineSVG(s.ratio.map((v) => num(v)), "var(--accent)")}</div>` +
-          `<div class="rt-foot" style="border-top:0;padding-top:2px;margin-top:2px">‘${esc(top)}’ 검색어 트렌드 <b>최근 30일</b> · 최고 100 상대지수</div>`;
+          `<p class="rt-note">‘${esc(top)}’ 검색어 트렌드 <b>최근 30일</b> · 최고 100 상대지수</p>`;
       }
     }
-    return `<section class="rail-card live-box" aria-label="실시간 급상승 F&amp;B 1~10위">
-      <div class="rail-head"><span class="rail-title"><span class="flame">🔥</span> 실시간 급상승 F&amp;B</span><span class="rail-sub">1–10위</span></div>
-      <div class="rt-list">${rows || `<p class="small">실시간 키워드를 불러오지 못했어요.</p>`}</div>
-      ${spark}
-      <div class="rt-foot">${esc(m.label)}<br>${esc(m.foot)}</div>
+    const open = !!state.liveOpen;
+    return `<section class="rail-card live-box" aria-label="급상승 F&amp;B 1~10위">
+      <div class="rail-head"><span class="rail-title"><span class="flame">🔥</span> 급상승 F&amp;B</span><span class="rail-sub">1–10위</span></div>
+      <div class="rt-list">${rows || `<p class="small">키워드를 불러오지 못했어요.</p>`}</div>
+      <div class="rt-foot"><span class="rt-foot-main">${esc(m.short)}</span><button type="button" class="rt-toggle" data-act="livemore" aria-expanded="${open ? "true" : "false"}">${open ? "접기 ▴" : "전체 보기 ▾"}</button></div>
+      ${open ? `<div class="rt-detail">${spark}<p class="rt-note">${esc(m.label)}</p><p class="rt-note">${esc(m.foot)}</p></div>` : ""}
     </section>`;
   }
   function adSlotHTML() {
     return `<section class="rail-card ad-slot" aria-label="광고 · 스폰서 배너 영역">
-      <div class="ad-kicker">AD · SPONSOR SLOT</div>
-      <div class="ad-title">광고 · 스폰서 배너 영역</div>
-      <p class="ad-desc">F&amp;B 브랜드·제조사·유통사의 신제품 캠페인과 리포트 스폰서십을 예약받습니다. 이 영역에 배너가 들어갑니다.</p>
+      <div class="ad-kicker">AD · SPONSOR</div>
+      <div class="ad-title">광고 · 스폰서 배너</div>
+      <p class="ad-desc">F&amp;B 브랜드·제조사·유통사의 신제품 캠페인과 리포트 스폰서십을 예약받습니다.</p>
       <a class="ad-cta" href="mailto:${MAIL}?subject=TASTE%20ON%20%EA%B4%91%EA%B3%A0%20%EB%B0%B0%EB%84%88%20%EB%AC%B8%EC%9D%98">배너 문의하기 →</a>
     </section>`;
   }
@@ -1197,6 +1201,7 @@
       d.items = items; d.total = num(res.data.total != null ? res.data.total : res.data.total_count); d.error = "";
     } else { d.items = []; d.total = 0; d.error = "제품 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요."; }
     if (route.tab === "db" && route.sub === "search") renderDB();
+    if (DB_FOCUS_PENDING) { DB_FOCUS_PENDING = false; focusSoon("#dbQ"); }
   }
   function byRecentDesc(a, b) {
     const da = /^\d{4}-\d{2}-\d{2}$/.test(a.date) ? a.date : (/^\d{4}-\d{2}$/.test(a.date) ? a.date + "-00" : "");
@@ -1644,6 +1649,7 @@
     $$(`#modalRoot [data-scrap="${cssEsc(id)}"]:not(.scrap-btn)`).forEach((b) => { b.setAttribute("aria-pressed", on ? "true" : "false"); b.textContent = on ? "★ 스크랩됨" : "☆ 스크랩"; });
   }
   function cssEsc(s) { return String(s).replace(/["\\]/g, "\\$&"); }
+  function focusSoon(sel) { setTimeout(() => { const el = $(sel); if (el && el.focus) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } } }, 30); }
 
   function onDocumentClick(e) {
     const scrapEl = e.target.closest("[data-scrap]");
@@ -1685,10 +1691,11 @@
       case "dbjump": state.db = { q: "", brand: ds.brand || "", cat: "", sort: "recent", items: [], total: 0, loading: false, loaded: false, req: state.db.req || 0 }; navigate("db", "search"); dbFetch(); scrollMainTop(); break;
       case "dbcat": state.db.cat = ds.val || ""; dbFetch(); break;
       case "dbbrand": state.db.brand = state.db.brand === ds.val ? "" : ds.val; dbFetch(); break;
-      case "dbclearq": state.db.q = ""; dbFetch(); break;
+      case "livemore": state.liveOpen = !state.liveOpen; renderRail(); if (route.tab === "home" && route.sub === "brief") render({ fresh: false }); break;
+      case "dbclearq": { state.db.q = ""; const qi = $("#dbQ"); if (qi) qi.value = ""; DB_FOCUS_PENDING = true; dbFetch(); break; }
       case "dbclearbrand": state.db.brand = ""; dbFetch(); break;
       case "dbclearcat": state.db.cat = ""; dbFetch(); break;
-      case "dbclear": state.db.q = ""; state.db.brand = ""; state.db.cat = ""; state.db.sort = "recent"; dbFetch(); break;
+      case "dbclear": { state.db.q = ""; state.db.brand = ""; state.db.cat = ""; state.db.sort = "recent"; const qi = $("#dbQ"); if (qi) qi.value = ""; DB_FOCUS_PENDING = true; dbFetch(); break; }
       case "dircat": state.dirCat = ds.val || "전체"; render({ fresh: false }); break;
       case "dirpick": state.db = { q: "", brand: ds.brand || "", cat: "", sort: "recent", items: [], total: 0, loading: false, loaded: false, req: state.db.req || 0 }; navigate("db", "search"); dbFetch(); scrollMainTop(); break;
       case "calprev": state.cal.month = monthAdd(state.cal.month, -1); { const b = calBounds(); if (state.cal.month < b.minM) state.cal.month = b.minM; } state.cal.selected = ""; render({ fresh: false }); break;
@@ -1703,7 +1710,7 @@
       }
       case "repmonth": state.repMonth = num(ds.m) || 12; render({ fresh: false }); break;
       case "gOnly": state.gf.only = !state.gf.only; render({ fresh: false }); break;
-      case "gclear": state.gf = { q: "", cat: "", only: false }; render({ fresh: false }); break;
+      case "gclear": state.gf = { q: "", cat: "", only: false }; render({ fresh: false }); focusSoon("#gQ"); break;
       case "homecat": state.an.cat = ds.val; state.an.brand = ""; state.an.zoom = null; navigate("analysis", "overview"); scrollMainTop(); break;
       default: break;
     }
@@ -1779,7 +1786,7 @@
     renderRail(); render({ fresh: true });
     hideBoot();
     if (viaProduct) openProduct(viaProduct, true);
-    // 실시간 스탯 백그라운드 갱신 (스냅샷과 다를 때만)
+    // 스탯 백그라운드 갱신 (스냅샷과 다를 때만)
     sbRpc("get_dashboard_stats", {}).then((x) => {
       if (x && x.ok && x.data && x.data.updated_at && STATS && x.data.updated_at !== STATS.updated_at) {
         STATS = x.data; renderSide(); if (["home", "analysis", "report", "calendar"].includes(route.tab)) render({ fresh: false });
