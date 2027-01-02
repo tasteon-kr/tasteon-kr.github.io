@@ -2053,7 +2053,7 @@
         <article class="card"><div class="card-head"><div><div class="card-title">주요 채널</div><div class="card-sub">브랜드·유통 채널별 신상 수</div></div></div><div class="hbars">${ch.map((c, i) => `<div class="hbar" data-tip="${attr(c.name + " · " + c.value + "건")}"><span class="hbar-label"><span class="rk">${i + 1}</span>${esc(c.name)}</span><span class="hbar-track"><span class="hbar-fill" style="width:${Math.max(3, Math.round((c.value / chMax) * 100))}%"></span></span><span class="hbar-val">${c.value}<small>건</small></span></div>`).join("") || `<p class="small">집계 없음</p>`}</div></article>
       </div>
       ${extraRegionHTML(reg)}
-      <section class="sec-block"><div class="sec-head"><h2>${esc(flag)} ${esc(regionName(reg))} 검증 레이더 ${fmt(items.length)}건</h2><span class="idx">브랜드 공식 뉴스룸·보도자료 자체 정리 · 출시일 내림차순${items.length > 60 ? " · 상위 60건 표시" : ""}</span></div><div class="g-list">${items.slice(0, 60).map(gItemHTML).join("") || `<div class="empty"><div class="empty-ico">🌐</div><h3>조건에 맞는 신상이 없어요</h3><p>검색어나 필터를 바꿔 보세요.</p><button type="button" class="btn accent" data-act="gclear">필터 해제</button></div>`}</div>${items.length > 60 ? `<p class="chart-note">전체 ${fmt(items.length)}건 중 최신 60건을 표시했어요. 검색·카테고리 필터로 좁혀 보세요.</p>` : ""}</section>
+      <section class="sec-block"><div class="sec-head"><h2>${esc(flag)} ${esc(regionName(reg))} 검증 레이더 ${fmt(items.length)}건</h2><span class="idx">브랜드 공식 뉴스룸·보도자료 자체 정리 · 출시일 내림차순${items.length > 40 ? " · 상위 40건 표시" : ""}</span></div><div class="g-list">${items.slice(0, 40).map(gItemHTML).join("") || `<div class="empty"><div class="empty-ico">🌐</div><h3>조건에 맞는 신상이 없어요</h3><p>검색어나 필터를 바꿔 보세요.</p><button type="button" class="btn accent" data-act="gclear">필터 해제</button></div>`}</div>${items.length > 40 ? `<p class="chart-note">전체 ${fmt(items.length)}건 중 최신 40건을 표시했어요. 검색·카테고리 필터로 좁혀 보세요.</p>` : ""}</section>
       ${openFeedHTML(reg)}`;
     bindTagTips($("#panel")); bindOpenThumbs($("#panel"));
     if (cats.length) TO.donutChart($("#gRegDonut"), { items: cats, size: 150, centerVal: fmt(all.length), centerLabel: "신상", ariaLabel: "지역 카테고리 분포", tip: (i) => `<div class="tip-row"><b>${esc(cats[i].name)}</b></div><div class="tip-row"><span>${fmt(cats[i].value)}건</span><span class="tip-val">${Math.round((cats[i].value / catTotal) * 100)}%</span></div>` });
@@ -2185,8 +2185,8 @@
     </section>`;
   }
   function extraRegionHTML(reg) {
-    if (reg === "jp") return prTimesHTML("JP", 30) + cvsHTML("JP", 18);
-    if (reg === "tw") return cvsHTML("TW", 18) + foodnewsHTML("TW", 13);
+    if (reg === "jp") return prTimesHTML("JP", 20) + cvsHTML("JP", 12);
+    if (reg === "tw") return cvsHTML("TW", 12) + foodnewsHTML("TW", 13);
     if (reg === "us") return foodnewsHTML("US", 20);
     return "";
   }
