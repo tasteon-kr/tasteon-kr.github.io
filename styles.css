@@ -1535,3 +1535,7 @@ html[data-theme="dark"] .sent-neg { background: #F87171; }
 .mc-link:active { transform: scale(.97); }
 .tb-row { grid-template-columns: 54px 116px minmax(0, 1fr) auto; }
 @media (max-width: 719px) { .tb-row { grid-template-columns: 52px minmax(0, 1fr) auto; } }
+
+/* v10.3 보정: 편의점 공식 신상 카드 그리드 (데스크톱 4열 · 태블릿 3열 · 모바일 2열) */
+@media (min-width: 1000px) { .cvs-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 720px) and (max-width: 999px) { .cvs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
