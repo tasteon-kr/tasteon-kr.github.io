@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TASTE ON">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="TASTE ON · 대한민국 F&amp;B 신상·트렌드 분석">
+<meta property="og:title" content="TASTE ON — 내일 뜨는 신상, 오늘 먼저 봅니다">
 <meta property="og:description" content="대한민국 F&amp;B 신제품·트렌드 인텔리전스. 출시 캘린더·인터랙티브 분석·글로벌 신상 레이더.">
 <meta property="og:url" content="https://tasteon-kr.github.io/">
 <meta property="og:image" content="https://tasteon-kr.github.io/og-card.png">
@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="TASTE ON — 대한민국 F&amp;B 신상·트렌드 분석">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="TASTE ON · 대한민국 F&amp;B 신상·트렌드 분석">
+<meta name="twitter:title" content="TASTE ON — 내일 뜨는 신상, 오늘 먼저 봅니다">
 <meta name="twitter:description" content="대한민국 F&amp;B 신제품·트렌드 인텔리전스">
 <meta name="twitter:image" content="https://tasteon-kr.github.io/og-card.png">
 <link rel="manifest" href="manifest.json">
@@ -30,7 +30,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<title>TASTE ON · 대한민국 F&amp;B 신상·트렌드 분석</title>
+<title>TASTE ON — 내일 뜨는 신상, 오늘 먼저 봅니다</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -44,12 +44,200 @@
   </div>
 </div>
 
+<!-- ============ v11.0 독립 대문(랜딩) — 데이터 로딩 전에 정적 마크업으로 즉시 표시 ============ -->
+<div class="ld" id="landing">
+  <div class="ld-aurora" aria-hidden="true"></div>
+
+  <header class="ld-head">
+    <div class="ld-head-in">
+      <a class="ld-brand" href="#landing" aria-label="TASTE ON">
+        <img src="assets/mascot-flame-240.png" width="30" height="34" alt="">
+        <span class="ld-word">TASTE <b>ON</b></span>
+      </a>
+      <nav class="ld-nav" aria-label="주요 메뉴">
+        <a href="#/home/brief">신상</a>
+        <a href="#/calendar/month">출시 캘린더</a>
+        <a href="#/analysis/deep">분석</a>
+        <a href="#/global/all">글로벌</a>
+      </nav>
+      <div class="ld-head-act">
+        <button type="button" class="ld-theme" id="ldTheme" role="switch" aria-checked="false" aria-label="다크 모드로 전환">
+          <svg class="ld-i-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.6 8.6 0 1 1 10.8 3.5a6.9 6.9 0 0 0 9.7 9.7z"/></svg>
+          <svg class="ld-i-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.3 4.3l1.5 1.5M18.2 18.2l1.5 1.5M2.5 12h2.2M19.3 12h2.2M4.3 19.7l1.5-1.5M18.2 5.8l1.5-1.5"/></svg>
+        </button>
+        <a class="ld-start" href="#/home/brief">시작하기</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="ld-main">
+    <section class="ld-hero" aria-label="TASTE ON 소개">
+      <div class="ld-badge"><span class="ld-dot" aria-hidden="true"></span>2027 F&amp;B INTELLIGENCE</div>
+      <h1 class="ld-h1">내일 뜨는 신상,<br>오늘 먼저 봅니다.</h1>
+      <p class="ld-sub ld-sub-d">국내·일본·대만 F&amp;B 신제품 출시부터 검색·소비 반응까지.<br>기획자와 마케터를 위한 가장 깔끔한 데이터 허브.</p>
+      <p class="ld-sub ld-sub-m">국내·일본·대만 F&amp;B 신상, 검색 반응까지<br>기획자·마케터를 위한 데이터 허브.</p>
+
+      <form class="ld-search" id="ldSearchForm" role="search" autocomplete="off">
+        <svg class="ld-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input class="ld-q" id="ldQ" type="search" name="q" placeholder="브랜드나 제품명을 검색해 보세요" aria-label="브랜드나 제품명 검색" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button type="submit" class="ld-go" aria-label="검색">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+
+      <div class="ld-hot" aria-label="급상승 F&amp;B 키워드">
+        <span class="ld-hot-l"><span aria-hidden="true">🔥</span> 급상승 F&amp;B</span>
+        <div class="ld-chips" id="ldChips"><span class="ld-chip-sk" aria-hidden="true"></span><span class="ld-chip-sk" aria-hidden="true"></span><span class="ld-chip-sk" aria-hidden="true"></span><span class="ld-chip-sk" aria-hidden="true"></span><span class="ld-chip-sk" aria-hidden="true"></span></div>
+        <a class="ld-more" href="#/analysis/deep">더 보기 <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <div class="ld-prev" aria-hidden="true">
+      <div class="ld-frame">
+        <div class="ld-frame-bar">
+          <div class="ld-dots"><span></span><span></span><span></span></div>
+          <div class="ld-pills"><span class="on">요약</span><span>출시 캘린더</span><span>분석</span><span>글로벌</span></div>
+          <div class="ld-bar-sp"></div>
+        </div>
+        <div class="ld-frame-grid">
+          <div class="ld-mcard">
+            <div class="ld-mlabel">WEEKLY SIGNAL</div>
+            <div class="ld-mtitle">이번 주 흐름, 한눈에</div>
+            <div class="ld-bars">
+              <div class="ld-bcol"><div class="ld-bar" style="height:42%"></div><span>음료</span></div>
+              <div class="ld-bcol"><div class="ld-bar" style="height:58%"></div><span>디저트</span></div>
+              <div class="ld-bcol"><div class="ld-bar hot" style="height:96%"></div><span>편의점</span></div>
+              <div class="ld-bcol"><div class="ld-bar" style="height:68%"></div><span>스낵</span></div>
+              <div class="ld-bcol"><div class="ld-bar" style="height:52%"></div><span>카페</span></div>
+              <div class="ld-bcol"><div class="ld-bar" style="height:78%"></div><span>라면</span></div>
+            </div>
+          </div>
+          <div class="ld-mcard">
+            <div class="ld-mlabel">RISING KEYWORDS</div>
+            <div class="ld-mtitle">지금 많이 찾는 키워드</div>
+            <ol class="ld-mrank" id="ldMockRank">
+              <li><span class="n">1</span><span class="k">—</span><span class="v">—</span></li>
+              <li><span class="n">2</span><span class="k">—</span><span class="v">—</span></li>
+              <li><span class="n">3</span><span class="k">—</span><span class="v">—</span></li>
+            </ol>
+          </div>
+        </div>
+        <div class="ld-fade"></div>
+      </div>
+    </div>
+
+    <section class="ld-sec ld-flow" aria-label="이용 흐름">
+      <div class="ld-eyebrow">HOW IT WORKS</div>
+      <h2 class="ld-h2">네 단계면, 오늘의 F&amp;B가 보입니다.</h2>
+      <div class="ld-steps" id="ldSteps" role="tablist" aria-label="이용 단계">
+        <button type="button" class="ld-step" role="tab" id="ldStep1" aria-selected="true" aria-controls="ldPanel1" tabindex="0" data-ld-step="1"><span class="n">01</span>탐색</button>
+        <button type="button" class="ld-step" role="tab" id="ldStep2" aria-selected="false" aria-controls="ldPanel2" tabindex="-1" data-ld-step="2"><span class="n">02</span>선별</button>
+        <button type="button" class="ld-step" role="tab" id="ldStep3" aria-selected="false" aria-controls="ldPanel3" tabindex="-1" data-ld-step="3"><span class="n">03</span>분석</button>
+        <button type="button" class="ld-step" role="tab" id="ldStep4" aria-selected="false" aria-controls="ldPanel4" tabindex="-1" data-ld-step="4"><span class="n">04</span>추적</button>
+      </div>
+      <div class="ld-stage" id="ldStage">
+        <div class="ld-panel" id="ldPanel1" role="tabpanel" aria-labelledby="ldStep1" data-ld-panel="1">
+          <div class="ld-ptxt">
+          <div class="ld-pn">STEP 01</div>
+          <h3 class="ld-pt">탐색</h3>
+          <p class="ld-pd">궁금한 브랜드·제품명·키워드를 검색창에 넣으면 관련 신상과 반응을 바로 꺼내 보여 줍니다.</p>
+          <a class="ld-plink" href="#/db/search">제품 DB 열기 <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="ld-vis" aria-hidden="true">
+            <div class="ld-vis-search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>브랜드 · 제품명 · 키워드</span><i></i></div>
+            <div class="ld-vrow"><span class="ld-vchip">신상</span><span class="ld-vln w74"></span></div>
+            <div class="ld-vrow"><span class="ld-vchip">분석</span><span class="ld-vln w56"></span></div>
+            <div class="ld-vrow"><span class="ld-vchip">글로벌</span><span class="ld-vln w64"></span></div>
+          </div>
+        </div>
+        <div class="ld-panel" id="ldPanel2" role="tabpanel" aria-labelledby="ldStep2" data-ld-panel="2" hidden>
+          <div class="ld-ptxt">
+          <div class="ld-pn">STEP 02</div>
+          <h3 class="ld-pt">선별</h3>
+          <p class="ld-pd">오늘 새로 올라온 신상만 골라 브리핑합니다. 편의점·카페·식품을 한 화면에서 빠르게 확인하세요.</p>
+          <a class="ld-plink" href="#/home/brief">오늘의 브리핑 <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="ld-vis" aria-hidden="true">
+            <div class="ld-vis-kicker">오늘의 브리핑</div>
+            <div class="ld-vlist">
+              <div class="ld-vrow"><span class="ld-vchip">편의점</span><span class="ld-vln w70"></span></div>
+              <div class="ld-vrow"><span class="ld-vchip">카페</span><span class="ld-vln w52"></span></div>
+              <div class="ld-vrow"><span class="ld-vchip">식품</span><span class="ld-vln w62"></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="ld-panel" id="ldPanel3" role="tabpanel" aria-labelledby="ldStep3" data-ld-panel="3" hidden>
+          <div class="ld-ptxt">
+          <div class="ld-pn">STEP 03</div>
+          <h3 class="ld-pt">분석</h3>
+          <p class="ld-pd">급상승 키워드의 검색 흐름과 세대·성별 관심, 유튜브 반응까지 한 번에 비교합니다.</p>
+          <a class="ld-plink" href="#/analysis/deep">딥다이브 <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="ld-vis" aria-hidden="true">
+            <div class="ld-vbars"><span style="height:38%"></span><span style="height:56%"></span><span class="hot" style="height:92%"></span><span style="height:64%"></span><span style="height:46%"></span><span style="height:72%"></span><span style="height:58%"></span></div>
+            <div class="ld-vlegend"><span><i class="hot"></i>검색 흐름</span><span><i></i>언급 반응</span></div>
+          </div>
+        </div>
+        <div class="ld-panel" id="ldPanel4" role="tabpanel" aria-labelledby="ldStep4" data-ld-panel="4" hidden>
+          <div class="ld-ptxt">
+          <div class="ld-pn">STEP 04</div>
+          <h3 class="ld-pt">추적</h3>
+          <p class="ld-pd">출시 예정 제품은 D-Day로, 출시한 제품은 캘린더와 함께 계속 따라갑니다.</p>
+          <a class="ld-plink" href="#/calendar/upcoming">출시 캘린더 <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="ld-vis" aria-hidden="true">
+            <div class="ld-vcal"><span>D-7</span><span>D-3</span><span class="hot">D-DAY</span><span>D+1</span><span>D+7</span></div>
+            <div class="ld-vtrack"><i></i></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ld-sec ld-feat" aria-label="핵심 강점">
+      <div class="ld-eyebrow">WHAT'S INSIDE</div>
+      <h2 class="ld-h2">찾는 시간은 줄이고, 판단만 남겼습니다.</h2>
+      <div class="ld-fgrid">
+        <article class="ld-fcard">
+          <div class="ld-fnum">01</div>
+          <h3>국내 신상 선점</h3>
+          <p>편의점·카페·식품 신제품을 출시 직후 가장 먼저 모읍니다. 트렌드를 뒤따르지 않고 앞서 갑니다.</p>
+        </article>
+        <article class="ld-fcard">
+          <div class="ld-fnum">02</div>
+          <h3>검색·반응 분석</h3>
+          <p>급상승 키워드의 검색 흐름과 뉴스·블로그 언급, 세대·성별 관심도를 한 화면에서 비교합니다.</p>
+        </article>
+        <article class="ld-fcard">
+          <div class="ld-fnum">03</div>
+          <h3>한·일·대·중 동시 추적</h3>
+          <p>일본·대만·중국·미국의 신제품 동향을 국내와 분리해 빠르게 훑어봅니다.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="ld-cta" aria-label="대시보드 열기">
+      <h2>오늘의 F&amp;B, 지금 열어 보세요.</h2>
+      <p>검색창 하나면 충분합니다.</p>
+      <div class="ld-cta-row">
+        <a class="ld-cta-main" href="#/home/brief">대시보드 바로 열기 <span aria-hidden="true">→</span></a>
+        <a class="ld-cta-ig" href="https://www.instagram.com/tasteon.kr/" target="_blank" rel="noopener noreferrer">@tasteon.kr <span aria-hidden="true">↗</span></a>
+        <button type="button" class="ld-cta-mail" id="ldMail" data-mail="tasteon.kr@gmail.com" aria-label="이메일 주소 tasteon.kr@gmail.com 복사"><span>tasteon.kr@gmail.com</span><b>복사</b></button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ld-foot">
+    <span>© 2027 TASTE ON · v11.0</span>
+    <span>F&amp;B 신상·트렌드 인텔리전스</span>
+  </footer>
+</div>
+
 <div class="offline-bar" id="offlineBar" role="status" hidden>오프라인 상태예요 — 마지막으로 받은 스냅샷으로 보여 드려요.</div>
 <div class="refresh-bar" id="refreshBar" role="status" aria-live="polite" hidden><span class="rb-fill"></span><span class="rb-txt" id="refreshTxt">집계 중</span></div>
 
 <header class="topbar" id="topbar">
   <div class="topbar-in">
-    <a class="brand" href="#/home/brief" aria-label="TASTE ON 홈">
+    <a class="brand" href="#landing" aria-label="TASTE ON 대문으로">
       <span class="brand-dot" aria-hidden="true"></span>
       <span class="brand-word">TASTE <b>ON</b></span>
       <span class="brand-sub">F&amp;B TREND INTELLIGENCE</span>
@@ -104,7 +292,7 @@
       <a class="foot-btn" href="mailto:tasteon.kr@gmail.com">tasteon.kr@gmail.com</a>
       <a class="foot-btn" href="https://www.instagram.com/tasteon.kr/" target="_blank" rel="noopener noreferrer">@tasteon.kr ↗</a>
     </div>
-    <p class="foot-copy">© 2027 TASTE ON · v10.4</p>
+    <p class="foot-copy">© 2027 TASTE ON · v11.0</p>
   </div>
 </footer>
 

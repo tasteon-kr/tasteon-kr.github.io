@@ -1,9 +1,8 @@
 /* ==========================================================================
-   TASTE ON v10.4 — app.js
-   · 홈: Bento Grid × Minimalism × 일본 디자인 7원칙 (상단 마키 티커 제거 · 주식사이트 감성 제거)
-   · 급상승 F&B 일간(전일 검색 + 최근 24h 언급) / 주간(7일 종합) 토글 · 순백(#FFFFFF) 기본 + 옵시디언(#08090A) 다크
-   · ⌘K 커맨드 팔레트 · P0 데이터 신뢰도 7건 · 데이터: stats 스냅샷(+라이브 갱신) · 공개 신호 피드 · 글로벌 레이더
-   · 라우터: #/tab/sub · 제품 상세 #p=<id>
+   TASTE ON v11.0 — app.js
+   · 독립 대문(랜딩): 해시 없음 / #landing → 블랙키위식 첫 화면(사이드바 0 · 2줄 카피 · 알약 검색 · 급상승 칩 5 · 페이드 프리뷰 · 4단계 탭)
+   · 대시보드: 3단 레이아웃 · 홈 Bento Grid · ⌘K 팔레트 · 급상승 F&B 일간/주간 · 순백(#FFFFFF) 기본 + 옵시디언(#08090A) 다크
+   · 라우터: 대문 #landing · 대시보드 #/tab/sub · 제품 상세 #p=<id> · 구버전 #tab= 호환
    · 모든 외부 문자열은 esc() 로 이스케이프, 출처 URL은 http(s)만 허용
    ========================================================================== */
 (function () {
@@ -327,6 +326,11 @@
     }
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", dark ? "#08090A" : "#FFFFFF");
+    const lbtn = $("#ldTheme");
+    if (lbtn) {
+      lbtn.setAttribute("aria-checked", dark ? "true" : "false");
+      lbtn.setAttribute("aria-label", dark ? "라이트 모드로 전환" : "다크 모드로 전환");
+    }
   }
   function initTheme() {
     let saved = null; try { saved = localStorage.getItem(THEME_KEY); } catch (e) { /* noop */ }
@@ -337,7 +341,7 @@
     const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
     const next = cur === "dark" ? "light" : "dark";
     applyTheme(next); try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* noop */ }
-    if (route.tab === "analysis" || route.tab === "global" || route.tab === "report" || route.tab === "home") render({ fresh: false });
+    if (!LANDING && (route.tab === "analysis" || route.tab === "global" || route.tab === "report" || route.tab === "home")) render({ fresh: false });
   }
   function moveTabInd() {
     const ind = $("#tabInd"); if (!ind) return;
@@ -353,13 +357,22 @@
     if (btn && nav && nav.scrollWidth > nav.clientWidth + 1 && btn.scrollIntoView) { try { btn.scrollIntoView({ inline: "nearest", block: "nearest" }); } catch (e) { /* noop */ } }
     moveTabInd();
   }
+  /* v11.0: 독립 대문 — 해시 없음 / # / #landing / #/landing → 랜딩, 그 외는 기존 대시보드 딥링크 그대로 */
   function parseHash() {
     const h = location.hash || "";
+    if (!h || h === "#" || h === "#/" || h === "#landing" || h === "#/landing") return { landing: true };
     if (/^#p=/.test(h)) return { product: decodeURIComponent(h.slice(3)), tab: "db", sub: "search", viaProduct: true };
     const m = h.match(/^#\/([a-z]+)(?:\/([^/?#]+))?/);
     if (m && TABS[m[1]]) {
       const tab = m[1]; const subs = TABS[tab].subs.map((s) => s[0]);
       const sub = m[2] && subs.includes(m[2]) ? m[2] : subs[0];
+      return { tab, sub };
+    }
+    /* 구버전 딥링크(#tab=radar) 호환 */
+    const lg = h.match(/^#tab=([a-z]+)(?:&sub=([a-z]+))?/);
+    if (lg && TABS[lg[1]]) {
+      const tab = lg[1]; const subs = TABS[tab].subs.map((s) => s[0]);
+      const sub = lg[2] && subs.includes(lg[2]) ? lg[2] : subs[0];
       return { tab, sub };
     }
     return null;
@@ -369,6 +382,7 @@
     const subs = TABS[tab].subs.map((s) => s[0]);
     if (!sub || !subs.includes(sub)) sub = subs[0];
     const target = `#/${tab}/${sub}`;
+    if (LANDING) showLanding(false);
     if (location.hash === target && route.tab === tab && route.sub === sub) { render({ fresh: true }); return; }
     route = { tab, sub };
     if (location.hash === target) { render({ fresh: true }); }
@@ -380,11 +394,18 @@
   }
   function onHashChange() {
     const r = parseHash();
+    if (r && r.landing) {
+      if (DETAIL_ID) { DETAIL_ID = null; closeModal(); }
+      showLanding(true);
+      return;
+    }
     if (r && r.viaProduct) {
+      showLanding(false);
       if (!DETAIL_ID) openProduct(r.product, true);
       return;
     }
     if (DETAIL_ID) { DETAIL_ID = null; closeModal(); }
+    showLanding(false);
     if (!r) { route = { tab: "home", sub: "brief" }; history.replaceState(null, "", "#/home/brief"); render({ fresh: true }); return; }
     const tabChanged = r.tab !== route.tab;
     route = { tab: r.tab, sub: r.sub };
@@ -394,12 +415,102 @@
     scrollMainTop();
   }
   function resetSubState(tab, sub) {
-    if (tab === "db" && sub === "search" && !state.db.loaded) dbFetch();
+    if (tab === "db" && sub === "search" && !state.db.loaded && !state.db.loading) dbFetch();
     if (tab === "db" && sub === "brands") { /* no fetch */ }
     if (tab === "scraps") ensureScrapsLoaded();
     if (tab === "global") state.gf = { q: "", cat: "", only: false };
     if (tab === "analysis") { /* keep filters */ }
     if (tab === "report" && sub === "month" && !state.repMonth) state.repMonth = latestFullYm();
+  }
+
+  /* ---------------- 5-B. v11.0 독립 대문(Landing) ---------------- */
+  let LANDING = false;          /* true면 대문 표시 중 — 앱 크롬·대시보드는 숨김 */
+  let LANDING_BOUND = false;
+  let LD_STEP = "1";
+  function showLanding(on) {
+    LANDING = !!on;
+    document.documentElement.setAttribute("data-view", LANDING ? "landing" : "app");
+    if (LANDING) {
+      if (PAL.open) closePalette();
+      try { const t = $("#tip"); if (t) t.hidden = true; } catch (e) { /* noop */ }
+      try { window.scrollTo(0, 0); } catch (e) { /* noop */ }
+      renderLandingChips();
+    }
+  }
+  /* 급상승 F&B 칩 5개 + 프리뷰 랭킹 — data/live_search_signals.json 연동(없으면 스켈레톤 유지, 가짜 값 없음) */
+  function renderLandingChips() {
+    const box = $("#ldChips");
+    if (box && box.getAttribute("data-ready") !== "1") {
+      const items = LIVE && LIVE.silgeom && Array.isArray(LIVE.silgeom.items) ? LIVE.silgeom.items.slice(0, 5) : null;
+      if (items && items.length) {
+        box.innerHTML = items.map((it) => `<button type="button" class="ld-chip" data-ld-kw="${attr(it.keyword)}"><span class="ld-chip-n">${num(it.rank) || ""}</span>${esc(it.keyword)}</button>`).join("");
+        box.setAttribute("data-ready", "1");
+      }
+    }
+    const rk = $("#ldMockRank");
+    if (rk && LIVE && !rk.getAttribute("data-ready")) {
+      const m = liveModel("day");
+      const rows = (m.items || []).slice(0, 3).map((it, i) => {
+        const v = m.source === "naver" ? fmt1(num(it.score)) : fmt(it.count);
+        return `<li><span class="n">${i + 1}</span><span class="k">${esc(it.keyword)}</span><span class="v">${esc(v)}</span></li>`;
+      }).join("");
+      if (rows) { rk.innerHTML = rows; rk.setAttribute("data-ready", "1"); }
+    }
+  }
+  function setLandingStep(n) {
+    n = String(n || "1");
+    if (!/^[1-4]$/.test(n)) n = "1";
+    LD_STEP = n;
+    $$("#ldSteps .ld-step").forEach((b) => {
+      const on = b.getAttribute("data-ld-step") === n;
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.setAttribute("tabindex", on ? "0" : "-1");
+    });
+    $$("#ldStage .ld-panel").forEach((p) => { if (p.getAttribute("data-ld-panel") === n) p.removeAttribute("hidden"); else p.setAttribute("hidden", ""); });
+  }
+  function landingSearch(q) {
+    q = String(q || "").trim(); if (!q) return;
+    state.db = { q: q, brand: "", cat: "", sort: "recent", rt: "all", items: [], total: 0, loading: false, loaded: false, req: state.db.req || 0 };
+    /* 대시보드 제품 검색 화면이 이미 떠 있던 경우, 입력값 보존 로직이 옛 검색어를 되살리지 않도록 새 검색어로 맞춰 둔다 */
+    const oldQ = $("#dbQ"); if (oldQ) oldQ.value = q;
+    palPushRecent(q);
+    showLanding(false);
+    const target = "#/db/search";
+    if (location.hash !== target) location.hash = target; else render({ fresh: true });
+    dbFetch(); scrollMainTop();
+  }
+  function initLanding() {
+    if (LANDING_BOUND) return; LANDING_BOUND = true;
+    const lt = $("#ldTheme"); if (lt) lt.addEventListener("click", toggleTheme);
+    const form = $("#ldSearchForm");
+    if (form) form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const qi = $("#ldQ"); const q = qi ? qi.value.trim() : "";
+      if (!q) { try { if (qi) qi.focus(); } catch (e2) { /* noop */ } return; }
+      landingSearch(q);
+    });
+    const chips = $("#ldChips");
+    if (chips) chips.addEventListener("click", (e) => {
+      const b = e.target.closest ? e.target.closest("[data-ld-kw]") : null;
+      if (!b) return;
+      e.preventDefault();
+      goKeyword(b.getAttribute("data-ld-kw") || "");
+    });
+    const steps = $("#ldSteps");
+    if (steps) {
+      steps.addEventListener("click", (e) => {
+        const b = e.target.closest ? e.target.closest("[data-ld-step]") : null;
+        if (b) setLandingStep(b.getAttribute("data-ld-step"));
+      });
+      steps.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        const btns = $$("#ldSteps .ld-step"); if (!btns.length) return;
+        const cur = Math.max(0, btns.findIndex((x) => x.getAttribute("aria-selected") === "true"));
+        const nx = (cur + (e.key === "ArrowRight" ? 1 : -1) + btns.length) % btns.length;
+        e.preventDefault(); setLandingStep(btns[nx].getAttribute("data-ld-step")); try { btns[nx].focus(); } catch (e2) { /* noop */ }
+      });
+    }
+    const mail = $("#ldMail"); if (mail) mail.addEventListener("click", () => copyText(mail.getAttribute("data-mail") || MAIL, "이메일 주소를 복사했어요"));
   }
 
   /* ---------------- 6. Layout: side, mobile subnav, rail, footer ---------------- */
@@ -729,7 +840,11 @@
     kw = String(kw || ""); if (!kw) return;
     const has = deepDoc() && DEEP.demographics.keywords.some((k) => k.keyword === kw);
     if (has) { state.deep.kw = kw; state.deep.cust = ""; navigate("analysis", "deep"); scrollMainTop(); }
-    else { state.db = { q: kw, brand: "", cat: "", sort: "recent", rt: "all", items: [], total: 0, loading: false, loaded: false, req: state.db.req || 0 }; navigate("db", "search"); dbFetch(); scrollMainTop(); }
+    else {
+      state.db = { q: kw, brand: "", cat: "", sort: "recent", rt: "all", items: [], total: 0, loading: false, loaded: false, req: state.db.req || 0 };
+      const oldQ = $("#dbQ"); if (oldQ) oldQ.value = kw;
+      navigate("db", "search"); dbFetch(); scrollMainTop();
+    }
   }
 
   /* ---------------- 7. Product components ---------------- */
@@ -2568,12 +2683,16 @@
     bootTimers.push(setTimeout(() => bootStage("정리 완료 · 화면을 그리는 중"), 1100));
   }
   function hideBoot() {
-    const f = $("#foot"); if (f) f.hidden = false;
+    const f = $("#foot"); if (f && !LANDING) f.hidden = false;
     bootTimers.forEach((t) => clearTimeout(t)); bootTimers = [];
     const b = $("#boot"); if (!b) return; b.classList.add("done"); setTimeout(() => { if (b.parentNode) b.parentNode.removeChild(b); }, 260);
   }
   async function boot() {
-    initTheme(); loadScraps(); updateScrapCount(); bindGlobalEvents(); initChrome(); startBootStages();
+    initTheme(); loadScraps(); updateScrapCount(); bindGlobalEvents(); initChrome(); initLanding(); startBootStages();
+    /* v11.0: 대문은 정적 마크업이라 데이터를 기다리지 않고 즉시 표시한다(부트 오버레이도 바로 걷음).
+       대시보드 데이터는 뒤에서 계속 받아 두어 대시보드 진입이 즉시 된다. */
+    const r0 = parseHash();
+    if (r0 && r0.landing) { route = { tab: "home", sub: "brief" }; showLanding(true); hideBoot(); }
     /* v10.4: 부트 오버레이(fixed)가 화면을 덮고 있어 스켈레톤을 먼저 그리지 않는다 — 스켈레톤→실화면 교체 CLS 0 */
     const res = await Promise.all([
       fetchJSON("data/stats_snapshot.json"), fetchJSON("public_radar_latest.json"), fetchJSON("public_radar_summary.json"),
@@ -2588,12 +2707,14 @@
     if (!state.cal.month) state.cal.month = todayKST().slice(0, 7);
     const r = parseHash();
     let viaProduct = null;
-    if (r && r.viaProduct) { route = { tab: "db", sub: "search" }; viaProduct = r.product; }
-    else if (r) { route = { tab: r.tab, sub: r.sub }; }
-    else { route = { tab: "home", sub: "brief" }; try { history.replaceState(null, "", "#/home/brief"); } catch (e) { /* noop */ } }
+    if (r && r.landing) { route = { tab: "home", sub: "brief" }; showLanding(true); }
+    else if (r && r.viaProduct) { route = { tab: "db", sub: "search" }; viaProduct = r.product; showLanding(false); }
+    else if (r) { route = { tab: r.tab, sub: r.sub }; showLanding(false); }
+    else { route = { tab: "home", sub: "brief" }; showLanding(false); try { history.replaceState(null, "", "#/home/brief"); } catch (e) { /* noop */ } }
     if (route.tab === "scraps") ensureScrapsLoaded();
     renderRail(); render({ fresh: true });
     hideBoot();
+    if (LANDING) renderLandingChips();
     if (viaProduct) openProduct(viaProduct, true);
     // 스탯 백그라운드 갱신 (스냅샷과 다를 때만) — 갱신 중 진행 바 표시
     setBusy(true, "집계 중");
