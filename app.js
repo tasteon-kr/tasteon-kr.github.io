@@ -1,5 +1,7 @@
 /* ==========================================================================
-   TASTE ON v10.0 — app.js
+   TASTE ON v10.3 — app.js
+   · 순백(#FFFFFF) 기본 + 옵시디언(#08090A) 다크 · ⌘K 커맨드 팔레트 · 토스증권식 미니 시그널 · 티커 스트립
+   · P0 데이터 신뢰도 7건(연도 축·월간 비교 위치·태그 교정·record_type 분리·날짜 기준·가격 품질·수집 범위)
    · 데이터: stats 스냅샷(+라이브 갱신) · 공개 신호 피드 · 글로벌 레이더 · 검색·언급 시그널 · 공개 제품 미리보기
    · 라우터: #/tab/sub · 제품 상세 #p=<id>
    · 모든 외부 문자열은 esc() 로 이스케이프, 출처 URL은 http(s)만 허용
@@ -28,7 +30,7 @@
     analysis: { label: "분석", subs: [["deep", "딥다이브"], ["overview", "종합 대시보드"], ["trend", "추이·계절"], ["brands", "기업 랭킹"], ["cost", "원가·교역 지표"]] },
     db: { label: "제품 DB", subs: [["search", "제품 검색"], ["brands", "기업 찾기"]] },
     global: { label: "글로벌", subs: [["all", "해외 요약"], ["analysis", "해외 분석"], ["jp", "🇯🇵 일본"], ["tw", "🇹🇼 대만"], ["cn", "🇨🇳 중국·홍콩"], ["us", "🇺🇸 미국"], ["uk", "🇬🇧🇪🇺 영국·유럽"], ["sea", "🌏 동남아·호주"]] },
-    report: { label: "리포트", subs: [["week", "이번 주 브리핑"], ["month", "월간 스냅샷"], ["annual", "2026 연간 결산"]] },
+    report: { label: "리포트", subs: [["week", "이번 주 브리핑"], ["month", "월간 스냅샷"], ["annual", "연간 결산"]] },
     radar: { label: "레이더", subs: [["funnel", "출격 대기 레이더"], ["prepare", "신제품 준비 신호"], ["naming", "네이밍 선행 포착"], ["import", "해외 유입 신상"], ["ingredient", "원료·성분 트렌드"]] },
     scraps: { label: "스크랩", subs: [["list", "내 스크랩"]] },
   };
@@ -51,10 +53,36 @@
     return fmt(x) + " 달러";
   }
   function pad2(n) { return String(n).padStart(2, "0"); }
+  /* KST 날짜(YYYY-MM-DD) — Intl 기반(시간대 고정, 12/31→1/1 경계 안전) */
   function todayKST() {
+    try {
+      const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+      const o = {}; parts.forEach((p) => { o[p.type] = p.value; });
+      if (o.year && o.month && o.day) return o.year + "-" + o.month + "-" + o.day;
+    } catch (e) { /* fallback */ }
     const d = new Date(Date.now() + 9 * 3600 * 1000);
     return d.getUTCFullYear() + "-" + pad2(d.getUTCMonth() + 1) + "-" + pad2(d.getUTCDate());
   }
+  function ymNow() { return todayKST().slice(0, 7); }
+  function ymAdd(ym, delta) {
+    const y = +ym.slice(0, 4), m = +ym.slice(5, 7);
+    const d = new Date(Date.UTC(y, m - 1 + delta, 1));
+    return d.getUTCFullYear() + "-" + pad2(d.getUTCMonth() + 1);
+  }
+  function prevYm(ym) {
+    if (!/^\d{4}-\d{2}$/.test(ym)) return "";
+    return ymAdd(ym + "-01", -1);
+  }
+  function ymLabel(ym) { return /^\d{4}-\d{2}$/.test(String(ym)) ? (+ym.slice(0, 4)) + "년 " + (+ym.slice(5, 7)) + "월" : String(ym || ""); }
+  function ymShort(ym) { return /^\d{4}-\d{2}$/.test(String(ym)) ? ym.slice(2, 4) + "." + ym.slice(5, 7) : String(ym || ""); }
+  function yearLabelOf(ym) { return String(ym || "").slice(0, 4); }
+  /* 데이터에 있는 (연-월) 키 — 2024년 이전·레거시 제외 */
+  function dataMonthKeys() {
+    return Object.keys(S().by_ym || {}).filter((k) => /^\d{4}-\d{2}$/.test(k) && k >= "2026-01").sort();
+  }
+  function latestFullYm() { return S().latest_full_month || dataMonthKeys()[dataMonthKeys().length - 1] || ymNow(); }
+  function latestAnyYm() { return S().latest_month || dataMonthKeys()[dataMonthKeys().length - 1] || ymNow(); }
+  function annualYear() { return String(latestFullYm()).slice(0, 4); }
   function addDays(iso, delta) {
     const p = iso.split("-").map(Number);
     const d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + delta));
@@ -65,7 +93,7 @@
   function dotDate(iso) { return String(iso || "").replace(/-/g, "."); }
   function shortDate(iso) { const s = String(iso || ""); const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? Number(m[2]) + "." + Number(m[3]) : s; }
   function timeKST(iso) {
-    try { const d = new Date(iso); if (isNaN(d)) return ""; const k = new Date(d.getTime() + 9 * 3600 * 1000); return k.getUTCFullYear() + "." + pad2(k.getUTCMonth() + 1) + "." + pad2(k.getUTCDate()) + " " + pad2(k.getUTCHours()) + ":" + pad2(k.getUTCMinutes()) + " KST"; } catch (e) { return ""; }
+    try { let x = String(iso || ""); if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(x) && !/([zZ]|[+-]\d{2}:?\d{2})$/.test(x)) x += "Z"; const d = new Date(x); if (isNaN(d)) return ""; const k = new Date(d.getTime() + 9 * 3600 * 1000); return k.getUTCFullYear() + "." + pad2(k.getUTCMonth() + 1) + "." + pad2(k.getUTCDate()) + " " + pad2(k.getUTCHours()) + ":" + pad2(k.getUTCMinutes()) + " KST"; } catch (e) { return ""; }
   }
   function safeUrl(u) {
     const s = String(u || "").trim();
@@ -86,6 +114,8 @@
 
   /* ---------------- 2. Data state ---------------- */
   let STATS = null, RADAR_L = null, RADAR_S = null, GLOBAL = null, YOY = null, REALTIME = null, LIVE = null, OPENAPI = null, DEEP = null;
+  let RECORD_TYPES = {}, TAG_FIX = {}, CVS = null, PRTIMES = null, FOODNEWS = null, OPENSUM = null, GYT = null, KAMIS = null;
+  const SESSION = { busy: false, offline: false, bootAt: 0 };
   const state = {
     recent: { loading: true, items: [], total: 0, from: "", to: "" },
     scraps: new Set(),
@@ -93,12 +123,14 @@
     dirCat: "전체",
     cal: { month: "", selected: "" },
     calDetail: { date: "", loading: false, items: [], total: 0, req: 0 },
-    gf: { q: "", cat: "", only: false },
-    repMonth: 12,
+    gf: { q: "", cat: "", only: false, prCat: "", cvsSite: "", feedSrc: "" },
+    repMonth: "",
     drill: { brand: "", loading: false, items: [], req: 0 },
     an: { period: "30d", compare: false, cat: "", brand: "", hide: { prev: false, ma: false }, zoom: null, heatSel: "", bcat: "전체", anim: "" },
     deep: { kw: "", ytAll: false, cust: "" },
-    home: { chart: "search", span: "30d" },
+    home: { chart: "launch", span: "1y", pure: false, events: false },
+    kamis: { q: "", cat: "", sort: "chg" },
+    pal: { q: "", sel: 0, loading: false, products: [], recent: [] },
     resting: false,
     liveOpen: false,
   };
@@ -178,22 +210,40 @@
       state.recent.total = num(res.data.total != null ? res.data.total : res.data.total_count);
     }
   }
+  /* P0-3: 빌드·필터 공통 태그 교정(오분류 제거) + P0-4 record_type 배지 */
+  function fixedKeywordsOf(id, arr) {
+    const drop = TAG_FIX[String(id)] || [];
+    return (Array.isArray(arr) ? arr.map(String) : []).filter((k) => drop.indexOf(k) < 0);
+  }
+  function recordTypeOf(id) { return RECORD_TYPES[String(id)] || "신제품"; }
+  function rtBadgeHTML(rt) {
+    if (!rt || rt === "신제품") return "";
+    const cls = (rt === "할인 행사" || rt === "이벤트" || rt === "프로모션") ? "event" : (rt === "출시 예정") ? "soon" : "goods";
+    return `<span class="rt-badge ${cls}">${esc(rt)}</span>`;
+  }
   function mapRow(r) {
     const rel = String(r.release_date || "");
     const isDay = /^\d{4}-\d{2}-\d{2}$/.test(rel);
+    const isMonth = /^\d{4}-\d{2}$/.test(rel);
+    const id = String(r.id || "");
+    const priceText = r.price_text == null || r.price_text === "" ? "미공개" : String(r.price_text);
     return {
-      id: String(r.id || ""), name: String(r.name || ""), brand: String(r.brand || ""), category: String(r.category || ""), sub_category: String(r.sub_category || ""),
-      date: rel, dateLabel: isDay ? rel.replace(/-/g, ".") : (rel ? rel.replace("-", ".") + " 기록" : ""),
-      price_text: r.price_text == null || r.price_text === "" ? "미공개" : String(r.price_text),
+      id, name: String(r.name || ""), brand: String(r.brand || ""), category: String(r.category || ""), sub_category: String(r.sub_category || ""),
+      date: rel, dateLabel: isDay ? rel.replace(/-/g, ".") : (rel ? rel.replace("-", ".") + " 월 표기" : "일정 확인 중"),
+      dateBasis: isDay ? "출시일 기준" : isMonth ? "출시월 기준(일자 미공개)" : "출시일 미확인",
+      precision: isDay ? "day" : isMonth ? "month" : "unknown",
+      price_text: priceText,
       price_krw: r.price_krw == null ? null : num(r.price_krw),
-      keywords: Array.isArray(r.keywords) ? r.keywords.map(String) : [],
+      priceNote: /할인|행사|정상가|~|∼/.test(priceText) ? "행사가·가격 범위가 섞여 있을 수 있어요" : "",
+      keywords: fixedKeywordsOf(id, r.keywords),
+      record_type: recordTypeOf(id),
       summary: String(r.summary || ""), highlight: String(r.highlight || "").trim(), item_type: String(r.item_type || "신상품"),
       source_url: safeUrl(r.source_url), age19: !!r.age19, is_highlight: !!r.is_highlight,
     };
   }
   function priceChip(p) {
-    if (p.price_krw == null) return `<span class="chip line">미공개</span>`;
-    return `<span class="chip">${esc(fmt(p.price_krw))}원</span>`;
+    if (p.price_krw == null) return `<span class="chip line">가격 미공개</span>`;
+    return `<span class="chip"${p.priceNote ? ` title="${attr(p.priceNote)}"` : ""}>${esc(fmt(p.price_krw))}원</span>`;
   }
 
   /* ---------------- 4. Global tip / toast / modal ---------------- */
@@ -273,14 +323,11 @@
     document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
     const btn = $("#themeToggle");
     if (btn) {
-      btn.setAttribute("aria-pressed", dark ? "true" : "false");
+      btn.setAttribute("aria-checked", dark ? "true" : "false");
       btn.setAttribute("aria-label", dark ? "라이트 모드로 전환" : "다크 모드로 전환");
-      const ico = $(".theme-ico", btn), txt = $(".theme-txt", btn);
-      if (ico) ico.textContent = dark ? "☀" : "☾";
-      if (txt) txt.textContent = dark ? "라이트" : "다크";
     }
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", dark ? "#0e1116" : "#171a20");
+    if (meta) meta.setAttribute("content", dark ? "#08090A" : "#FFFFFF");
   }
   function initTheme() {
     let saved = null; try { saved = localStorage.getItem(THEME_KEY); } catch (e) { /* noop */ }
@@ -291,7 +338,7 @@
     const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
     const next = cur === "dark" ? "light" : "dark";
     applyTheme(next); try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* noop */ }
-    if (route.tab === "analysis" || route.tab === "global" || route.tab === "report") render({ fresh: false });
+    if (route.tab === "analysis" || route.tab === "global" || route.tab === "report" || route.tab === "home") render({ fresh: false });
   }
   function moveTabInd() {
     const ind = $("#tabInd"); if (!ind) return;
@@ -352,7 +399,7 @@
     if (tab === "scraps") ensureScrapsLoaded();
     if (tab === "global") state.gf = { q: "", cat: "", only: false };
     if (tab === "analysis") { /* keep filters */ }
-    if (tab === "report" && sub === "month" && !state.repMonth) state.repMonth = 12;
+    if (tab === "report" && sub === "month" && !state.repMonth) state.repMonth = latestFullYm();
   }
 
   /* ---------------- 6. Layout: side, mobile subnav, rail, footer ---------------- */
@@ -363,18 +410,23 @@
     el.innerHTML = `<div class="side-kicker">${route.tab === "global" ? "GLOBAL RADAR" : "MENU"}</div>` +
       `<div class="side-title">${esc(t.label)}</div>` +
       `<nav class="side-nav" aria-label="${attr(t.label)} 세부 메뉴">` +
-      t.subs.map((s, i) => `<button type="button" class="side-link" data-act="sub" data-sub="${attr(s[0])}" aria-current="${route.sub === s[0] ? "true" : "false"}"><span>${esc(s[1])}</span><span class="sl-n">${pad2(i + 1)}</span></button>`).join("") +
+      t.subs.map((s, i) => `<button type="button" class="side-link" data-act="sub" data-sub="${attr(s[0])}" aria-current="${route.sub === s[0] ? "true" : "false"}"><span>${esc(subLabel(s[0], s[1]))}</span><span class="sl-n">${pad2(i + 1)}</span></button>`).join("") +
       `</nav>` +
       `<div class="side-meta">` +
       `<div>기준 <b>${esc(dotDate(todayKST()))} KST</b></div>` +
-      (route.tab === "radar" ? `<div>수록 <b>${fmt(num(S().total_products))}건</b> · <b>${fmt(num(S().total_brands))}개</b> 브랜드</div>` : "") +
+      `<div>수록 <b>${fmt(num(S().total_products))}건</b> · <b>${fmt(num(S().total_brands))}개</b> 브랜드</div>` +
+      `<div>최신 집계 <b>${esc(ymLabel(latestFullYm()))}</b>${latestAnyYm() !== latestFullYm() ? " · 진행 중 <b>" + esc(ymShort(latestAnyYm())) + "</b>" : ""}</div>` +
       `<div>신호 업데이트 <b>${esc(RADAR_S && RADAR_S.generated_label ? RADAR_S.generated_label : "—")}</b></div>` +
       `</div>`;
+  }
+  function subLabel(key, label) {
+    if (key === "annual") return annualYear() + " 연간 결산";
+    return label;
   }
   function renderSubnavMobile() {
     const el = $("#subnavMobile"); if (!el) return;
     const t = TABS[route.tab]; if (!t) return;
-    el.innerHTML = t.subs.map((s) => `<button type="button" class="sub-chip" data-act="sub" data-sub="${attr(s[0])}" aria-current="${route.sub === s[0] ? "true" : "false"}">${esc(s[1])}</button>`).join("");
+    el.innerHTML = t.subs.map((s) => `<button type="button" class="sub-chip" data-act="sub" data-sub="${attr(s[0])}" aria-current="${route.sub === s[0] ? "true" : "false"}">${esc(subLabel(s[0], s[1]))}</button>`).join("");
   }
   function brandCardHTML() {
     return `<section class="rail-card brand-card" aria-label="TASTE ON 공식 채널">
@@ -417,17 +469,19 @@
   }
   function liveBoxHTML() {
     const m = liveModel();
-    const rows = m.items.map((it, i) => {
+    const open = !!state.liveOpen;
+    const showN = open ? Math.min(10, m.items.length) : Math.min(8, m.items.length);
+    const rows = m.items.slice(0, showN).map((it, i) => {
       let mv = "";
       if (m.source === "naver") {
         const b = it.badge || "";
         if (b && b !== "—" && b !== "-") {
           const cls = /^▲/.test(b) ? "up" : /^▼/.test(b) ? "down" : /NEW/i.test(b) ? "new" : "same";
-          mv = `<span class="rt-move ${cls}">${esc(b)}</span>`;
+          mv = ` <span class="rt-move ${cls}">${esc(b)}</span>`;
         }
       }
-      const right = m.source === "naver" ? `<span class="rt-count">${esc(String(it.score != null ? Math.round(num(it.score)) : ""))}점</span>` : `<span class="rt-count">${fmt(it.count)}건</span>`;
-      return `<div class="rt-item${i < 3 ? " top3" : ""}"${m.source === "naver" && it.one ? ` data-tip="${attr(it.one)}"` : ""}><span class="rt-rank">${i + 1}</span><span class="rt-word">${esc(it.keyword)}${mv}</span>${right}</div>`;
+      const right = m.source === "naver" ? `<span class="rk-sc">${esc(String(it.score != null ? Math.round(num(it.score)) : ""))}점</span>` : `<span class="rk-sc">${fmt(it.count)}건</span>`;
+      return `<div class="rk-row${i < 3 ? " top3" : ""}"${m.source === "naver" && it.one ? ` data-tip="${attr(it.one)}"` : ""}><span class="rk-num">${i + 1}</span><span class="rk-kw">${esc(it.keyword)}${mv}</span>${right}</div>`;
     }).join("");
     let spark = "";
     const series = LIVE && LIVE.shopping_insight && LIVE.shopping_insight.category_food_90d;
@@ -435,28 +489,26 @@
       spark = `<div class="rail-spark" role="img" aria-label="식품 카테고리 검색 클릭 추이 최근 90일">${sparklineSVG(series.ratio.slice(-45).map((v) => num(v)), "var(--accent)")}</div>` +
         `<p class="rt-note">식품 카테고리 클릭 추이 <b>최근 90일</b> · 최고 100 상대지수</p>`;
     } else if (LIVE && LIVE.search_trend && LIVE.search_trend.summary) {
-      const keys = Object.keys(LIVE.search_trend.summary);
       const top = m.items[0] && m.items[0].keyword;
-      const s = top && LIVE.search_trend.series_30d ? LIVE.search_trend.series_30d[top] : null;
-      if (s && Array.isArray(s.ratio) && s.ratio.length > 4) {
-        spark = `<div class="rail-spark" role="img" aria-label="${attr(top)} 검색어 트렌드 최근 30일">${sparklineSVG(s.ratio.map((v) => num(v)), "var(--accent)")}</div>` +
-          `<p class="rt-note">‘${esc(top)}’ 검색어 트렌드 <b>최근 30일</b> · 최고 100 상대지수</p>`;
+      const sr = top && LIVE.search_trend.series_30d ? LIVE.search_trend.series_30d[top] : null;
+      if (sr && Array.isArray(sr.ratio) && sr.ratio.length > 4) {
+        spark = `<div class="rail-spark" role="img" aria-label="${attr(top)} 검색어 트렌드 최근 30일">${sparklineSVG(sr.ratio.map((v) => num(v)), "var(--accent)")}</div>` +
+          `<p class="rt-note">‘${esc(top)}’ 검색어 추이 <b>최근 30일</b> · 최고 100 상대지수</p>`;
       }
     }
-    const open = !!state.liveOpen;
     return `<section class="rail-card live-box" aria-label="급상승 F&amp;B 1~10위">
-      <div class="rail-head"><span class="rail-title"><span class="flame">🔥</span> 급상승 F&amp;B</span><span class="rail-sub">1–10위</span></div>
-      <div class="rt-list">${rows || `<p class="small">키워드를 불러오지 못했어요.</p>`}</div>
-      <div class="rt-foot"><span class="rt-foot-main">${esc(m.short)}</span><button type="button" class="rt-toggle" data-act="livemore" aria-expanded="${open ? "true" : "false"}">${open ? "접기 ▴" : "전체 보기 ▾"}</button></div>
+      <div class="rail-head"><span class="rail-title">급상승 F&amp;B</span><span class="stag"><i></i>하루 4회 집계</span></div>
+      <div class="rt-list">${rows || `<p class="small">키워드를 불러오지 못했어요. <button type="button" class="link-btn" data-act="retry">다시 시도</button></p>`}</div>
+      <div class="rt-foot"><span class="rt-foot-main">${esc(m.short)}</span><button type="button" class="rt-toggle" data-act="livemore" aria-expanded="${open ? "true" : "false"}">${open ? "8위까지만 ▴" : "10위까지 ▾"}</button></div>
       ${open ? `<div class="rt-detail">${spark}<p class="rt-note">${esc(m.label)}</p><p class="rt-note">${esc(m.foot)}</p></div>` : ""}
     </section>`;
   }
   function adSlotHTML() {
     return `<section class="rail-card ad-slot" aria-label="광고 · 스폰서 배너 영역">
-      <div class="ad-kicker">AD · SPONSOR</div>
-      <div class="ad-title">광고 · 스폰서 배너</div>
-      <p class="ad-desc">F&amp;B 브랜드·제조사·유통사의 신제품 캠페인과 리포트 스폰서십을 예약받습니다.</p>
-      <a class="ad-cta" href="mailto:${MAIL}?subject=TASTE%20ON%20%EA%B4%91%EA%B3%A0%20%EB%B0%B0%EB%84%88%20%EB%AC%B8%EC%9D%98">배너 문의하기 →</a>
+      <div class="ad-kicker stag"><i></i>AD · SPONSOR</div>
+      <div class="ad-title">스폰서 배너 슬롯</div>
+      <p class="ad-desc">F&amp;B 브랜드·유통사의 신제품 캠페인과 <span class="nw">리포트 스폰서십</span>을 예약받습니다.</p>
+      <a class="ad-cta" href="mailto:${MAIL}?subject=TASTE%20ON%20%EA%B4%91%EA%B3%A0%20%EB%B0%B0%EB%84%88%20%EB%AC%B8%EC%9D%98">문의하기 →</a>
     </section>`;
   }
   function renderRail() {
@@ -474,19 +526,235 @@
       `<path d="${line}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
   }
 
+  /* ---------------- 6-B. v10.3 크롬: 스크롤·진행바·티커·오프라인·갱신·⌘K 팔레트 ---------------- */
+  const PAL = { open: false, flat: [], lastFocus: null, timer: null };
+  function setOffline(on) { SESSION.offline = !!on; const b = $("#offlineBar"); if (b) b.hidden = !on; }
+  function setBusy(on, txt) {
+    SESSION.busy = !!on; const b = $("#refreshBar"); if (!b) return; b.hidden = !on;
+    const t = $("#refreshTxt"); if (t && txt) t.textContent = txt;
+  }
+  function sparkSVG(values, color, w, h) {
+    const v = (values || []).map(num); if (v.length < 2) return "";
+    const pad = 1.5; const max = Math.max.apply(null, v); const min = Math.min.apply(null, v); const span = (max - min) || 1;
+    const pts = v.map((x, i) => `${(pad + (i / (v.length - 1)) * (w - pad * 2)).toFixed(1)},${(h - pad - ((x - min) / span) * (h - pad * 2)).toFixed(1)}`);
+    return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.join(" ")}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>`;
+  }
+  function tickerItems() {
+    const out = [];
+    const m = liveModel();
+    (m.items || []).slice(0, 7).forEach((it) => {
+      if (!it.keyword) return;
+      const b = String(it.badge || "");
+      const hasB = b && b !== "—" && b !== "-";
+      const v = hasB ? b : (it.score != null ? Math.round(num(it.score)) + "점" : "");
+      if (!v) return;
+      const cls = /^▲/.test(v) ? "up" : /^▼/.test(v) ? "down" : /NEW/i.test(v) ? "new" : "flat";
+      out.push({ n: it.keyword, v, cls });
+    });
+    const st = S();
+    if (st.by_ym) {
+      const lf = latestFullYm(); const pm = prevYm(lf); const cur = st.by_ym[lf] || {}; const prv = st.by_ym[pm] || {};
+      const mom = cur.count && prv.count ? ((cur.count - prv.count) / prv.count) * 100 : null;
+      out.push({ n: "수록 신상", v: fmt(st.total_products) + "건", cls: "flat" });
+      if (mom != null) out.push({ n: ymLabel(lf) + " vs " + (+pm.slice(5)) + "월", v: (mom >= 0 ? "+" : "−") + fmt1(Math.abs(mom)) + "%", cls: mom >= 0 ? "up" : "down" });
+      const la = latestAnyYm();
+      if (la !== lf && st.by_ym[la]) out.push({ n: ymShort(la) + " 진행 중", v: fmt(st.by_ym[la].day) + "건(일 단위)", cls: "flat" });
+    }
+    if (KAMIS && Array.isArray(KAMIS.items)) {
+      KAMIS.items.filter((x) => x.ch30 != null).sort((a, b) => Math.abs(num(b.ch30)) - Math.abs(num(a.ch30))).slice(0, 3).forEach((x) => {
+        out.push({ n: x.name + " 30일", v: (x.ch30 > 0 ? "▲ " : x.ch30 < 0 ? "▼ " : "– ") + fmt1(Math.abs(x.ch30)) + "%", cls: x.ch30 > 0 ? "up" : x.ch30 < 0 ? "down" : "flat" });
+      });
+    }
+    if (PRTIMES) out.push({ n: "🇯🇵 PR TIMES 신상", v: fmt(PRTIMES.count) + "건", cls: "flat" });
+    if (CVS) out.push({ n: "편의점 5사 공식 신상", v: fmt(CVS.count) + "건", cls: "flat" });
+    if (GYT) { let tv = 0; Object.keys(GYT.by_country || {}).forEach((k) => { tv += num(GYT.by_country[k].videos_total); }); out.push({ n: "YouTube 4개국", v: fmt(tv) + "영상", cls: "flat" }); }
+    return out;
+  }
+  function renderTicker() {
+    const el = $("#tickerTrack"); if (!el) return;
+    const items = tickerItems();
+    if (!items.length) { el.innerHTML = ""; return; }
+    const one = items.map((it) => `<span class="tk-item"><span class="tk-n">${esc(it.n)}</span><span class="tk-v ${it.cls}">${esc(it.v)}</span></span><span class="tk-sep" aria-hidden="true"></span>`).join("");
+    el.innerHTML = one + one;
+  }
+  function initChrome() {
+    const tk = $("#ticker"); if (tk) tk.setAttribute("aria-live", "off");
+    const btn = $("#cmdTrigger"); if (btn) btn.addEventListener("click", openPalette);
+    const tb = $("#topbar"), pr = $("#readProgress");
+    let lastY = window.scrollY || 0;
+    window.addEventListener("scroll", () => {
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      if (pr) { const h = document.documentElement.scrollHeight - window.innerHeight; pr.style.width = (h > 0 ? Math.max(0, Math.min(100, (y / h) * 100)) : 0) + "%"; }
+      if (tb && !PAL.open) {
+        if (y > lastY + 8 && y > 180) tb.classList.add("nav-hide");
+        else if (y < lastY - 8 || y <= 90) tb.classList.remove("nav-hide");
+      }
+      lastY = y;
+    }, { passive: true });
+    window.addEventListener("online", () => setOffline(false));
+    window.addEventListener("offline", () => setOffline(true));
+    setOffline(typeof navigator !== "undefined" && navigator.onLine === false);
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && String(e.key || "").toLowerCase() === "k") { e.preventDefault(); if (PAL.open) closePalette(); else openPalette(); return; }
+      if (!PAL.open && e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || "") && !$("#modalRoot .modal")) { e.preventDefault(); openPalette(); return; }
+      if (!PAL.open) return;
+      if (e.key === "Escape") { e.preventDefault(); closePalette(); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); palMove(1); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); palMove(-1); }
+      else if (e.key === "Enter") { if (PAL.flat.length) { e.preventDefault(); palActivate(PAL.flat[Math.min(state.pal.sel, PAL.flat.length - 1)]); } }
+    });
+  }
+  function palRecent() { try { const a = JSON.parse(localStorage.getItem("tasteon_recent_search_v103") || "[]"); return Array.isArray(a) ? a.map(String).slice(0, 5) : []; } catch (e) { return []; } }
+  function palPushRecent(q) {
+    q = String(q || "").trim(); if (!q) return;
+    const a = palRecent().filter((x) => x !== q); a.unshift(q);
+    try { localStorage.setItem("tasteon_recent_search_v103", JSON.stringify(a.slice(0, 5))); } catch (e) { /* noop */ }
+  }
+  function openPalette() {
+    if (PAL.open) { const i = $("#palInput"); if (i) i.focus(); return; }
+    if ($("#modalRoot .modal")) closeModal();
+    PAL.open = true; PAL.lastFocus = document.activeElement; PAL.flat = [];
+    state.pal = { q: "", sel: 0, loading: false, products: [], recent: palRecent(), searched: "", searching: false };
+    document.body.classList.add("pal-open"); document.body.style.overflow = "hidden";
+    renderPalette(); focusSoon("#palInput");
+  }
+  function closePalette() {
+    if (!PAL.open) return;
+    PAL.open = false; if (PAL.timer) { clearTimeout(PAL.timer); PAL.timer = null; }
+    const root = $("#modalRoot"); if (root) root.innerHTML = "";
+    document.body.classList.remove("pal-open"); document.body.style.overflow = "";
+    if (PAL.lastFocus && PAL.lastFocus.focus) { try { PAL.lastFocus.focus(); } catch (e) { /* noop */ } }
+  }
+  function palMove(d) {
+    const n = PAL.flat.length; if (!n) return;
+    state.pal.sel = (Math.max(0, Math.min(n - 1, state.pal.sel)) + d + n) % n;
+    $$("#modalRoot .pal-item").forEach((el, i) => { el.setAttribute("aria-selected", i === state.pal.sel ? "true" : "false"); });
+    const cur = $("#modalRoot .pal-item[aria-selected='true']"); if (cur && cur.scrollIntoView) { try { cur.scrollIntoView({ block: "nearest" }); } catch (e) { /* noop */ } }
+  }
+  function palResults(q) {
+    const qq = String(q || "").trim().toLowerCase();
+    const tabs = [];
+    Object.keys(TABS).forEach((k) => {
+      const t = TABS[k];
+      if (!qq || t.label.toLowerCase().indexOf(qq) >= 0) tabs.push({ kind: "tab", tab: k, sub: t.subs[0][0], title: t.label + " 탭", sub2: t.subs.map((s) => subLabel(s[0], s[1])).join(" · ") });
+      t.subs.forEach((sb) => { const lab = subLabel(sb[0], sb[1]); if (qq && lab.toLowerCase().indexOf(qq) >= 0) tabs.push({ kind: "tab", tab: k, sub: sb[0], title: lab, sub2: t.label + " › " + lab }); });
+    });
+    const brands = [], kws = [], prods = [];
+    if (qq) {
+      (S().brands || []).forEach((b) => { if (String(b.brand).toLowerCase().indexOf(qq) >= 0 && brands.length < 6) brands.push({ kind: "brand", val: b.brand, title: b.brand, sub2: (b.main_cat || "") + " · 수록 " + fmt(b.count) + "건" }); });
+      const seenK = {};
+      const addKw = (k, src) => { k = String(k || ""); if (!k || seenK[k] || k.toLowerCase().indexOf(qq) < 0) return; seenK[k] = 1; kws.push({ kind: "kw", val: k, title: "#" + k, sub2: src }); };
+      ((DEEP && DEEP.demographics && DEEP.demographics.keywords) || []).forEach((k) => addKw(k.keyword, "급상승 키워드 · 분석 딥다이브"));
+      ((S().top_keywords) || []).forEach((k) => addKw(k.keyword, "트렌드 키워드 · " + fmt(k.count) + "건"));
+      (liveModel().items || []).forEach((it) => addKw(it.keyword, "급상승 F&B"));
+      if (KAMIS && Array.isArray(KAMIS.items)) KAMIS.items.forEach((x) => addKw(x.name, "원재료 시세"));
+      (state.pal.products || []).forEach((p) => prods.push({ kind: "product", val: p.id, title: p.name, sub2: p.brand + " · " + p.dateLabel + (p.record_type && p.record_type !== "신제품" ? " · " + p.record_type : ""), side: p.price_krw != null ? fmt(p.price_krw) + "원" : "가격 미공개" }));
+    }
+    return { tabs: tabs.slice(0, qq ? 4 : 10), brands, kws: kws.slice(0, 8), prods };
+  }
+  function palSuggestedKeywords(q) {
+    const base = [];
+    (liveModel().items || []).forEach((it) => base.push(it.keyword));
+    ((S().top_keywords) || []).forEach((k) => base.push(k.keyword));
+    (state.pal.recent || []).forEach((k) => base.push(k));
+    const seen = {}; const out = [];
+    base.forEach((k) => { k = String(k || ""); if (!k || seen[k]) return; seen[k] = 1; out.push(k); });
+    const qq = String(q || "").trim().slice(0, 1);
+    const near = qq ? out.filter((k) => k.indexOf(qq) >= 0 && k !== q) : [];
+    return near.concat(out.filter((k) => near.indexOf(k) < 0 && k !== q)).slice(0, 3);
+  }
+  function palItemHTML(it, idx) {
+    const sel = idx === state.pal.sel ? "true" : "false";
+    const lead = it.kind === "tab" ? "↗" : it.kind === "brand" ? "#" : it.kind === "kw" ? "⌕" : it.kind === "product" ? "◈" : "↺";
+    return `<button type="button" class="pal-item" role="option" aria-selected="${sel}" data-act="palpick" data-idx="${idx}"><span class="pi-side" aria-hidden="true">${lead}</span><span class="pi-main"><span class="pi-t">${esc(it.title)}</span>${it.sub2 ? `<span class="pi-s">${esc(it.sub2)}</span>` : ""}</span>${it.side ? `<span class="pi-side">${esc(it.side)}</span>` : ""}</button>`;
+  }
+  function renderPalette() {
+    const root = $("#modalRoot"); if (!root || !PAL.open) return;
+    const q = state.pal.q || "";
+    const r = palResults(q);
+    const flat = [];
+    let body = "";
+    const section = (label, arr) => {
+      if (!arr.length) return "";
+      let h = `<div class="pal-sec">${esc(label)}</div>`;
+      arr.forEach((it) => { const idx = flat.length; flat.push(it); h += palItemHTML(it, idx); });
+      return h;
+    };
+    if (!q.trim()) {
+      if ((state.pal.recent || []).length) {
+        body += `<div class="pal-sec">최근 검색어</div><div class="pal-sugs" style="justify-content:flex-start;padding:0 10px 6px">${state.pal.recent.map((k) => `<button type="button" class="kchip" data-act="palrec" data-val="${attr(k)}">${esc(k)}</button>`).join("")}</div>`;
+      }
+      body += section("추천 키워드", palSuggestedKeywords("").map((k) => ({ kind: "kw", val: k, title: "#" + k, sub2: "눌러서 찾아보기" })));
+      body += section("바로 이동", r.tabs);
+    } else {
+      body += section("탭 · 메뉴", r.tabs);
+      body += section("브랜드", r.brands);
+      body += section("키워드", r.kws);
+      if (state.pal.searching) body += `<div class="pal-sec">신상 검색</div><div class="pal-empty"><p>신상을 찾아보는 중…</p></div>`;
+      else body += section("신상 검색 결과", r.prods);
+      if (!flat.length && !state.pal.searching) {
+        const sug = palSuggestedKeywords(q);
+        body += `<div class="pal-empty"><h3>‘${esc(q.trim().slice(0, 30))}’ 결과가 없어요</h3><p>다른 키워드로 찾아보거나, 비슷한 키워드를 눌러 보세요.</p><div class="pal-sugs">${sug.map((k) => `<button type="button" class="kchip" data-act="palrec" data-val="${attr(k)}">${esc(k)}</button>`).join("")}</div><div style="margin-top:10px"><button type="button" class="btn sm" data-act="palrec" data-val="${attr(q.trim())}">제품 DB에서 ‘${esc(q.trim().slice(0, 16))}’ 찾기</button></div></div>`;
+      } else if (!state.pal.searching) {
+        const dbIdx = flat.length; flat.push({ kind: "dbsearch", val: q.trim() });
+        body += `<button type="button" class="pal-item" data-act="palpick" data-idx="${dbIdx}"><span class="pi-side" aria-hidden="true">⌕</span><span class="pi-main"><span class="pi-t">제품 DB에서 ‘${esc(q.trim().slice(0, 24))}’ 전체 검색</span><span class="pi-s">검색어와 제목·요약이 맞는 제품을 최신순으로</span></span></button>`;
+      }
+    }
+    PAL.flat = flat;
+    if (state.pal.sel >= flat.length) state.pal.sel = 0;
+    root.innerHTML = `<div class="pal-overlay" data-act="palback"><div class="pal" role="dialog" aria-modal="true" aria-label="통합 검색">
+      <div class="pal-head"><span class="pal-ico" aria-hidden="true">⌕</span><input class="pal-input" id="palInput" type="text" autocomplete="off" spellcheck="false" maxlength="60" placeholder="브랜드 · 신상 · 키워드 · 탭 이동" aria-label="통합 검색어 입력" value="${attr(q)}"><span class="kbd pal-esc">Esc</span></div>
+      <div class="pal-body" role="listbox" aria-label="검색 결과">${body || `<div class="pal-empty"><p>검색어를 입력해 보세요.</p></div>`}</div>
+      <div class="pal-foot"><span><span class="kbd">↑</span> <span class="kbd">↓</span> 이동</span><span><span class="kbd">Enter</span> 열기</span><span><span class="kbd">Esc</span> 닫기</span><span>⌘K / Ctrl+K</span></div>
+    </div></div>`;
+    const inp = $("#palInput");
+    if (inp) {
+      inp.addEventListener("input", () => { state.pal.q = inp.value || ""; state.pal.sel = 0; palSearchDebounced(state.pal.q); renderPalette(); const ni = $("#palInput"); if (ni) { ni.focus(); try { ni.setSelectionRange(ni.value.length, ni.value.length); } catch (e) { /* noop */ } } });
+    }
+  }
+  function palSearchDebounced(q) {
+    if (PAL.timer) clearTimeout(PAL.timer);
+    const qq = String(q || "").trim();
+    if (!qq) { state.pal.products = []; state.pal.searching = false; return; }
+    state.pal.searching = true;
+    PAL.timer = setTimeout(async () => {
+      const res = await sbRpc("search_products_preview", { p_q: qq, p_sort: "recent", p_limit: 8, p_offset: 0 });
+      if (!PAL.open || String(state.pal.q || "").trim() !== qq) return;
+      state.pal.searching = false;
+      state.pal.products = res && res.ok && res.data && Array.isArray(res.data.items) ? res.data.items.map(mapRow) : [];
+      state.pal.searched = qq;
+      renderPalette();
+    }, 220);
+  }
+  function palActivate(it) {
+    if (!it) return;
+    const q = String(state.pal.q || "").trim();
+    if (it.kind === "tab") { closePalette(); navigate(it.tab, it.sub); scrollMainTop(); return; }
+    if (it.kind === "brand") { closePalette(); palPushRecent(it.val); state.db = { q: "", brand: it.val, cat: "", sort: "recent", rt: "all", items: [], total: 0, loading: false, loaded: false, req: state.db.req || 0 }; navigate("db", "search"); dbFetch(); scrollMainTop(); return; }
+    if (it.kind === "kw") { closePalette(); palPushRecent(it.val); goKeyword(it.val); return; }
+    if (it.kind === "product") { closePalette(); palPushRecent(q); openProduct(it.val); return; }
+    if (it.kind === "dbsearch") { closePalette(); palPushRecent(it.val); state.db = { q: it.val, brand: "", cat: "", sort: "recent", rt: "all", items: [], total: 0, loading: false, loaded: false, req: state.db.req || 0 }; navigate("db", "search"); dbFetch(); scrollMainTop(); return; }
+  }
+  function goKeyword(kw) {
+    kw = String(kw || ""); if (!kw) return;
+    const has = deepDoc() && DEEP.demographics.keywords.some((k) => k.keyword === kw);
+    if (has) { state.deep.kw = kw; state.deep.cust = ""; navigate("analysis", "deep"); scrollMainTop(); }
+    else { state.db = { q: kw, brand: "", cat: "", sort: "recent", rt: "all", items: [], total: 0, loading: false, loaded: false, req: state.db.req || 0 }; navigate("db", "search"); dbFetch(); scrollMainTop(); }
+  }
+
   /* ---------------- 7. Product components ---------------- */
   function scrapBtn(id) { return `<button type="button" class="scrap-btn" data-scrap="${attr(id)}" aria-pressed="${state.scraps.has(String(id)) ? "true" : "false"}" aria-label="${state.scraps.has(String(id)) ? "스크랩 해제" : "스크랩"}">★</button>`; }
   function pcardHTML(p) {
     const tags = (p.keywords || []).slice(0, 3).join(", ");
     return `<article class="pcard">
       <div class="pcard-top">
-        <span class="chip solid">${esc(p.brand)}</span>${p.age19 ? '<span class="chip warn">19+</span>' : ""}${p.is_highlight ? '<span class="chip accent">성과 배지</span>' : ""}
+        <span class="chip solid">${esc(p.brand)}</span>${p.age19 ? '<span class="chip warn">19+</span>' : ""}${p.is_highlight ? '<span class="chip accent">성과 배지</span>' : ""}${p.record_type && p.record_type !== "신제품" ? rtBadgeHTML(p.record_type) : ""}
         <span class="chip line">${esc(p.category)}${p.sub_category ? ", " + esc(p.sub_category) : ""}</span>
         ${priceChip(p)}
         ${scrapBtn(p.id)}
       </div>
       <h3 class="pcard-name"><button type="button" data-detail="${attr(p.id)}">${esc(p.name)}</button></h3>
-      <div class="pcard-meta">${esc(p.dateLabel)}${p.item_type ? " · " + esc(p.item_type) : ""}</div>
+      <div class="pcard-meta">${esc(p.dateLabel)} · ${esc(p.dateBasis || "출시일 기준")}</div>
       ${p.highlight ? `<div class="pcard-hl">${esc(p.highlight)}</div>` : ""}
       ${tags ? `<div class="pcard-tags">${esc(tags)}</div>` : ""}
       ${p.summary ? `<p class="pcard-desc">${esc(p.summary)}</p>` : ""}
@@ -518,8 +786,10 @@
         ${priceChip(row)}
         ${row.age19 ? '<span class="chip warn">19세 이상</span>' : ""}
         ${row.is_highlight ? '<span class="chip accent">성과 배지</span>' : ""}
+        ${row.record_type && row.record_type !== "신제품" ? rtBadgeHTML(row.record_type) : ""}
       </div>
-      <p class="modal-sub">${esc(row.dateLabel)}${row.item_type ? " · " + esc(row.item_type) : ""}</p>
+      <p class="modal-sub">${esc(row.dateLabel)} · ${esc(row.dateBasis || "출시일 기준")}${row.record_type && row.record_type !== "신제품" ? " · 레코드 유형: " + esc(row.record_type) + " (신제품 집계와 분리)" : ""}</p>
+      ${row.priceNote ? `<p class="chart-note">가격 참고: ${esc(row.priceNote)}</p>` : ""}
       ${row.highlight ? `<div class="modal-sec"><h4>하이라이트</h4><p class="g-note">${esc(row.highlight)}</p></div>` : ""}
       ${row.summary ? `<div class="modal-sec"><h4>요약</h4><p class="g-note">${esc(row.summary)}</p></div>` : ""}
       ${row.keywords.length ? `<div class="modal-sec"><h4>키워드</h4><div class="chips">${row.keywords.map((k) => `<span class="chip">${esc(k)}</span>`).join("")}</div></div>` : ""}
@@ -549,7 +819,7 @@
     </div>`;
   }
   function runCountUps(root) {
-    $$(".kpi-num", root || document).forEach((el) => {
+    $$(".kpi-num, .mc-num", root || document).forEach((el) => {
       const to = num(el.getAttribute("data-count")); const key = el.getAttribute("data-key") || "";
       const fmtMode = el.getAttribute("data-fmt") || "int";
       const textOf = (v) => fmtMode === "one" ? fmt1(v) : fmt(Math.round(v));
@@ -572,12 +842,8 @@
     const s = S(); const today = todayKST();
     const d3 = daysRange(today, 3), p3 = daysRange(addDays(today, -3), 3);
     const sum3 = d3.reduce((a, d) => a + byDateCount(d), 0), prev3 = p3.reduce((a, d) => a + byDateCount(d), 0);
-    const month = num(Object.keys(s.by_month || {}).sort((a, b) => num(b) - num(a))[0] || 12);
-    const curM = num((s.by_month || {})[String(month)]), prevM = num((s.by_month || {})[String(month - 1)]);
-    const decMom = pctChange(curM, prevM);
-    const todayCnt = byDateCount(today);
-    const signalTotal = RADAR_S && num(RADAR_S.total_rows) ? num(RADAR_S.total_rows) : (RADAR_L ? sumRadarTotals() : 0);
-    return { today, month, curM, prevM, decMom, sum3, prev3, mom3: pctChange(sum3, prev3), todayCnt, signalTotal };
+    const km = s.kpi_monthly || {};
+    return { today, sum3, prev3, mom3: pctChange(sum3, prev3), todayCnt: byDateCount(today), km };
   }
   function sumRadarTotals() {
     const l = RADAR_L || {}; let t = 0;
@@ -585,19 +851,49 @@
     return t;
   }
 
-  /* ---------------- 8-B. v10.2 홈 — 검색포털 × 매거진 × 그래프 ---------------- */
+  /* ---------------- 8-B. v10.3 홈 — Linear/Tesla 초미니멀 + 토스증권プロ 차트 ---------------- */
   function josaI(word) {
     const s = String(word || ""); const c = s.charCodeAt(s.length - 1);
     if (c >= 0xac00 && c <= 0xd7a3) return (c - 0xac00) % 28 === 0 ? "가" : "이";
     return "가";
   }
-  function homeLaunchSeries() {
-    const bm = S().by_month || {}; const bd = S().by_date || {};
+  function renderHomeSkeleton() {
+    const panel = $("#panel"); if (!panel) return;
+    const t = todayKST();
+    panel.innerHTML = `
+      <header class="hero-v3">
+        <div class="eyebrow"><i></i>TASTE ON BRIEF · ${esc(dotDate(t))} ${esc(dowOf(t))} · 하루 4회 집계</div>
+        <h1>오늘의 F&amp;B 흐름을 정리하는 중</h1>
+        <p class="lead">수집 중 → 분석 중 → 정리 완료 순서로 준비하고 있어요. 잠시만 기다려 주세요.</p>
+      </header>
+      <article class="card panel-v3" aria-hidden="true">
+        <div class="skel sk-line" style="width:34%;height:14px;margin-bottom:6px"></div>
+        <div class="skel sk-line" style="width:58%;margin-bottom:14px"></div>
+        <div class="skel sk-chart" style="height:220px"></div>
+      </article>
+      <div class="mc-bento" aria-hidden="true">${[1, 2, 3, 4].map(() => `<div class="sk-mc"><span class="skel sk-line" style="width:46%"></span><span class="skel" style="width:64%;height:26px"></span><span class="skel sk-line" style="width:72%"></span></div>`).join("")}</div>
+      <div aria-hidden="true" style="margin-top:18px">${[1, 2, 3, 4, 5].map(() => `<div class="sk-tb"><span class="skel sk-line"></span><span class="skel sk-line"></span><span class="skel sk-line" style="width:82%"></span></div>`).join("")}</div>
+      <p class="sr-only" role="status">수집 중 · 오늘 신상 확인 중</p>`;
+  }
+
+  function homeLaunchSeries(span) {
+    const bm = S().by_ym || {};
+    const cur = latestAnyYm();
+    const keys = dataMonthKeys().filter((k) => k <= cur);
+    let arr;
+    if (span === "3m") arr = keys.slice(-3);
+    else if (span === "6m") arr = keys.slice(-6);
+    else arr = keys.filter((k) => k >= "2026-01");
+    if (!arr.length) arr = keys.slice(-12);
+    const pure = !!state.home.pure;
     const labels = [], full = [], vals = [];
-    for (let m = 1; m <= 12; m++) { labels.push("26." + pad2(m)); full.push("2026년 " + m + "월"); vals.push(num(bm[String(m)])); }
-    let jan = 0; Object.keys(bd).forEach((k) => { if (k.slice(0, 7) === "2027-01") jan += num(bd[k]); });
-    labels.push("27.01"); full.push("2027년 1월 (월 진행 중 · 일자 확정분)"); vals.push(jan);
-    return { labels, full, vals };
+    arr.forEach((ym) => {
+      const row = bm[ym] || {};
+      labels.push(ymShort(ym));
+      full.push(ymLabel(ym) + (ym === cur ? " · 월 진행 중" : ""));
+      vals.push(pure ? num(row.pure_new) : num(row.count));
+    });
+    return { labels, full, vals, keys: arr, cur, pure };
   }
   function homeSearchSeries(span) {
     const hs = DEEP && DEEP.home && DEEP.home.search ? DEEP.home.search : null;
@@ -611,51 +907,134 @@
     const series = kws.map((kw, i) => ({ key: "k" + i, name: kw, values: (sec.values && sec.values[kw]) || [], color: cols[i % cols.length] }));
     return { labels, full, series, kws };
   }
+  /* P0-2: 월간 비교 — 누적 KPI 옆이 아니라 'YYYY년 M월 vs 전월' 옆에만 증감률 배지를 둔다 */
+  function momStripHTML() {
+    const km = S().kpi_monthly || {};
+    if (!km.ym) return "";
+    const pure = !!state.home.pure;
+    const cur = pure ? km.pure_new : km.count, prev = pure ? km.pure_new_prev : km.prev;
+    const d = pure ? km.pure_new_mom_pct : km.mom_pct;
+    if (d == null) return "";
+    const up = d >= 0;
+    const badge = `<span class="delta ${up ? "up" : "down"}">${up ? "▲" : "▼"} ${fmt1(Math.abs(d))}%</span>`;
+    if (pure) {
+      return `<div class="mom-strip"><span class="mom-main">${esc(ymLabel(km.ym))} vs ${esc(ymLabel(km.prev_ym))} · 순수 신제품 <b>${fmt(cur)}건</b> / <b>${fmt(prev)}건</b></span>${badge}<span class="mom-note">행사·굿즈·리뉴얼·재출시·출시 예정 제외</span></div>`;
+    }
+    const dayUp = num(km.day_mom_pct) >= 0;
+    return `<div class="mom-strip"><span class="mom-main">${esc(ymLabel(km.ym))} vs ${esc(ymLabel(km.prev_ym))} · 신상 <b>${fmt(cur)}건</b> / <b>${fmt(prev)}건</b></span>${badge}` +
+      `<span class="mom-note">일 단위 출시일 기준 <b>${fmt(km.day_precision)}건</b> (${dayUp ? "▲" : "▼"} ${fmt1(Math.abs(num(km.day_mom_pct)))}%)</span>` +
+      `<span class="mom-note">월 단위 표기 <b>${fmt(km.month_only)}건</b> (${fmt1(km.month_only_pct)}%)</span>` +
+      (km.added_0102 ? `<span class="mom-note">1/2 00:21 추가 수집 <b>${fmt(km.added_0102)}건</b> 포함 · 수집 범위 상이</span>` : "") + `</div>`;
+  }
+  function mcCardHTML(kwObj, idx) {
+    const kw = kwObj.keyword; const mom = pctTurn(kwObj.mom7);
+    const chgCls = mom == null ? "flat" : mom > 0.05 ? "up" : mom < -0.05 ? "down" : "flat";
+    const chg = mom == null ? "검색 추이" : (mom >= 0 ? "▲ " : "▼ ") + fmt1(Math.abs(mom)) + "%";
+    const hs = DEEP && DEEP.home && DEEP.home.search && DEEP.home.search.d30 && DEEP.home.search.d30.values ? DEEP.home.search.d30.values[kw] : null;
+    const cls = idx === 0 ? "mc lead" : (idx === 3 ? "mc wide" : "mc");
+    const spark = hs && hs.length > 4 ? `<div class="mc-spark" aria-hidden="true">${sparkSVG(hs.map(num), "var(--accent)", idx === 0 ? 128 : 72, idx === 0 ? 40 : 24)}</div>` : `<span class="mc-nospark">7일 ${mom == null ? "–" : (mom >= 0 ? "+" : "−") + fmt1(Math.abs(mom)) + "%"}</span>`;
+    const sm = kwObj.summary || {}; const g = kwObj.gender || {};
+    const isF = (sm.gender_dominant || "여성") === "여성";
+    const share = g.female && g.male ? (isF ? num(g.female.share) : num(g.male.share)) : null;
+    const meta = [sm.top_age ? sm.top_age + " 중심" : "", share != null ? (sm.gender_dominant || (isF ? "여성" : "남성")) + " " + fmt1(share) + "%" : ""].filter(Boolean).join(" · ");
+    const val = fmt1(kwObj.score);
+    return `<article class="${cls}">
+      <div class="mc-top"><button type="button" class="mc-kw mc-link" data-act="homekw" data-val="${attr(kw)}">${esc(kw)}</button><span class="mc-chg ${chgCls}">${esc(chg)}</span></div>
+      <div class="mc-mid"><span class="mc-score"><span class="mc-num" data-count="${num(kwObj.score)}" data-fmt="one" data-key="mc_${attr(kw)}">${esc(val)}</span><span class="mc-unit">점</span></span>${spark}</div>
+      <div class="mc-foot">${idx === 0 ? '<span class="stag live"><i></i>급상승 1위</span>' : ""}<span class="mc-meta">${esc(meta || "연령·성별 집계 중")}</span></div>
+      ${idx === 0 && kwObj.one_liner ? `<p class="mc-sub">${esc(kwObj.one_liner)}</p>` : ""}
+    </article>`;
+  }
+  function padShort(iso) { const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[2] + "." + m[3] : shortDate(iso); }
+  function homeTableData() {
+    const items = state.recent.items || [];
+    const isEv = (p) => p.record_type === "할인 행사" || p.record_type === "이벤트" || p.record_type === "프로모션";
+    const evCount = items.filter(isEv).length;
+    const list = (state.home.events ? items : items.filter((p) => !isEv(p)));
+    return { list, evCount, shown: list.slice(0, 6) };
+  }
+  function homeTableHTML() {
+    const r = state.recent;
+    if (r.loading && !(r.items || []).length) {
+      return [1, 2, 3, 4].map(() => `<div class="sk-tb"><span class="skel sk-line"></span><span class="skel sk-line"></span><span class="skel sk-line" style="width:78%"></span></div>`).join("");
+    }
+    const d = homeTableData();
+    if (!d.list.length) return `<p class="tb-empty">${r.items && r.items.length ? "행사·프로모션만 있어 지금은 숨겼어요. ‘행사·프로모션 포함’을 켜면 볼 수 있어요." : "최근 3일 출시 기록을 불러오지 못했어요."} <button type="button" class="link-btn" data-act="retry">다시 시도</button></p>`;
+    return d.shown.map((p) => {
+      const iso = /^\d{4}-\d{2}-\d{2}/.test(p.date) ? p.date.slice(0, 10) : "";
+      const tags = (p.keywords || []).slice(0, 2).join(", ");
+      const price = p.price_krw != null ? fmt(p.price_krw) + "원" : "가격 미공개";
+      return `<div class="tb-row">
+        <span class="tb-dt">${esc(padShort(iso || p.date))}${iso ? " " + esc(dowOf(iso)) : ""}</span>
+        <span class="tb-br">${esc(p.brand)}</span>
+        <span class="tb-main"><button type="button" class="tb-nm" data-detail="${attr(p.id)}">${esc(p.name)}</button><span class="tb-sub"><span>${esc(p.category)}${p.sub_category ? " · " + esc(p.sub_category) : ""}</span>${tags ? `<span>${esc(tags)}</span>` : ""}${p.record_type && p.record_type !== "신제품" ? rtBadgeHTML(p.record_type) : ""}${p.age19 ? '<span class="rt-badge">19+</span>' : ""}</span></span>
+        <span class="tb-pr">${esc(price)}</span>
+      </div>`;
+    }).join("");
+  }
   function viewHome(sub) {
     if (sub === "recent") return viewHomeRecent();
     if (sub === "weekly") return viewHomeWeekly();
-    const h = homeStats();
-    const today = h.today; const y = +today.slice(0, 4), mo = +today.slice(5, 7), dd = +today.slice(8, 10);
+    if (!STATS) { renderHomeSkeleton(); return; }
+    const today = todayKST(); const y = +today.slice(0, 4), mo = +today.slice(5, 7), dd = +today.slice(8, 10);
     const weekWord = ["첫", "둘째", "셋째", "넷째", "다섯째"][Math.floor((dd - 1) / 7)] || "첫";
-    const pm = mo === 1 ? 12 : mo - 1; const py = mo === 1 ? y - 1 : y; const ppm = pm === 1 ? 12 : pm - 1;
-    const bm = S().by_month || {}; const lastMom = pctChange(num(bm[String(pm)]), num(bm[String(ppm)]));
+    const km = S().kpi_monthly || {};
     const live = liveModel(); const topKws = (live.items || []).slice(0, 3).map((it) => it.keyword).filter(Boolean);
-    const headline = topKws.length >= 2 ? `이번 주 F&B 키워드, ${topKws.join("·")}${josaI(topKws[topKws.length - 1])} 앞서가고 있어요` : "이번 주 F&B 키워드, 지금 가장 뜨는 흐름을 한눈에";
-    const lead = `${y}년 ${mo}월 ${weekWord} 주 · TASTE ON SIGNAL 브리프 — ` + (lastMom != null ? `지난달(${py}년 ${pm}월) 신상 출시는 ${ppm}월보다 ${Math.abs(Math.round(lastMom))}% ${lastMom >= 0 ? "늘었어요" : "줄었어요"}. ` : "") + "검색 관심과 신상 출시 흐름을 한 화면에 정리했어요.";
-    const chips = (live.items || []).slice(0, 8).map((it) => `<button type="button" class="home-kw" data-act="homekw" data-val="${attr(it.keyword)}">#${esc(it.keyword)}</button>`).join("");
-    const isSearch = state.home.chart !== "launch";
-    const span = state.home.span === "90d" ? "90d" : "30d";
-    const modeSeg = `<div class="seg" role="group" aria-label="메인 차트 선택"><button type="button" class="seg-btn" data-act="homechart" data-val="search" aria-pressed="${isSearch}">검색 관심 추이</button><button type="button" class="seg-btn" data-act="homechart" data-val="launch" aria-pressed="${!isSearch}">신상 출시 추이</button></div>`;
-    const spanSeg = isSearch ? `<div class="seg" role="group" aria-label="기간 선택"><button type="button" class="seg-btn" data-act="homespan" data-val="30d" aria-pressed="${span === "30d"}">30일</button><button type="button" class="seg-btn" data-act="homespan" data-val="90d" aria-pressed="${span === "90d"}">90일</button></div>` : "";
-    const ss = isSearch ? homeSearchSeries(span) : null;
+    const k0 = topKws[0], k1 = topKws[1], k2 = topKws[2];
+    const headline = k0 && k1 ? `이번 주 F&amp;B 키워드, <em>${esc(k0)}·${esc(k1)}</em>${josaI(k1)} 앞서가요` : "이번 주 F&amp;B 키워드, 지금 가장 뜨는 흐름";
+    const mom = km.mom_pct;
+    const lead = `${+y}년 ${mo}월 ${weekWord} 주 · 최신 집계 ${ymLabel(km.ym || latestFullYm())} 신상은 ${ymLabel(km.prev_ym || prevYm(latestFullYm()))}보다 ${mom == null ? "…" : Math.abs(Math.round(mom)) + "% " + (mom >= 0 ? "늘었어요" : "줄었어요")}. 검색 모멘텀과 출시 흐름을 한 화면에서 읽어 보세요.`;
+    const chips = (live.items || []).slice(0, 8).map((it, i) => `<button type="button" class="kchip${i < 2 ? " hot" : ""}" data-act="homekw" data-val="${attr(it.keyword)}">#${esc(it.keyword)}</button>`).join("");
+    const isSearch = state.home.chart === "search";
+    const spanLaunch = ["3m", "6m", "1y"].indexOf(state.home.span) >= 0 ? state.home.span : "1y";
+    const spanSearch = state.home.span === "90d" ? "90d" : "30d";
+    const modeSeg = `<div class="seg" role="group" aria-label="메인 차트 선택"><button type="button" class="seg-btn" data-act="homechart" data-val="search" aria-pressed="${isSearch}">검색 관심</button><button type="button" class="seg-btn" data-act="homechart" data-val="launch" aria-pressed="${!isSearch}">신상 출시</button></div>`;
+    const spanSeg = isSearch
+      ? `<div class="seg" role="group" aria-label="기간 선택"><button type="button" class="seg-btn" data-act="homespan" data-val="30d" aria-pressed="${spanSearch === "30d"}">30일</button><button type="button" class="seg-btn" data-act="homespan" data-val="90d" aria-pressed="${spanSearch === "90d"}">90일</button></div>`
+      : `<div class="seg" role="group" aria-label="기간 선택"><button type="button" class="seg-btn" data-act="homespan" data-val="3m" aria-pressed="${spanLaunch === "3m"}">3M</button><button type="button" class="seg-btn" data-act="homespan" data-val="6m" aria-pressed="${spanLaunch === "6m"}">6M</button><button type="button" class="seg-btn" data-act="homespan" data-val="1y" aria-pressed="${spanLaunch === "1y"}">1Y</button></div>`;
+    const pureChip = isSearch ? "" : `<button type="button" class="kchip" data-act="homepure" aria-pressed="${!!state.home.pure}">순수 신제품만</button>`;
+    const ls = isSearch ? null : homeLaunchSeries(spanLaunch);
+    const ss = isSearch ? homeSearchSeries(spanSearch) : null;
     const chartTitle = isSearch ? "검색 관심 추이" : "신상 출시 추이";
-    const chartSub = isSearch
-      ? `급상승 F&B TOP 키워드 · 최근 ${span === "90d" ? "90일" : "30일"} 검색 관심도(기간 내 최고 = 100 상대지수) · ${dotDate(today)} 기준`
-      : "월별 신상 출시 · 26.01 – 26.12 · 27.01 (2027.01은 월 진행 중)";
+    let chartSub;
+    if (isSearch) chartSub = `급상승 F&amp;B TOP 키워드 · 최근 ${spanSearch === "90d" ? "90일" : "30일"} 검색 관심도(기간 내 최고 = 100 상대지수) · ${dotDate(today)} 기준`;
+    else chartSub = `${ls.keys.length ? ymLabel(ls.keys[0]) + " – " + ymLabel(ls.keys[ls.keys.length - 1]) : ""}${ls.cur === ls.keys[ls.keys.length - 1] ? " (" + ymShort(ls.cur) + " 월 진행 중)" : ""} · TASTE ON SIGNAL · 마우스·터치로 월별 수치`;
     const legendHtml = isSearch && ss ? `<div class="hleg">${ss.series.map((x) => `<span class="hleg-it"><i class="hleg-sw" style="background:${x.color}" aria-hidden="true"></i>${esc(x.name)}</span>`).join("")}</div>` : "";
+    const mcKws = deepDoc() ? (() => {
+      const list = DEEP.demographics.keywords || [];
+      const want = ["라면", "프로틴", "편의점 신상", "버터떡"];
+      const out = [];
+      want.forEach((w) => { const f = list.find((k) => k.keyword === w); if (f) out.push(f); });
+      if (out.length < 4) list.forEach((k) => { if (out.length < 4 && out.indexOf(k) < 0) out.push(k); });
+      return out;
+    })() : [];
+    const td = homeTableData();
+    const place = window.innerWidth < 560 ? "브랜드·신상·키워드 검색" : "브랜드, 신상, 키워드를 검색해 보세요";
     const html = `
-      <header class="home-hero">
-        <div class="kicker">TASTE ON BRIEF · ${dotDate(today)} ${dowOf(today)}</div>
-        <h1 class="h1">${esc(headline)}</h1>
+      <header class="hero-v3">
+        <div class="eyebrow"><i></i>TASTE ON BRIEF · ${dotDate(today)} ${dowOf(today)} · 하루 4회 집계</div>
+        <h1>${headline}</h1>
         <p class="lead">${esc(lead)}</p>
+        <button type="button" class="cmdbar" id="homeCmd" aria-haspopup="dialog" aria-label="통합 검색 열기">
+          <span class="cb-ico" aria-hidden="true">⌕</span><span class="cb-txt">${esc(place)}</span><span class="kbd" aria-hidden="true">⌘K</span><span class="cb-go">검색</span>
+        </button>
       </header>
-      <form class="home-search" id="homeSearch" role="search">
-        <input class="home-q" id="homeQ" type="search" autocomplete="off" aria-label="브랜드, 신상, 키워드 검색" placeholder="${attr(window.innerWidth < 560 ? "브랜드·신상·키워드 검색" : "브랜드, 신상, 키워드로 검색해 보세요")}" maxlength="80">
-        <button type="submit" class="home-go">검색</button>
-      </form>
-      <div class="home-kws" role="group" aria-label="급상승 키워드"><span class="hk-label">지금 뜨는</span>${chips}</div>
-      <article class="card home-chart-card">
+      <div class="hero-chips" role="group" aria-label="지금 뜨는 키워드"><span class="hk-label">지금 뜨는</span>${chips}</div>
+      <article class="card panel-v3">
         <div class="card-head">
-          <div><div class="card-title">${esc(chartTitle)}</div><div class="card-sub">${esc(chartSub)}</div></div>
-          <div class="home-ctrls">${modeSeg}${spanSeg}</div>
+          <div><div class="card-title">${esc(chartTitle)}</div><div class="card-sub">${chartSub}</div></div>
+          <div class="home-ctrls">${modeSeg}${spanSeg}${pureChip}</div>
         </div>
         ${legendHtml}
         <div id="homeMainChart" class="chart-wrap"></div>
-        <p class="chart-note">${isSearch ? "<b>마우스·터치</b>로 짚으면 날짜별 키워드 값이 보여요. 기간 안에서 가장 높았던 날을 100으로 둔 상대지수라 절대 검색량이 아니에요." : "<b>마우스·터치</b>로 짚으면 그달 신상 수와 전월 대비 증감이 보여요. 2027.01은 월 진행 중이라 일자가 확정된 출시만 반영했어요."}</p>
+        ${isSearch ? "" : momStripHTML()}
+        <p class="chart-note">${isSearch ? "<b>마우스·터치</b>로 짚으면 날짜별 키워드 값이 보여요. 기간 안에서 가장 높았던 날을 100으로 둔 상대지수라 절대 검색량이 아니에요." : "<b>마우스·터치·←→ 키</b>로 짚으면 그달 신상 수와 전월 대비 증감이 보여요. " + (ls.cur === ls.keys[ls.keys.length - 1] ? "이번 달은 월 진행 중이라 일자가 확정된 출시분이 반영돼요." : "")}</p>
       </article>
+      ${mcKws.length ? `<section class="sec-block first" aria-label="토스증권식 미니 시그널"><div class="sec-head"><h2>지금 뜨는 4개 키워드</h2><span class="idx">점수 = 검색·언급 교차 신호 · 하루 4회 집계</span></div><div class="mc-bento">${mcKws.map(mcCardHTML).join("")}</div></section>` : ""}
       <section class="sec-block" aria-labelledby="t-new3">
-        <div class="sec-head"><h2 id="t-new3">🆕 최근 3일 신상</h2><button type="button" class="link-btn" data-act="sub" data-sub="recent">전체 보기 →</button></div>
-        <div class="new3-list">${new3RowsHTML(state.recent.items.slice(0, 6), true)}</div>
+        <div class="sec-head"><h2 id="t-new3">최근 3일 신상</h2><div class="home-ctrls"><span class="idx">${esc(dotDate(state.recent.from || addDays(today, -2)))}–${esc(dotDate(state.recent.to || today))} 출시일 기준 · ${fmt(state.recent.total || 0)}건</span><button type="button" class="kchip" data-act="homeevents" aria-pressed="${!!state.home.events}">행사·프로모션 포함${td.evCount ? " (" + td.evCount + ")" : ""}</button><button type="button" class="link-btn" data-act="sub" data-sub="recent">전체 보기 →</button></div></div>
+        <div class="htable" aria-live="polite">${homeTableHTML()}</div>
+        <p class="chart-note">신제품·리뉴얼·재출시·출시 예정만 신상으로 표시하고, <b>할인 행사·이벤트·프로모션</b>은 배지로 구분해 기본 목록에서 뺐어요. 날짜는 <b>출시일</b> 기준이며 일자가 없으면 월 단위로 표기해요.</p>
       </section>
       <div class="mobile-live"><div class="mobile-brand-card">${brandCardHTML()}</div>${liveBoxHTML()}${adSlotHTML()}</div>`;
     $("#panel").innerHTML = html;
@@ -665,33 +1044,37 @@
       if (isSearch) {
         if (ss) {
           TO.lineChart(c, {
-            labels: ss.labels, series: ss.series.map((x) => ({ key: x.key, name: x.name, values: x.values.map((v) => num(v) * 0.9), color: x.color })), height: compact ? 230 : 300, compact, ariaLabel: "급상승 F&B 키워드 검색 관심 추이 최근 " + (span === "90d" ? "90일" : "30일"),
+            labels: ss.labels, series: ss.series.map((x) => ({ key: x.key, name: x.name, values: x.values.map((v) => num(v) * 0.9), color: x.color })), height: compact ? 230 : 300, compact, ariaLabel: "급상승 F&B 키워드 검색 관심 추이 최근 " + (spanSearch === "90d" ? "90일" : "30일"),
             yFmt: (v) => String(Math.round(v)),
             tip: (i) => { let hh = `<div class="tip-row"><b>${esc(ss.full[i] || "")}</b></div>`; ss.series.forEach((x) => { hh += `<div class="tip-row"><span><i class="tip-dot" style="background:${x.color}"></i>${esc(x.name)}</span><span class="tip-val">${fmt1(x.values[i])}</span></div>`; }); return hh; },
           });
-        } else { c.innerHTML = `<p class="small">검색 추이 데이터를 불러오지 못했어요.</p>`; }
+        } else { c.innerHTML = `<div class="state-box"><h3>검색 추이를 불러오지 못했어요</h3><p>잠시 후 다시 시도해 주세요.</p><div class="state-acts"><button type="button" class="btn sm accent" data-act="retry">다시 시도</button></div></div>`; }
       } else {
-        const ls = homeLaunchSeries();
+        const maxV = Math.max.apply(null, ls.vals.concat([0]));
+        const mi = ls.vals.indexOf(maxV);
         TO.lineChart(c, {
-          labels: ls.labels, series: [{ key: "launch", name: "신상 출시", values: ls.vals, color: "var(--chart-1)", area: true }], height: compact ? 230 : 300, compact, ariaLabel: "신상 출시 추이 26.01~27.01",
+          labels: ls.labels, series: [{ key: "launch", name: ls.pure ? "순수 신제품" : "신상 출시", values: ls.vals, color: "var(--chart-1)", area: true }], height: compact ? 230 : 300, compact,
+          ariaLabel: "신상 출시 추이 " + ls.labels.join(", "),
           yFmt: (v) => (v >= 1000 ? (Math.round(v / 100) / 10).toString().replace(/\.0$/, "") + "천" : String(Math.round(v))),
-          tip: (i) => { const v = ls.vals[i]; const pv = i > 0 ? ls.vals[i - 1] : null; const dlt = pv ? pctChange(v, pv) : null; return `<div class="tip-row"><b>${esc(ls.full[i])}</b></div><div class="tip-row"><span><i class="tip-dot" style="background:var(--chart-1)"></i>신상 출시</span><span class="tip-val">${fmt(v)}건</span></div>` + (dlt != null ? `<div class="tip-row"><span>전월 대비</span><span class="tip-val">${dlt >= 0 ? "▲" : "▼"} ${Math.abs(Math.round(dlt * 10) / 10)}%</span></div>` : ""); },
+          markMax: { sub: ymShort(ls.keys[mi]) + (ls.pure ? " 순수 신제품" : " 월간 신상"), label: fmt(maxV) + "건" },
+          tip: (i) => { const v = ls.vals[i]; const pv = i > 0 ? ls.vals[i - 1] : null; const dlt = pv ? pctChange(v, pv) : null; return `<div class="tip-row"><b>${esc(ls.full[i])}</b></div><div class="tip-row"><span><i class="tip-dot" style="background:var(--chart-1)"></i>${ls.pure ? "순수 신제품" : "신상 출시"}</span><span class="tip-val">${fmt(v)}건</span></div>` + (dlt != null ? `<div class="tip-row"><span>전월 대비</span><span class="tip-val">${dlt >= 0 ? "▲" : "▼"} ${Math.abs(Math.round(dlt * 10) / 10)}%</span></div>` : "") + (ls.keys[i] === ls.cur ? `<div class="tip-row"><span>월 진행 중</span></div>` : ""); },
         });
       }
     }
+    runCountUps($("#panel"));
     bindTagTips($("#panel"));
   }
 
   function new3RowsHTML(items, compact) {
-    if (!items || !items.length) return `<p class="small" style="padding:14px 0">최근 3일 출시 기록을 불러오지 못했어요.</p>`;
+    if (!items || !items.length) return `<div class="state-box"><h3>최근 3일 출시 기록이 없어요</h3><p>출시일이 일 단위로 확인된 신상이 아직 없어요.</p></div>`;
     return items.map((p) => {
       const iso = /^\d{4}-\d{2}-\d{2}/.test(p.date) ? p.date.slice(0, 10) : "";
       const tags = (p.keywords || []).slice(0, 2).join(", ");
       return `<div class="new3-row">
         <div class="new3-date">${esc(shortDate(iso || p.date))}<small>${iso ? dowOf(iso) + "요일" : ""}</small></div>
         <div class="new3-main">
-          <div class="new3-name"><span class="btag">${esc(p.brand)}</span><button type="button" data-detail="${attr(p.id)}">${esc(p.name)}</button>${p.age19 ? '<span class="chip warn">19+</span>' : ""}</div>
-          <div class="new3-meta"><span>${esc(p.category)}${p.sub_category ? ", " + esc(p.sub_category) : ""}</span>${tags ? `<span>· ${esc(tags)}</span>` : ""}${priceChip(p)}</div>
+          <div class="new3-name"><span class="btag">${esc(p.brand)}</span><button type="button" data-detail="${attr(p.id)}">${esc(p.name)}</button>${p.age19 ? '<span class="chip warn">19+</span>' : ""}${p.record_type && p.record_type !== "신제품" ? rtBadgeHTML(p.record_type) : ""}</div>
+          <div class="new3-meta"><span>${esc(p.category)}${p.sub_category ? ", " + esc(p.sub_category) : ""}</span>${tags ? `<span>· ${esc(tags)}</span>` : ""}${priceChip(p)}<span>· ${esc(p.dateBasis || "출시일 기준")}</span></div>
         </div>
         <div class="new3-go">${compact ? "" : "상세 →"}</div>
       </div>`;
@@ -834,7 +1217,7 @@
       <article class="card">
         <div class="cal-top">
           <div class="cal-nav"><button type="button" class="btn sm" data-act="calprev" aria-label="이전 달"${prevDisabled ? ' title="수록 시작 달이에요"' : ""}>←</button><b class="cal-month">${y}년 ${m}월</b><button type="button" class="btn sm" data-act="calnext" aria-label="다음 달"${nextDisabled ? ' title="마지막 수록 달이에요"' : ""}>→</button><button type="button" class="btn sm ghost" data-act="caltoday">이번 달</button></div>
-          <div class="chip accent">이 달 ${fmt(monthTotal)}건</div>
+          <div class="chip accent">이 달 ${fmt(monthTotal)}건${num(((S().by_ym || {})[ym] || {}).month_only) ? " (일 단위) · 월 단위 기록 " + fmt(num(((S().by_ym || {})[ym] || {}).month_only)) + "건 별도" : ""}</div>
         </div>
         <div class="cal-grid" role="grid" aria-label="${y}년 ${m}월 출시 캘린더">${["일", "월", "화", "수", "목", "금", "토"].map((d, i) => `<div class="cal-dow${i === 0 ? " sun" : ""}" role="columnheader">${d}</div>`).join("")}${cells}</div>
         <div class="cal-key"><span><i style="background:var(--surface)"></i>0건</span><span><i style="background:var(--accent-soft)"></i>1–2</span><span><i style="background:var(--accent-soft-2)"></i>3–5</span><span><i style="background:color-mix(in srgb,var(--accent) 52%,var(--surface))"></i>6–10</span><span><i style="background:color-mix(in srgb,var(--accent) 82%,var(--surface))"></i>11+</span><span style="margin-left:auto">출시일 기준 · 예정 포함</span></div>
@@ -890,25 +1273,30 @@
   /* ---------------- 10. View: ANALYSIS ---------------- */
   const PERIODS = { "7d": { label: "7일", days: 7 }, "30d": { label: "30일", days: 30 }, "90d": { label: "90일", days: 90 }, "all": { label: "전체" } };
   function anFilterLabel() { const an = state.an; return an.brand ? an.brand : an.cat ? an.cat : ""; }
+  function anYmList() { return dataMonthKeys(); }
   function anScope() {
-    const an = state.an;
-    if (an.brand) { const b = brandObj(an.brand); return { type: "brand", label: an.brand, monthly: b && Array.isArray(b.monthly) ? b.monthly.map(num) : MONTHS.map(() => 0), total: b ? num(b.count) : 0 }; }
-    if (an.cat) { const mm = MONTHS.map((m) => num((((S().by_month_category || {})[String(m)]) || {})[an.cat])); return { type: "cat", label: an.cat, monthly: mm, total: num((S().by_category || {})[an.cat]) }; }
-    return { type: "all", label: "전체", monthly: MONTHS.map((m) => num((S().by_month || {})[String(m)])), total: num(S().total_products) };
+    const an = state.an; const yms = anYmList(); const by = S().by_ym || {}; const byCat = S().by_ym_category || {};
+    if (an.brand) {
+      const b = brandObj(an.brand);
+      const mm = yms.map((ym) => ym.slice(0, 4) === "2026" ? num(b && b.monthly ? b.monthly[+ym.slice(5, 7) - 1] : 0) : (ym === "2027-01" ? num(b && b.x2701) : 0));
+      return { type: "brand", label: an.brand, yms, monthly: mm, total: b ? num(b.count) : 0 };
+    }
+    if (an.cat) { const mm = yms.map((ym) => num((byCat[ym] || {})[an.cat])); return { type: "cat", label: an.cat, yms, monthly: mm, total: num((S().by_category || {})[an.cat]) }; }
+    return { type: "all", label: "전체", yms, monthly: yms.map((ym) => num((by[ym] || {}).count)), total: num(S().total_products) };
   }
   function anTrend() {
     const an = state.an; const today = todayKST();
     if (an.cat || an.brand) {
       const sc = anScope();
-      return { kind: "monthly", labels: MONTHS.map((m) => m + "월"), fullLabels: MONTHS.map((m) => "2026년 " + m + "월"), cur: sc.monthly.slice(), prev: null, ma: null, canCompare: false, curDays: null,
-        title: "월별 신상 출시 추이", sub: "2026년 1–12월 · " + (an.brand ? "브랜드 " + an.brand : "카테고리 " + an.cat) + " · 월별 기준" };
+      return { kind: "monthly", labels: sc.yms.map(ymShort), fullLabels: sc.yms.map(ymLabel), cur: sc.monthly.slice(), prev: null, ma: null, canCompare: false, curDays: null,
+        title: "월별 신상 출시 추이", sub: ymLabel(sc.yms[0]) + " – " + ymLabel(sc.yms[sc.yms.length - 1]) + " · " + (an.brand ? "브랜드 " + an.brand : "카테고리 " + an.cat) + " · 월별 기준" };
     }
     if (an.period === "all") {
       const bd = S().by_date || {}; const byM = {};
       Object.keys(bd).forEach((k) => { const m = k.slice(0, 7); byM[m] = (byM[m] || 0) + num(bd[k]); });
       const ms = Object.keys(byM).sort();
-      return { kind: "monthly", labels: ms.map((m) => m.slice(2).replace("-", ".")), fullLabels: ms.map((m) => m.slice(0, 4) + "년 " + (+m.slice(5)) + "월"), cur: ms.map((m) => byM[m]), prev: null, ma: null, canCompare: false, curDays: null,
-        title: "전체 기간 월별 추이", sub: dotDate(ms[0]) + " ~ " + dotDate(ms[ms.length - 1]) + " · 월별 합계 · 출시 예정 포함" };
+      return { kind: "monthly", labels: ms.map((m) => m.slice(2).replace("-", ".")), fullLabels: ms.map((m) => ymLabel(m)), cur: ms.map((m) => byM[m]), prev: null, ma: null, canCompare: false, curDays: null,
+        title: "전체 기간 월별 추이", sub: dotDate(ms[0]) + " ~ " + dotDate(ms[ms.length - 1]) + " · 일 단위 출시일 합계 · 출시 예정 포함" };
     }
     const days = (PERIODS[an.period] || PERIODS["30d"]).days;
     const curDays = daysRange(today, days), prevDays = daysRange(addDays(today, -days), days);
@@ -928,35 +1316,40 @@
     return Object.assign({}, t, { a, b, zoned: a !== 0 || b !== t.cur.length - 1, labels: t.labels.slice(a, b + 1), fullLabels: t.fullLabels.slice(a, b + 1), cur: sl(t.cur), prev: sl(t.prev), ma: sl(t.ma), prevLabels: sl(t.prevLabels), prevShort: sl(t.prevShort) });
   }
   function anKpis() {
-    const s = S(), an = state.an; const sc = anScope(); const filtered = !!(an.cat || an.brand);
-    const mom = pctChange(sc.monthly[11], sc.monthly[10]);
-    const k1 = { key: "a_total", label: filtered ? "선택 범위 수록 제품" : "수록 제품", value: sc.total, unit: "건", delta: mom, deltaTitle: "12월 전월 대비 (" + fmt(sc.monthly[11]) + " vs " + fmt(sc.monthly[10]) + ")", sub: filtered ? anFilterLabel() + " 기준" : "2026년 중심 · 출시 예정 포함" };
+    const an = state.an; const sc = anScope(); const filtered = !!(an.cat || an.brand);
+    const yms = sc.yms; const lm = latestFullYm(); const pm = prevYm(lm);
+    const curM = sc.monthly[yms.indexOf(lm)] != null ? sc.monthly[yms.indexOf(lm)] : 0;
+    const prevM = sc.monthly[yms.indexOf(pm)] != null ? sc.monthly[yms.indexOf(pm)] : 0;
+    const mom = pctChange(curM, prevM);
+    const s = S();
+    /* P0-2: 누적 KPI 옆에는 증감률 배지를 두지 않는다 */
+    const k1 = { key: "a_total", label: filtered ? "선택 범위 수록 제품" : "수록 제품", value: sc.total, unit: "건", sub: filtered ? anFilterLabel() + " 기준 · 전체 기간" : "2024년 7월~" + ymLabel(latestAnyYm()) + " 수록 · 출시 예정 포함" };
     let k2;
     if (filtered) {
-      k2 = { key: "a_recent", label: "12월 출시", value: sc.monthly[11], unit: "건", delta: mom, deltaTitle: "11월 대비", sub: "2026.12 · 선택 필터 기준" };
+      k2 = { key: "a_recent", label: ymLabel(lm) + " 출시", value: curM, unit: "건", delta: mom, deltaTitle: ymLabel(lm) + " vs " + ymLabel(pm), sub: ymLabel(pm) + " " + fmt(prevM) + "건 · 선택 필터 기준" };
     } else {
       const t = anTrend(); const sumCur = t.cur.reduce((a, b) => a + b, 0); const sumPrev = t.prev ? t.prev.reduce((a, b) => a + b, 0) : null;
-      k2 = { key: "a_recent", label: an.period === "all" ? "월평균 출시" : "최근 " + PERIODS[an.period].label + " 출시", value: an.period === "all" ? Math.round(sumCur / t.cur.length) : sumCur, unit: "건", delta: pctChange(sumCur, sumPrev), deltaTitle: "직전 기간 대비", sub: an.period === "all" ? "2024.07~2027.01 월별 합계 기준" : dotDate(t.curDays[0]) + "–" + dotDate(t.curDays[t.curDays.length - 1]) };
+      k2 = { key: "a_recent", label: an.period === "all" ? "월평균 출시" : "최근 " + PERIODS[an.period].label + " 출시", value: an.period === "all" ? Math.round(sumCur / t.cur.length) : sumCur, unit: "건", delta: pctChange(sumCur, sumPrev), deltaTitle: "직전 기간 대비", sub: an.period === "all" ? dotDate(t.fullLabels[0]) + "~" + dotDate(t.fullLabels[t.fullLabels.length - 1]) + " 월별 합계 기준" : dotDate(t.curDays[0]) + "–" + dotDate(t.curDays[t.curDays.length - 1]) };
     }
     let bcount = num(s.total_brands), bsub = "편의점 4사 · 카페 · QSR · 식품";
     if (an.brand) { bcount = 1; bsub = "브랜드 " + an.brand; }
     else if (an.cat) { bcount = brandsByCount(an.cat).length; bsub = an.cat + " 카테고리 브랜드"; }
     const k3 = { key: "a_brands", label: "수록 브랜드", value: bcount, unit: "곳", sub: bsub };
-    const hm = s.by_month_highlight || {}; const hlMom = pctChange(num(hm["12"]), num(hm["11"]));
-    const k4 = { key: "a_hl", label: "성과 배지", value: num(s.highlight_count), unit: "건", delta: hlMom, deltaTitle: "12월 전월 대비 (" + fmt(hm["12"]) + " vs " + fmt(hm["11"]) + ")", sub: "화제·할인·품절 등 누적" };
+    const by = s.by_ym || {}; const hlCur = num((by[lm] || {}).highlight); const hlPrev = num((by[pm] || {}).highlight);
+    const k4 = { key: "a_hl", label: "성과 배지", value: num(s.highlight_count), unit: "건", sub: "누적 · 최근월 " + ymLabel(lm) + " " + fmt(hlCur) + "건" + (hlPrev ? " (전월 " + fmt(hlPrev) + "건)" : "") };
     return [k1, k2, k3, k4];
   }
   function anInsight() {
     const an = state.an; const sc = anScope();
     if (an.cat || an.brand) {
       let bi = 0; sc.monthly.forEach((v, i) => { if (v > sc.monthly[bi]) bi = i; });
-      return `${sc.label}, ${bi + 1}월에 가장 많이 나왔어요 — ${fmt(sc.monthly[bi])}건`;
+      return `${sc.label}, ${ymLabel(sc.yms[bi])}에 가장 많이 나왔어요 — ${fmt(sc.monthly[bi])}건`;
     }
     const t = anTrend();
     if (t.kind === "monthly") {
-      const bm = S().by_month || {}; let bi = 0;
-      MONTHS.forEach((m) => { if (num(bm[String(m)]) > num(bm[String(bi)])) bi = m; });
-      return `${bi}월 신상 ${fmt(num(bm[String(bi)]))}건, 올해 가장 많았어요`;
+      const by = S().by_ym || {}; const ys = t.fullLabels; let bi = 0;
+      t.cur.forEach((v, i) => { if (num(v) > num(t.cur[bi])) bi = i; });
+      return `${ys[bi]} 신상 ${fmt(t.cur[bi])}건으로 가장 많았어요`;
     }
     const sum = t.cur.reduce((a, b) => a + b, 0); const psum = t.prev.reduce((a, b) => a + b, 0); const d = pctChange(sum, psum);
     const days = (PERIODS[an.period] || PERIODS["30d"]).days;
@@ -1271,6 +1664,17 @@
         <div class="yt-grid">${ytCards}</div>
         <div class="yt-more"><button type="button" class="btn sm" data-act="ytall" aria-expanded="${ytAll ? "true" : "false"}">${ytAll ? "TOP 10만 보기 ▴" : "TOP 20 전체 보기 ▾"}</button><span class="small">${esc(yt.note || "")}</span></div>
       </section>
+      ${(GYT && GYT.by_country && GYT.by_country.KR) ? `<section class="sec-block" aria-labelledby="d-ytc">
+        <div class="sec-head"><h2 id="d-ytc">YouTube 댓글 감성 · 한국</h2><span class="idx">영상 ${fmt(GYT.by_country.KR.videos_total)}건 · 익명 댓글 ${fmt(GYT.by_country.KR.comment_analyzed)}건 분석</span></div>
+        <article class="card">
+          <div class="card-head"><div><div class="card-title">한국 편의점·신상 영상 댓글 반응 <span class="chip line">익명 집계</span></div><div class="card-sub">개별 댓글 원문·닉네임은 저장하지 않고 긍정/부정/중립 비율·키워드·시그널 횟수만 집계해요</div></div></div>
+          ${sentBarHTML(GYT.by_country.KR.sentiment)}
+          <div class="dp-h" style="margin-top:14px">댓글 시그널 횟수</div>
+          <div class="chips">${gytSignalsHTML(GYT.by_country.KR.signals)}</div>
+          <div class="dp-h" style="margin-top:14px">댓글 키워드 TOP ${((GYT.by_country.KR.top_keywords || []).length)}</div>
+          <div class="chips">${(GYT.by_country.KR.top_keywords || []).slice(0, 10).map((k) => `<span class="chip accent">${esc(k.keyword)} <b class="num">${fmt(k.count)}</b> <span class="small">${fmt1(k.share_pct)}%</span></span>`).join("")}</div>
+        </article>
+      </section>` : ""}
 
       <section class="sec-block" aria-labelledby="d-sig">
         <div class="sec-head"><h2 id="d-sig">제조사·품목 시그널</h2><span class="idx">신제품 준비 신호 ${fmt(sig.total)}건 · ${fmt(sig.makers)}개 제조사 · 보고일 기준</span></div>
@@ -1283,7 +1687,7 @@
 
       <section class="sec-block" aria-labelledby="d-ing">
         <div class="sec-head"><h2 id="d-ing">원재료·수입 단가 시그널</h2><span class="idx">TASTE ON SIGNAL · 원가 압력 선행 지표</span></div>
-        <article class="card"><div class="card-head"><div><div class="card-title">주요 원재료 시세</div><div class="card-sub">서울 소매 · ${esc(kamis.date_label || "")} 조사 · 30일 전 대비 변동률</div></div><span class="card-hint">타일에 올리면 상세</span></div><div class="ing-grid">${kTiles || `<p class="small">시세를 불러오지 못했어요.</p>`}</div></article>
+        <article class="card"><div class="card-head"><div><div class="card-title">핵심 원재료 시세 <span class="chip line">식품 ${fmt(KAMIS ? KAMIS.counts.items_total : 128)}품목</span></div><div class="card-sub">조사일 시세(kg 환산 평균 · 축산물은 단위당 정규화) · 30일 전 대비 변동률 큰 순 · 분류로 좁혀 보세요</div></div><span class="card-hint">원가 압력 선행 지표</span></div>${kamisCoreHTML({ limit: 10, searchable: false, moreLink: true })}</article>
         <article class="card" style="margin-top:14px"><div class="card-head"><div><div class="card-title">핵심 수입 원료 kg당 평균 수입 단가</div><div class="card-sub">2026.01–11 누적 · US$ / kg · 2026.11 전월 대비 · 항목을 누르면 국가별로 펼쳐져요</div></div></div><div class="cust-list">${custRows || `<p class="small">수입 단가를 불러오지 못했어요.</p>`}</div>${custDetail}<p class="chart-note">${esc(ing.note || "")}</p></article>
       </section>`;
     panel.innerHTML = html;
@@ -1302,43 +1706,45 @@
   }
 
   function viewAnalysisTrend() {
-    const s = S();
+    const s = S(); const yr = annualYear();
     const yoy = YOY && Array.isArray(YOY.series) ? YOY.series : [];
-    const priceM = MONTHS.map((m) => { const p = (s.price_stats_by_month || {})[String(m)] || {}; return p.median == null ? null : num(p.median); });
-    const mk = s.by_month_keyword || {}; const kws = Object.keys(s.by_keyword || mk["12"] || {});
-    if (!kws.length) Object.keys(mk).forEach((m) => Object.keys(mk[m] || {}).forEach((k) => { if (!kws.includes(k)) kws.push(k); }));
-    const kwRows = kws.map((k) => ({ k, vals: MONTHS.map((m) => num((mk[String(m)] || {})[k])), total: MONTHS.reduce((a, m) => a + num((mk[String(m)] || {})[k]), 0) })).sort((a, b) => b.total - a.total);
+    const ym2026 = dataMonthKeys().filter((k) => k.slice(0, 4) === yr);
+    const psm = s.price_stats_by_ym || {};
+    const priceM = ym2026.map((ym) => { const p = psm[ym] || {}; return p.median == null ? null : num(p.median); });
+    const mk = s.by_ym_keyword || {};
+    const kws = Object.keys(s.by_keyword || {});
+    const kwRows = kws.map((k) => ({ k, vals: ym2026.map((ym) => num((mk[ym] || {})[k])), total: ym2026.reduce((a, ym) => a + num((mk[ym] || {})[k]), 0) })).sort((a, b) => b.total - a.total).slice(0, 16);
     let kmax = 0; kwRows.forEach((r) => r.vals.forEach((v) => { kmax = Math.max(kmax, v); }));
     const kSel = state.an.heatSel || "";
     const seasons = [["spring", "봄", "3–5월"], ["summer", "여름", "6–8월"], ["autumn", "가을", "9–11월"], ["winter", "겨울", "12–2월"]];
+    const pq = s.price_quality || {};
+    const yFirst = yoy.length ? yoy[0].year : ""; const yLast = yoy.length ? yoy[yoy.length - 1].year : "";
     $("#panel").innerHTML = `
       <div class="panel-head"><div class="ph-txt"><div class="kicker">ANALYSIS · TREND &amp; SEASON</div><h1 class="h1">추이·계절 분석</h1><p class="lead">5년 선행 신호, 월별 가격, 키워드 열기, 시즌 재료를 한 흐름으로 봅니다.</p></div></div>
       <div class="two-col">
-        <article class="card"><div class="card-head"><div><div class="card-title">신제품 준비 신호 · 5년 추이</div><div class="card-sub">2022–2026 연도별 보고 건수 · ${esc(YOY && YOY.basis ? YOY.basis : "추적 제조사·브랜드 기준")}</div></div><span class="card-hint">막대에 올리면 연간 증감률</span></div><div id="yoyChart"></div><p class="chart-note">매년 원천 보고 건수(원천 스캔 기준)예요. 2025–2026은 수록 신호와 집계 시점이 달라 소폭 다를 수 있어요.</p></article>
-        <article class="card"><div class="card-head"><div><div class="card-title">월별 가격 중앙값</div><div class="card-sub">2026년 · 가격이 표기된 제품 기준(원)</div></div></div><div id="priceChart"></div><p class="chart-note">가격 미공개 제품은 제외한 중앙값이에요.</p></article>
+        <article class="card"><div class="card-head"><div><div class="card-title">신제품 준비 신호 · 5년 추이</div><div class="card-sub">${yFirst}–${yLast} 연도별 보고 건수 · ${esc(YOY && YOY.basis ? YOY.basis : "추적 제조사·브랜드 기준")}</div></div><span class="card-hint">막대에 올리면 연간 증감률</span></div><div id="yoyChart"></div><p class="chart-note">매년 원천 보고 건수(원천 스캔 기준)예요. 최근 연도는 수록 신호와 집계 시점이 달라 소폭 다를 수 있어요.</p></article>
+        <article class="card"><div class="card-head"><div><div class="card-title">월별 가격 중앙값</div><div class="card-sub">${yr}년 1–12월 · 가격 표기 제품 기준(원) · 확보율 ${fmt1(pq.rate_pct)}% (${fmt(pq.priced)}/${fmt(pq.total)}건)</div></div></div><div id="priceChart"></div><p class="chart-note">가격 미공개 제품은 제외한 중앙값이에요. <b>정상가·행사가·가격 범위</b>가 한 값에 섞여 있을 수 있어(감사 기준 42건) 참고 지표로만 봐 주세요. 전체 중앙값 ${fmt(pq.median)}원(n=${fmt(pq.priced)}).</p></article>
       </div>
       <article class="card" style="margin-top:14px">
-        <div class="card-head"><div><div class="card-title">키워드 × 월 히트맵</div><div class="card-sub">트렌드 키워드 16개 × 2026년 12개월 · 수록 건수</div></div><span class="card-hint">행을 누르면 키워드 요약</span></div>
-        <div class="heat-scroll"><div class="heat-grid" style="grid-template-columns:140px repeat(12, minmax(32px, 1fr))"><div class="heat-cell head"></div>${MONTHS.map((m) => `<div class="heat-cell head">${m}월</div>`).join("")}${kwRows.map((r) => `<button type="button" class="heat-cell rowhead" data-act="kwrow" data-term="${attr(r.k)}" aria-pressed="${kSel === r.k}">${esc(r.k)}</button>` + r.vals.map((v, i) => { const hs = heatStyle(v, kmax); return `<span class="heat-cell${kSel === r.k ? " sel" : ""}" style="background:${hs.bg};color:${hs.fg}" data-tip="${attr(r.k + " · " + (i + 1) + "월 · " + fmt(v) + "건")}">${v > 0 ? fmt(v) : "–"}</span>`; }).join("")).join("")}</div></div>
-        <p class="chart-note" id="kwNote">${kSel ? (() => { const r = kwRows.find((x) => x.k === kSel); if (!r) return ""; const bi = r.vals.indexOf(Math.max.apply(null, r.vals)); return `<b>${esc(r.k)}</b> · 2026년 합계 ${fmt(r.total)}건 · 피크 ${bi + 1}월 ${fmt(r.vals[bi])}건`; })() : "행을 누르면 그 키워드의 연간 합계와 피크 월을 보여 줘요."}</p>
+        <div class="card-head"><div><div class="card-title">키워드 × 월 히트맵</div><div class="card-sub">트렌드 키워드 ${kwRows.length}개 × ${yr}년 12개월 · 수록 건수</div></div><span class="card-hint">행을 누르면 키워드 요약</span></div>
+        <div class="heat-scroll"><div class="heat-grid" style="grid-template-columns:140px repeat(12, minmax(32px, 1fr))"><div class="heat-cell head"></div>${ym2026.map((ym) => `<div class="heat-cell head">${+ym.slice(5, 7)}월</div>`).join("")}${kwRows.map((r) => `<button type="button" class="heat-cell rowhead" data-act="kwrow" data-term="${attr(r.k)}" aria-pressed="${kSel === r.k}">${esc(r.k)}</button>` + r.vals.map((v, i) => { const hs = heatStyle(v, kmax); return `<span class="heat-cell${kSel === r.k ? " sel" : ""}" style="background:${hs.bg};color:${hs.fg}" data-tip="${attr(r.k + " · " + (+ym2026[i].slice(5, 7)) + "월 · " + fmt(v) + "건")}">${v > 0 ? fmt(v) : "–"}</span>`; }).join("")).join("")}</div></div>
+        <p class="chart-note" id="kwNote">${kSel ? (() => { const r = kwRows.find((x) => x.k === kSel); if (!r) return ""; const bi = r.vals.indexOf(Math.max.apply(null, r.vals)); return `<b>${esc(r.k)}</b> · ${yr}년 합계 ${fmt(r.total)}건 · 피크 ${bi + 1}월 ${fmt(r.vals[bi])}건`; })() : "행을 누르면 그 키워드의 연간 합계와 피크 월을 보여 줘요."}</p>
       </article>
       <section class="sec-block"><div class="sec-head"><h2>사계절 기대 재료 TOP 6</h2><span class="idx">전체 연도 시즌별 키워드 집계</span></div><div class="two-col">${seasons.map(([k, lab, mo]) => `<article class="card"><div class="card-head"><div><div class="card-title">${lab} <span class="small">${mo}</span></div><div class="card-sub">시즌 수록 ${fmt(num((s.season_totals || {})[k]))}건</div></div></div><div class="chips">${((s.season_top || {})[k] || []).slice(0, 6).map((x) => `<span class="chip accent">${esc(x.term)} <b class="num">${fmt(x.count)}</b></span>`).join("")}</div></article>`).join("")}</div></section>`;
     bindTagTips($("#panel"));
-    // 5-year bars
     const compact = ($("#yoyChart").clientWidth || window.innerWidth) < 560;
     if (yoy.length) {
       TO.vbarChart($("#yoyChart"), {
-        items: yoy.map((r, i) => ({ label: r.year + "년", value: r.count, topLabel: (i === yoy.length - 1 ? fmt(r.count) : fmt(r.count)), color: i === yoy.length - 1 ? "var(--chart-1)" : "var(--chart-3)" })),
+        items: yoy.map((r, i) => ({ label: r.year + "년", value: r.count, topLabel: fmt(r.count), color: i === yoy.length - 1 ? "var(--chart-1)" : "var(--chart-3)" })),
         height: compact ? 200 : 230, compact, yFmt: (v) => (v >= 1000 ? Math.round(v / 1000) + "천" : String(v)), ariaLabel: "신제품 준비 신호 5년 추이",
         tip: (i) => { const r = yoy[i]; return `<div class="tip-row"><b>${r.year}년</b></div><div class="tip-row"><span>보고 건수</span><span class="tip-val">${fmt(r.count)}건</span></div>` + (r.yoy_pct != null ? `<div class="tip-row"><span>전년 대비</span><span class="tip-val">${r.yoy_pct >= 0 ? "▲" : "▼"} ${Math.abs(r.yoy_pct)}%</span></div>` : ""); },
       });
-    } else { $("#yoyChart").innerHTML = `<p class="small">5년 추이 데이터를 불러오지 못했어요.</p>`; }
-    // price median line
+    } else { $("#yoyChart").innerHTML = `<div class="notice">5년 추이 데이터를 불러오지 못했어요. 잠시 후 새로고침해 주세요.</div>`; }
     const pv = priceM.map((v) => v == null ? 0 : v);
     TO.lineChart($("#priceChart"), {
-      labels: MONTHS.map((m) => m + "월"), series: [{ key: "p", name: "가격 중앙값", values: pv, color: "var(--chart-2)" }],
-      height: compact ? 200 : 230, compact, ariaLabel: "2026년 월별 가격 중앙값", yFmt: (v) => (v >= 1000 ? Math.round(v / 1000) + "천" : String(v)),
-      tip: (i) => { const p = (s.price_stats_by_month || {})[String(i + 1)] || {}; return `<div class="tip-row"><b>2026년 ${i + 1}월</b></div><div class="tip-row"><span>가격 중앙값</span><span class="tip-val">${priceM[i] == null ? "-" : fmt(priceM[i]) + "원"}</span></div>` + (p.priced != null ? `<div class="tip-row"><span>표기 제품</span><span class="tip-val">${fmt(p.priced)}건</span></div>` : ""); },
+      labels: ym2026.map(ymShort), series: [{ key: "p", name: "가격 중앙값", values: pv, color: "var(--chart-2)" }],
+      height: compact ? 200 : 230, compact, ariaLabel: yr + "년 월별 가격 중앙값", yFmt: (v) => (v >= 1000 ? Math.round(v / 1000) + "천" : String(v)),
+      tip: (i) => { const ym = ym2026[i]; const p = psm[ym] || {}; return `<div class="tip-row"><b>${esc(ymLabel(ym))}</b></div><div class="tip-row"><span>가격 중앙값</span><span class="tip-val">${priceM[i] == null ? "-" : fmt(priceM[i]) + "원"}</span></div>` + (p.priced != null ? `<div class="tip-row"><span>표기 제품</span><span class="tip-val">${fmt(p.priced)}건</span></div>` : ""); },
     });
   }
   function setBrandFilter(brand, drill) {
@@ -1382,8 +1788,8 @@
     $("#panel").innerHTML = `
       <div class="panel-head"><div class="ph-txt"><div class="kicker">ANALYSIS · INPUT COST &amp; TRADE</div><h1 class="h1">원가·교역 지표</h1><p class="lead">원재료 원가 지표와 글로벌 교역 흐름을 요약합니다. 막대에 올리면 상세 수치가 보여요.</p></div></div>
       <article class="card">
-        <div class="card-head"><div><div class="card-title">원재료 원가 지표</div><div class="card-sub">서울 소매 · ${esc(ksurvey)} 조사 · 막대는 30일 전 대비 변동률</div></div><span class="card-hint">▲ 상승 · ▼ 하락</span></div>
-        ${kitems.length ? `<div class="hbars">${kitems.map((x) => { const chg = x.change_30d_pct != null ? num(x.change_30d_pct) : num(x.change_pct); const w = Math.min(50, Math.abs(chg) / maxChg * 50); const pos = chg >= 0; return `<div class="hbar" style="grid-template-columns:minmax(84px,140px) minmax(0,1fr) auto" data-tip="${attr(x.item + " " + (x.variety || "") + " · " + fmt(x.price_krw) + "원/" + (x.unit_label || "") + " · 전일 " + (x.change_pct >= 0 ? "+" : "") + x.change_pct + "% · 30일 " + (x.change_30d_pct != null ? (x.change_30d_pct >= 0 ? "+" : "") + x.change_30d_pct + "%" : "-"))}"><span class="hbar-label">${esc(x.item)} <span class="small">${esc(x.variety || "")}</span></span><span class="hbar-track" style="background:linear-gradient(90deg,var(--surface-3) 0 50%,var(--line-strong) 50% 51%,var(--surface-3) 51% 100%)"><span style="position:absolute;top:0;height:100%;${pos ? "left:50%" : "right:50%"};width:${w}%;background:${pos ? "var(--chart-1)" : "var(--chart-3)"};border-radius:999px"></span></span><span class="hbar-val">${pos ? "▲" : "▼"} ${Math.abs(chg)}%<small>${fmt(x.price_krw)}원</small></span></div>`; }).join("")}</div>` : `<p class="small">원가 지표를 불러오지 못했어요.</p>`}
+        <div class="card-head"><div><div class="card-title">핵심 원재료 원가 지표 <span class="chip line">TASTE ON SIGNAL · 식품 128품목</span></div><div class="card-sub">서울 소매 조사일 시세 · kg 환산 평균(축산물 7개 코드는 단위당 정규화) · 30일 전 대비 변동률 · 조사일 기준이며 출시일이 아님</div></div><span class="card-hint">검색 · 분류 · 정렬</span></div>
+        ${kamisCoreHTML({ searchable: true, note: "서울 소매 조사일 시세(kg 환산 평균, 축산물 7개 코드는 단위당 정규화 가격) · 밀가루·설탕은 원천 품목코드에 없어 미제공 · 조사일 기준이며 출시일이 아님" })}
       </article>
       <article class="card" style="margin-top:14px">
         <div class="card-head"><div><div class="card-title">글로벌 교역 흐름</div><div class="card-sub">F&amp;B 8개 품목 수출입 · ${esc(fnb[0] ? fnb[0].months : "")} 누적 · US$</div></div></div>
@@ -1430,15 +1836,19 @@
     const d = state.db; const s = S();
     const brands = brandsByCount(""); const topBrands = brands.slice(0, 10);
     const curQ = $("#dbQ") ? $("#dbQ").value : d.q; // preserve typing
-    const filtered = !!(d.q.trim() || d.brand || d.cat || (d.sort && d.sort !== "recent"));
+    const rtMode = d.rt || "all";
+    const filtered = !!(d.q.trim() || d.brand || d.cat || (d.sort && d.sort !== "recent") || rtMode !== "all");
     const chips = [];
     if (d.q.trim()) chips.push(`<button type="button" class="filter-chip" data-act="dbclearq">검색: ${esc(d.q.trim())} <span class="x">✕</span></button>`);
+    if ((d.rt || "all") !== "all") chips.push(`<button type="button" class="filter-chip" data-act="dbrt" data-val="all">유형: ${esc(({ new: "신제품만", event: "행사·프로모션" })[d.rt] || d.rt)} <span class="x">✕</span></button>`);
     if (d.brand) chips.push(`<button type="button" class="filter-chip" data-act="dbclearbrand">기업: ${esc(d.brand)} <span class="x">✕</span></button>`);
     if (d.cat) chips.push(`<button type="button" class="filter-chip" data-act="dbclearcat">카테고리: ${esc(d.cat)} <span class="x">✕</span></button>`);
+    const isEvRt = (p) => p.record_type === "할인 행사" || p.record_type === "이벤트" || p.record_type === "프로모션";
+    const rtItems = d.items.filter((p) => rtMode === "all" ? true : rtMode === "new" ? p.record_type === "신제품" : rtMode === "event" ? isEvRt(p) : p.record_type === rtMode);
     const listHTML = d.loading
-      ? `<div class="loading-row"><span class="spinner"></span>제품을 불러오는 중…</div>`
-      : d.error ? `<div class="notice">${esc(d.error)}</div>`
-      : d.items.length ? `<div class="pgrid">${d.items.map(pcardHTML).join("")}</div>` : `<div class="empty"><div class="empty-ico">🔎</div><h3>조건에 맞는 제품이 없어요</h3><p>검색어를 줄이거나 기업·카테고리 필터를 해제해 보세요.</p><button type="button" class="btn accent" data-act="dbclear">필터 전체 해제</button></div>`;
+      ? `<div class="sk-tb"><span class="skel sk-line"></span><span class="skel sk-line"></span><span class="skel sk-line" style="width:80%"></span></div>`.repeat(4)
+      : d.error ? `<div class="state-box"><h3>제품 목록을 불러오지 못했어요</h3><p>${esc(d.error)}</p><div class="state-acts"><button type="button" class="btn sm accent" data-act="retry">다시 시도</button></div></div>`
+      : d.items.length ? (rtItems.length ? `<div class="pgrid">${rtItems.map(pcardHTML).join("")}</div>` : `<div class="empty"><div class="empty-ico" aria-hidden="true">◌</div><h3>이 유형의 제품이 없어요</h3><p>현재 불러온 ${fmt(d.items.length)}건 기준이에요. 필터를 ‘전체’로 바꿔 보세요.</p><button type="button" class="btn accent" data-act="dbrt" data-val="all">전체 보기</button></div>`) : `<div class="empty"><div class="empty-ico" aria-hidden="true">⌕</div><h3>조건에 맞는 제품이 없어요</h3><p>검색어를 줄이거나 기업·카테고리 필터를 해제해 보세요.</p><button type="button" class="btn accent" data-act="dbclear">필터 전체 해제</button></div>`;
     $("#panel").innerHTML = `
       <div class="panel-head"><div class="ph-txt"><div class="kicker">PRODUCT DB</div><h1 class="h1">제품 DB</h1><p class="lead">${fmt(num(s.total_products))}건의 국내 F&amp;B 신상 — 기업(제조사·브랜드)·카테고리·검색어로 좁혀 보세요. 기본 정렬은 최신 출시순(내림차순)입니다.</p></div></div>
       <article class="card">
@@ -1450,6 +1860,7 @@
           <button type="button" class="btn sm ghost" data-act="sub" data-sub="brands" style="align-self:flex-end">기업 찾기 →</button>
         </div>
         <div class="quick-chips"><span class="qlabel">카테고리</span>${["", ...RAW_CATS].map((c) => `<button type="button" class="qchip" data-act="dbcat" data-val="${attr(c)}" aria-pressed="${d.cat === c}">${c === "" ? "전체" : esc(c)}</button>`).join("")}</div>
+        <div class="quick-chips" style="margin-top:7px"><span class="qlabel">레코드 유형</span>${[["all", "전체"], ["new", "신제품만"], ["event", "행사·프로모션"], ["굿즈", "굿즈"], ["리뉴얼", "리뉴얼"], ["출시 예정", "출시 예정"]].map(([v, l]) => `<button type="button" class="qchip" data-act="dbrt" data-val="${v}" aria-pressed="${rtMode === v}">${l}</button>`).join("")}<span class="small">현재 불러온 ${fmt(d.items.length)}건 기준</span></div>
         <div class="quick-chips" style="margin-top:7px"><span class="qlabel">TOP 기업</span>${topBrands.map((b) => `<button type="button" class="qchip" data-act="dbbrand" data-val="${attr(b.brand)}" aria-pressed="${d.brand === b.brand}">${esc(b.brand)} <span class="num">${fmt(b.count)}</span></button>`).join("")}</div>
       </article>
       ${chips.length ? `<div class="active-filters" style="margin-top:12px">${chips.join("")}<button type="button" class="ctl-clear" data-act="dbclear">전체 해제</button></div>` : ""}
@@ -1552,8 +1963,9 @@
     const nameOf = (r) => ({ jp: "일본", tw: "대만", cn: "중국·홍콩", us: "미국", uk: "영국·유럽", sea: "동남아·호주" }[r] || r);
     const metaOf = (r) => ({ jp: "세븐일레븐 재팬 · 로손 · 패밀리마트 재팬", tw: "7-ELEVEN 대만 · 패밀리마트 대만", cn: "스타벅스 중국 · 루이싱 · 차지 · 맥도날드 홍콩 · 7-ELEVEN 홍콩", us: "스타벅스 · 던킨 · 타코벨 · 맥도날드 미국", uk: "코스타 · 맥도날드 UK · 테스코 · 알디 UK · 리터 스포츠 외", sea: "맥도날드 · 스타벅스 · KFC 호주 · 카페 아마존 · 조리비" }[r] || "");
     $("#panel").innerHTML = `
-      <div class="panel-head"><div class="ph-txt"><div class="kicker">GLOBAL · 해외 전용</div><h1 class="h1">${cc.length}개국 ${fmt(n)}건, 지금 해외에서 나오는 신상</h1><p class="lead">해외 전용 공간입니다. 2026 하반기~2027.01 브랜드 공식 뉴스룸·보도자료를 자체 정리한 검증 레이더이며, 일본·대만·중국·홍콩을 먼저 봅니다.</p></div></div>
-      <div class="region-grid">${regCounts.map(({ reg, items }) => { const ur = items.filter((x) => x.kr_status === "한국 미출시").length; return `<button type="button" class="region-card" data-act="region" data-region="${reg}"><span class="region-flag" aria-hidden="true">${flagOf(reg)}</span><span class="region-name">${esc(nameOf(reg))}</span><span class="region-count">${fmt(items.length)}<small>건</small></span><span class="region-meta">${esc(metaOf(reg))}<br>한국 미출시 ${fmt(ur)}건</span></button>`; }).join("")}</div>
+      <div class="panel-head"><div class="ph-txt"><div class="kicker">GLOBAL · 해외 전용</div><h1 class="h1">${cc.length}개국 ${fmt(n)}건, 지금 해외에서 나오는 신상</h1><p class="lead">해외 전용 공간입니다. 브랜드 공식 뉴스룸·보도자료를 자체 정리한 검증 레이더와 오늘 확보한 해외 확장 데이터(일본 PR TIMES·편의점 5사 공식 신상·해외 오픈 DB·4개국 YouTube)를 함께 보여 드려요. 일본·대만·중국·홍콩을 먼저 봅니다.</p></div></div>
+      ${expandedOverviewHTML()}
+      <div class="region-grid" style="margin-top:14px">${regCounts.map(({ reg, items }) => { const ur = items.filter((x) => x.kr_status === "한국 미출시").length; return `<button type="button" class="region-card" data-act="region" data-region="${reg}"><span class="region-flag" aria-hidden="true">${flagOf(reg)}</span><span class="region-name">${esc(nameOf(reg))}</span><span class="region-count">${fmt(items.length)}<small>건</small></span><span class="region-meta">${esc(metaOf(reg))}<br>한국 미출시 ${fmt(ur)}건</span></button>`; }).join("")}</div>
       <div class="two-col" style="margin-top:14px">
         <article class="card"><div class="card-head"><div><div class="card-title">카테고리 분포</div><div class="card-sub">상위 7개 카테고리 · ${fmt(catTotal)}건</div></div></div><div class="donut-wrap"><div id="gAllDonut"></div><div class="donut-legend">${cats.map((c) => `<div class="dl-btn" style="cursor:default"><span class="dl-swatch" style="background:${c.color}"></span><span class="dl-name">${esc(c.name)}</span><span class="dl-val">${fmt(c.value)}</span></div>`).join("")}</div></div></article>
         <article class="card"><div class="card-head"><div><div class="card-title">키워드 TOP 8</div><div class="card-sub">제품 키워드 빈도</div></div></div><div class="hbars">${kws.map((k, i) => `<div class="hbar" data-tip="${attr(k.name + " · " + fmt(k.value) + "건")}"><span class="hbar-label"><span class="rk">${i + 1}</span>${esc(k.name)}</span><span class="hbar-track"><span class="hbar-fill" style="width:${Math.max(3, Math.round((k.value / kmax) * 100))}%"></span></span><span class="hbar-val">${fmt(k.value)}<small>건</small></span></div>`).join("")}</div></article>
@@ -1599,6 +2011,8 @@
       </div>
       <article class="card" style="margin-top:14px"><div class="card-head"><div><div class="card-title">해외 키워드 TOP 10</div><div class="card-sub">검증 레이더 제품 키워드 빈도</div></div></div><div class="hbars">${kws.map((k, i) => `<div class="hbar" data-tip="${attr(k.name + " · " + fmt(k.value) + "건")}"><span class="hbar-label"><span class="rk">${i + 1}</span>${esc(k.name)}</span><span class="hbar-track"><span class="hbar-fill" style="width:${Math.max(3, Math.round((k.value / kmax) * 100))}%"></span></span><span class="hbar-val">${fmt(k.value)}<small>건</small></span></div>`).join("")}</div></article>
       <article class="card" style="margin-top:14px"><div class="card-head"><div><div class="card-title">오픈 DB 국가별 커버리지 <span class="chip line">오픈 DB 샘플 · 별도 출처</span></div><div class="card-sub">글로벌 신상 피드 · 북미 영양·브랜드 DB</div></div></div><div class="hbars">${offByCc.map((x) => `<div class="hbar" data-tip="${attr((CC_LABEL[x.cc] || x.cc) + " · 글로벌 신상 피드 " + x.off + "건(사진 " + x.img + ") · 북미 DB " + x.usda + "건")}"><span class="hbar-label">${flagOfCc[x.cc]} ${esc(CC_LABEL[x.cc] || x.cc)}</span><span style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="hbar-track" style="height:8px"><span class="hbar-fill" style="width:${Math.max(3, Math.round((x.off / omax) * 100))}%"></span></span><span class="hbar-track" style="height:8px"><span class="hbar-fill" style="width:${Math.max(3, Math.round((x.usda / omax) * 100))}%;background:var(--chart-3)"></span></span></span><span class="hbar-val">${x.off}<small>건 · 사진 ${x.img}${x.usda ? " · 미국 DB " + x.usda : ""}</small></span></div>`).join("")}</div><p class="chart-note">주황 막대 글로벌 신상 피드 · 회색 막대 북미 영양·브랜드 DB. 오픈 DB 샘플은 검증 레이더와 합산하지 않아요.</p></article>
+      ${globalYtSection()}
+      ${openSummarySection()}
       <div style="margin-top:14px">${openFeedHTML("")}</div>`;
     bindTagTips($("#panel")); bindOpenThumbs($("#panel"));
     const compact2 = ($("#gAnMonthly").clientWidth || window.innerWidth) < 560;
@@ -1638,10 +2052,191 @@
         <article class="card"><div class="card-head"><div><div class="card-title">카테고리 분포</div><div class="card-sub">${esc(regionName(reg))} ${fmt(all.length)}건</div></div></div><div class="donut-wrap"><div id="gRegDonut"></div><div class="donut-legend">${cats.map((c) => `<div class="dl-btn" style="cursor:default"><span class="dl-swatch" style="background:${c.color}"></span><span class="dl-name">${esc(c.name)}</span><span class="dl-val">${fmt(c.value)}</span></div>`).join("")}</div></div></article>
         <article class="card"><div class="card-head"><div><div class="card-title">주요 채널</div><div class="card-sub">브랜드·유통 채널별 신상 수</div></div></div><div class="hbars">${ch.map((c, i) => `<div class="hbar" data-tip="${attr(c.name + " · " + c.value + "건")}"><span class="hbar-label"><span class="rk">${i + 1}</span>${esc(c.name)}</span><span class="hbar-track"><span class="hbar-fill" style="width:${Math.max(3, Math.round((c.value / chMax) * 100))}%"></span></span><span class="hbar-val">${c.value}<small>건</small></span></div>`).join("") || `<p class="small">집계 없음</p>`}</div></article>
       </div>
-      <section class="sec-block"><div class="sec-head"><h2>${esc(flag)} ${esc(regionName(reg))} 신상 ${fmt(items.length)}건</h2><span class="idx">검증 레이더 · 출시일 내림차순</span></div><div class="g-list">${items.map(gItemHTML).join("") || `<div class="empty"><div class="empty-ico">🌐</div><h3>조건에 맞는 신상이 없어요</h3><p>검색어나 필터를 바꿔 보세요.</p><button type="button" class="btn accent" data-act="gclear">필터 해제</button></div>`}</div></section>
+      ${extraRegionHTML(reg)}
+      <section class="sec-block"><div class="sec-head"><h2>${esc(flag)} ${esc(regionName(reg))} 검증 레이더 ${fmt(items.length)}건</h2><span class="idx">브랜드 공식 뉴스룸·보도자료 자체 정리 · 출시일 내림차순${items.length > 60 ? " · 상위 60건 표시" : ""}</span></div><div class="g-list">${items.slice(0, 60).map(gItemHTML).join("") || `<div class="empty"><div class="empty-ico">🌐</div><h3>조건에 맞는 신상이 없어요</h3><p>검색어나 필터를 바꿔 보세요.</p><button type="button" class="btn accent" data-act="gclear">필터 해제</button></div>`}</div>${items.length > 60 ? `<p class="chart-note">전체 ${fmt(items.length)}건 중 최신 60건을 표시했어요. 검색·카테고리 필터로 좁혀 보세요.</p>` : ""}</section>
       ${openFeedHTML(reg)}`;
     bindTagTips($("#panel")); bindOpenThumbs($("#panel"));
     if (cats.length) TO.donutChart($("#gRegDonut"), { items: cats, size: 150, centerVal: fmt(all.length), centerLabel: "신상", ariaLabel: "지역 카테고리 분포", tip: (i) => `<div class="tip-row"><b>${esc(cats[i].name)}</b></div><div class="tip-row"><span>${fmt(cats[i].value)}건</span><span class="tip-val">${Math.round((cats[i].value / catTotal) * 100)}%</span></div>` });
+  }
+
+  /* ---------------- 12-B. v10.3 확장 데이터 컴포넌트 (해외 전용 · 국내와 합산 안 함) ---------------- */
+  function fmtKrwShort(v) {
+    const x = num(v); if (x >= 10000) return (x / 10000).toFixed(1).replace(/\.0$/, "") + "만원";
+    return fmt(x) + "원";
+  }
+  function prTimesHTML(country, limit) {
+    if (!PRTIMES || !Array.isArray(PRTIMES.items)) return "";
+    const qcat = state.gf.prCat || "";
+    const cats = Object.keys(PRTIMES.cat_counts || {}).map((ja) => ({ ja, ko: (PRTIMES.cat_ko || {})[ja] || ja, n: num(PRTIMES.cat_counts[ja]) })).sort((a, b) => b.n - a.n);
+    const list = PRTIMES.items.filter((x) => (!qcat || x.cat_ja === qcat));
+    const lim = limit || 30; const show = list.slice(0, lim);
+    const rows = show.map((x) => {
+      const url = safeUrl(x.url);
+      return `<div class="pr-row"><span class="pr-date">${esc(String(x.date || x.pub || "").replace(/-/g, ".").slice(2))}</span><div><div class="pr-title">${url ? `<a href="${attr(url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a>` : esc(x.title)}</div><div class="pr-meta"><span class="chip line">${esc(x.cat || "")}</span><span>${esc(x.brand || "")}</span>${url ? `<a class="g-src" href="${attr(url)}" target="_blank" rel="noopener noreferrer">원문 ↗</a>` : ""}</div>${x.sum ? `<p class="pr-sum">${esc(x.sum)}</p>` : ""}</div></div>`;
+    }).join("");
+    return `<article class="card" style="margin-top:14px" aria-label="일본 PR TIMES 신상 보도자료">
+      <div class="card-head"><div><div class="card-title">🇯🇵 PR TIMES 신상 보도자료 <span class="chip line">발표일 최신순</span></div><div class="card-sub">일본 PR TIMES 공개 보도자료 중 F&amp;B 신상 관련 ${fmt(PRTIMES.count)}건 · ${esc(PRTIMES.date_min || "")}~${esc(PRTIMES.date_max || "")} · 원문 일본어</div></div><span class="card-hint">카테고리로 좁히기</span></div>
+      <div class="quick-chips" style="margin-bottom:8px"><button type="button" class="qchip" data-act="prcat" data-val="" aria-pressed="${!qcat}">전체 <span class="num">${fmt(PRTIMES.count)}</span></button>${cats.map((c) => `<button type="button" class="qchip" data-act="prcat" data-val="${attr(c.ja)}" aria-pressed="${qcat === c.ja}">${esc(c.ko)} <span class="num">${fmt(c.n)}</span></button>`).join("")}</div>
+      <div class="pr-list">${rows || `<p class="small">이 카테고리의 보도자료가 없어요.</p>`}</div>
+      <p class="chart-note">${list.length > lim ? `최신 ${lim}건 표시 · 현재 조건 ${fmt(list.length)}건 중` : `현재 조건 ${fmt(list.length)}건 전체 표시`} · 일본어 원문 제목을 그대로 보여 드려요.</p>
+    </article>`;
+  }
+  function cvsHTML(cc, limit) {
+    if (!CVS || !Array.isArray(CVS.items)) return "";
+    const site = state.gf.cvsSite || "";
+    const sites = Object.keys(CVS.sites || {}).filter((k) => (CVS.items.find((x) => x.site === k) || {}).cc === cc);
+    const list = CVS.items.filter((x) => (!cc || x.cc === cc) && (!site || x.site === site));
+    const lim = limit || 18; const show = list.slice(0, lim);
+    const cards = show.map((x) => {
+      const img = safeUrl(x.img); const url = safeUrl(x.url);
+      return `<article class="cvs-card">
+        <div class="cvs-thumb">${img ? `<img class="open-thumb" src="${attr(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ""}<span class="of-fallback" ${img ? "hidden" : ""} aria-hidden="true">🛒</span></div>
+        <div class="cvs-name">${url ? `<a href="${attr(url)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none">${esc(x.name)}</a>` : esc(x.name)}</div>
+        <div class="cvs-foot"><span class="cvs-price">${esc(x.price_text || (x.price != null ? fmt(x.price) + " " + (x.cur || "") : "가격 미표기"))}</span></div>
+        <div class="cvs-foot"><span class="chip line">${esc(x.site_ko || "")}</span><span class="rt-badge goods">${esc(x.status || "국내 출시 미확인")}</span><span class="g-date" style="margin-left:auto">${esc(String(x.date || "").replace(/-/g, ".").slice(2) || "일정 미표기")}</span></div>
+      </article>`;
+    }).join("");
+    const cnts = (CVS.counts || {}).by_country || {};
+    return `<article class="card" style="margin-top:14px" aria-label="일본·대만 편의점 공식 신상">
+      <div class="card-head"><div><div class="card-title">편의점 공식 신상 <span class="chip line">${cc === "JP" ? "일본 3사" : cc === "TW" ? "대만 2사" : "일본·대만 5사"}</span></div><div class="card-sub">공식 공개 신상 페이지 수집 ${fmt(list.length)}건 · 최신 출시일순 · 전 항목 ‘국내 출시 미확인’(한국 출시 여부 근거 없음)</div></div><span class="card-hint">점포별 보기</span></div>
+      <div class="quick-chips" style="margin-bottom:8px"><button type="button" class="qchip" data-act="cvssite" data-val="" aria-pressed="${!site}">전체</button>${sites.map((k) => `<button type="button" class="qchip" data-act="cvssite" data-val="${attr(k)}" aria-pressed="${site === k}">${esc(CVS.sites[k])}</button>`).join("")}</div>
+      <div class="cvs-grid">${cards || `<p class="small">조건에 맞는 공식 신상이 없어요.</p>`}</div>
+      <p class="chart-note">${list.length > lim ? `최신 ${lim}건 표시 · 현재 조건 ${fmt(list.length)}건 중` : `현재 조건 ${fmt(list.length)}건 전체 표시`} · 가격은 각 편의점 공식 표기(세금 포함/별도 여부는 사이트 기준)예요.</p>
+    </article>`;
+  }
+  function foodnewsHTML(cc, limit) {
+    if (!FOODNEWS || !FOODNEWS[cc.toLowerCase()]) return "";
+    const d = FOODNEWS[cc.toLowerCase()]; const lim = limit || 20; const show = (d.items || []).slice(0, lim);
+    const label = cc === "US" ? "🇺🇸 미국 푸드뉴스·프레스릴리스" : "🇹🇼 대만 푸드뉴스";
+    const rows = show.map((x) => {
+      const url = safeUrl(x.url);
+      return `<div class="pr-row"><span class="pr-date">${esc(String(x.date || "").replace(/-/g, ".").slice(2))}</span><div><div class="pr-title">${url ? `<a href="${attr(url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a>` : esc(x.title)}</div><div class="pr-meta"><span class="chip line">${esc(x.src || "")}</span>${url ? `<a class="g-src" href="${attr(url)}" target="_blank" rel="noopener noreferrer">원문 ↗</a>` : ""}</div>${x.sum ? `<p class="pr-sum">${esc(x.sum)}</p>` : ""}</div></div>`;
+    }).join("");
+    const srcs = Object.keys(d.by_source || {}).map((k) => `${k} ${fmt(num(d.by_source[k]))}`).join(" · ");
+    return `<article class="card" style="margin-top:14px" aria-label="${attr(label)}">
+      <div class="card-head"><div><div class="card-title">${label} <span class="chip line">공개 RSS</span></div><div class="card-sub">${fmt(d.count)}건 · ${esc(d.date_min || "")}~${esc(d.date_max || "")} · ${esc(srcs)}</div></div></div>
+      <div class="pr-list">${rows || `<p class="small">기사를 불러오지 못했어요.</p>`}</div>
+      <p class="chart-note">${d.count > lim ? `최신 ${lim}건 표시 · 전체 ${fmt(d.count)}건` : `전체 ${fmt(d.count)}건 표시`} · 원문 언어 그대로 · 해외 전용(국내 수치와 무관)</p>
+    </article>`;
+  }
+  function sentBarHTML(sen) {
+    if (!sen) return "";
+    const p = num(sen.positive_pct), n = num(sen.negative_pct), u = num(sen.neutral_pct);
+    return `<div class="sent-bar" role="img" aria-label="긍정 ${fmt1(p)}%, 부정 ${fmt1(n)}%, 중립 ${fmt1(u)}%"><span class="sent-pos" style="width:${p}%"></span><span class="sent-neu" style="width:${u}%"></span><span class="sent-neg" style="width:${n}%"></span></div>` +
+      `<div class="sent-leg"><span><i class="sent-dot sent-pos"></i>긍정 <b>${fmt1(p)}%</b></span><span><i class="sent-dot sent-neu"></i>중립 <b>${fmt1(u)}%</b></span><span><i class="sent-dot sent-neg"></i>부정 <b>${fmt1(n)}%</b></span></div>`;
+  }
+  const GYT_CC = { KR: "🇰🇷 한국", JP: "🇯🇵 일본", TW: "🇹🇼 대만", US: "🇺🇸 미국" };
+  function gytSignalsHTML(sig) {
+    const lab = (GYT && GYT.signal_labels) || {};
+    return Object.keys(sig || {}).sort((a, b) => num(sig[b]) - num(sig[a])).map((k) => `<span class="chip">${esc(lab[k] || k)} <b class="num">${fmt(sig[k])}</b></span>`).join("");
+  }
+  function gytVideosHTML(cc, n) {
+    const c = GYT && GYT.by_country ? GYT.by_country[cc] : null; if (!c) return "";
+    const show = (c.top_videos || []).slice(0, n || 5);
+    return `<div class="gyt-grid">${show.map((v) => {
+      const url = safeUrl(v.url); const th = safeUrl(v.thumb);
+      return `<article class="gyt-card"><a class="gyt-thumb" href="${attr(url || "#")}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">${th ? `<img class="open-thumb" src="${attr(th)}" alt="" loading="lazy" decoding="async">` : ""}<span class="gyt-rank">${pad2(v.rank || 0)}</span></a><div><div class="gyt-title"><a href="${attr(url || "#")}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none">${esc(v.title || "")}</a></div><div class="gyt-meta">${esc(v.ch || "")} · 조회 ${fmtViews(v.views)}${v.pub ? " · " + esc(String(v.pub).replace(/-/g, ".").slice(2)) : ""}</div></div></article>`;
+    }).join("")}</div>`;
+  }
+  function gytCountryPanelHTML(cc, nVideos) {
+    const c = GYT && GYT.by_country ? GYT.by_country[cc] : null; if (!c) return "";
+    const kws = (c.top_keywords || []).slice(0, 8);
+    return `<article class="card" aria-label="${attr(GYT_CC[cc] || cc)} YouTube 댓글 감성">
+      <div class="card-head"><div><div class="card-title">${esc(GYT_CC[cc] || cc)} YouTube <span class="chip line">영상 ${fmt(c.videos_total)} · 댓글 ${fmt(c.comment_analyzed)}건 분석</span></div><div class="card-sub">익명 댓글 감성 비율 · 키워드 · 시그널 횟수(개별 댓글·닉네임 없음)</div></div></div>
+      ${sentBarHTML(c.sentiment)}
+      <div class="chips" style="margin-top:10px">${gytSignalsHTML(c.signals)}</div>
+      <div class="chips" style="margin-top:8px">${kws.map((k) => `<span class="chip accent">${esc(k.keyword)} <b class="num">${fmt(k.count)}</b></span>`).join("")}</div>
+      <div class="sec-head" style="margin-top:14px"><h2 style="font-size:14px">영상 TOP ${nVideos || 5}</h2><span class="idx">조회수 기준</span></div>
+      ${gytVideosHTML(cc, nVideos || 5)}
+    </article>`;
+  }
+  function globalYtSection() {
+    if (!GYT || !GYT.by_country) return "";
+    return `<section class="sec-block" aria-labelledby="g-yt"><div class="sec-head"><h2 id="g-yt">4개국 YouTube 댓글 감성 비교 <span class="chip line">해외 전용</span></h2><span class="idx">🇯🇵 일본 · 🇹🇼 대만 · 🇺🇸 미국 (한국은 분석 딥다이브에서)</span></div>
+      ${["JP", "TW", "US"].map((cc) => gytCountryPanelHTML(cc, 5)).join("")}
+      <p class="chart-note">조회수 상위 영상의 공개 댓글을 익명으로 집계했어요 — 긍정/부정/중립 비율은 자체 규칙 기반 분류이고, 키워드·시그널은 댓글에서 감지된 횟수예요. 국가별 언어가 달라 키워드는 해당 언어로 표시됩니다.</p></section>`;
+  }
+  function openSummarySection() {
+    if (!OPENSUM) return "";
+    const oc = OPENSUM.by_country || {};
+    const brands = (OPENSUM.overall && OPENSUM.overall.brands_top) || [];
+    const cats = (OPENSUM.overall && OPENSUM.overall.categories_top) || [];
+    const bmax = brands.length ? num(brands[0].count) : 1; const cmax = cats.length ? num(cats[0].count) : 1;
+    const order = ["en:japan", "en:taiwan", "en:china", "en:united-states"];
+    return `<section class="sec-block" aria-labelledby="g-off"><div class="sec-head"><h2 id="g-off">해외 오픈 식품 DB ${fmt(OPENSUM.totals.total)}건 요약 <span class="chip line">오픈 DB · 검증 레이더와 별도</span></h2><span class="idx">오픈 식품 DB ${fmt(OPENSUM.totals.open_food_facts)} · 북미 영양·브랜드 DB ${fmt(OPENSUM.totals.usda_fooddata_central)} · 이미지 CC BY-SA 4.0</span></div>
+      <div class="kstat-grid" style="margin-bottom:10px">${order.map((k) => { const v = oc[k] || {}; return `<div class="kstat"><div class="kstat-l">${esc(v.name_ko || k)}</div><div class="kstat-v">${fmt(num(v.collected))}건</div><div class="kstat-s">수집 가능 ${fmt(num(v.count_available))}건 중 · 사진 ${fmt(num(v.with_image_any))} · 영양 ${fmt(num(v.with_nutrients))}</div></div>`; }).join("")}</div>
+      <div class="two-col">
+        <article class="card"><div class="card-head"><div><div class="card-title">브랜드 TOP 30</div><div class="card-sub">해외 오픈 DB 수집분 브랜드 빈도</div></div></div><div class="hbars">${brands.slice(0, 30).map((b, i) => `<div class="hbar" data-tip="${attr(b.name + " · " + fmt(b.count) + "건")}"><span class="hbar-label"><span class="rk">${i + 1}</span>${esc(b.name)}</span><span class="hbar-track"><span class="hbar-fill" style="width:${Math.max(3, Math.round((num(b.count) / bmax) * 100))}%"></span></span><span class="hbar-val">${fmt(b.count)}<small>건</small></span></div>`).join("")}</div></article>
+        <article class="card"><div class="card-head"><div><div class="card-title">카테고리 TOP 30</div><div class="card-sub">해외 오픈 DB 수집분 카테고리 빈도</div></div></div><div class="hbars">${cats.slice(0, 30).map((b, i) => `<div class="hbar" data-tip="${attr(b.name + " · " + fmt(b.count) + "건")}"><span class="hbar-label"><span class="rk">${i + 1}</span>${esc(b.name)}</span><span class="hbar-track"><span class="hbar-fill" style="width:${Math.max(3, Math.round((num(b.count) / cmax) * 100))}%"></span></span><span class="hbar-val">${fmt(b.count)}<small>건</small></span></div>`).join("")}</div></article>
+      </div></section>`;
+  }
+  function expandedOverviewHTML() {
+    if (!CVS || !PRTIMES) return "";
+    let gytV = 0, gytC = 0; if (GYT && GYT.by_country) Object.keys(GYT.by_country).forEach((k) => { gytV += num(GYT.by_country[k].videos_total); gytC += num(GYT.by_country[k].comment_analyzed); });
+    const offTotal = OPENSUM ? num(OPENSUM.totals.total) : 0;
+    return `<section class="sec-block first" aria-label="해외 확장 데이터"><div class="sec-head"><h2>오늘 확보한 해외 데이터</h2><span class="idx">모두 해외 전용 · 국내 수치와 합산하지 않음</span></div>
+      <div class="kstat-grid">
+        <div class="kstat"><div class="kstat-l">🇯🇵 PR TIMES 신상</div><div class="kstat-v">${fmt(PRTIMES.count)}건</div><div class="kstat-s">${esc(PRTIMES.date_min || "")}~${esc(PRTIMES.date_max || "")}</div></div>
+        <div class="kstat"><div class="kstat-l">편의점 5사 공식 신상</div><div class="kstat-v">${fmt(CVS.count)}건</div><div class="kstat-s">일본 3사 ${fmt(num((CVS.counts || {}).by_country ? CVS.counts.by_country.JP : 0))} · 대만 2사 ${fmt(num((CVS.counts || {}).by_country ? CVS.counts.by_country.TW : 0))}</div></div>
+        <div class="kstat"><div class="kstat-l">해외 오픈 DB</div><div class="kstat-v">${fmt(offTotal)}건</div><div class="kstat-s">일본·대만·중국·미국 · 사진 ${fmt(num(OPENSUM ? OPENSUM.totals.off_with_image_any : 0))}</div></div>
+        <div class="kstat"><div class="kstat-l">YouTube 4개국</div><div class="kstat-v">${fmt(gytV)}영상</div><div class="kstat-s">익명 댓글 ${fmt(gytC)}건 감성 분석</div></div>
+      </div>
+      <p class="chart-note">각 카드의 지역 탭에서 <b>🇯🇵 PR TIMES 보도자료</b>, <b>편의점 5사 공식 신상</b>(이미지·가격·국내 출시 미확인), <b>미국·대만 푸드뉴스</b>를 최신순으로 볼 수 있어요. <button type="button" class="link-btn" data-act="sub" data-sub="jp">🇯🇵 일본부터 보기 →</button></p>
+    </section>`;
+  }
+  function extraRegionHTML(reg) {
+    if (reg === "jp") return prTimesHTML("JP", 30) + cvsHTML("JP", 18);
+    if (reg === "tw") return cvsHTML("TW", 18) + foodnewsHTML("TW", 13);
+    if (reg === "us") return foodnewsHTML("US", 20);
+    return "";
+  }
+
+  /* ---------------- 12-C. v10.3 KAMIS 핵심 원재료 (128품목 · 최신 109 · 90일) ---------------- */
+  function kamisFiltered() {
+    if (!KAMIS || !Array.isArray(KAMIS.items)) return [];
+    const k = state.kamis || { q: "", cat: "", sort: "chg" };
+    const q = String(k.q || "").trim().toLowerCase();
+    let list = KAMIS.items.filter((x) => {
+      if (k.cat && x.cat !== k.cat) return false;
+      if (q) { const hay = (String(x.name || "") + " " + String(x.core || "") + " " + String(x.cat || "")).toLowerCase(); if (hay.indexOf(q) < 0) return false; }
+      return true;
+    });
+    if (k.sort === "price") list = list.slice().sort((a, b) => num(b.price) - num(a.price));
+    else if (k.sort === "name") list = list.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "ko"));
+    else list = list.slice().sort((a, b) => Math.abs(num(b.ch30)) - Math.abs(num(a.ch30)));
+    return list;
+  }
+  function kamisRowsHTML(list, lim) {
+    const show = list.slice(0, lim);
+    if (!show.length) return `<p class="small">조건에 맞는 원재료가 없어요. 검색어를 줄이거나 분류를 ‘전체’로 바꿔 보세요.</p>`;
+    const head = `<div class="kt-row head"><span class="kt-cd">코드</span><span>품목</span><span class="kt-cat">분류</span><span class="kt-price">최신 시세</span><span class="kt-chg">30일</span><span class="kt-spark">90일</span></div>`;
+    return `<div class="ktable">${head}${show.map((x) => {
+      const ch = x.ch30; const cls = ch == null ? "flat" : ch > 0.05 ? "up" : ch < -0.05 ? "down" : "flat";
+      const chTxt = ch == null ? "–" : (ch > 0 ? "▲ " : ch < 0 ? "▼ " : "– ") + fmt1(Math.abs(ch)) + "%";
+      const tip = `${x.name}${x.core ? " (" + x.core + ")" : ""} · ${x.cat || ""} · ${x.price != null ? fmt(x.price) + " " + (x.unit || "") : "시세 없음"} · 30일 ${x.ch30 != null ? x.ch30 + "%" : "–"}${x.ch90 != null ? " · 90일 " + x.ch90 + "%" : ""} · 조사 ${String(x.survey || "").replace(/(\d{4})(\d{2})(\d{2})/, "$1.$2.$3")} · ${x.region || ""}`;
+      return `<div class="kt-row" data-tip="${attr(tip)}"><span class="kt-cd">${esc(x.cd || "")}</span><span class="kt-name">${esc(x.name || "")}<small>${esc(x.core || x.region || "")}</small></span><span class="kt-cat">${esc(x.cat || "")}</span><span class="kt-price">${x.price != null ? fmt(x.price) + "<small>" + esc(x.unit || "") + "</small>" : "<small>시세 없음</small>"}</span><span class="kt-chg ${cls}">${esc(chTxt)}</span><span class="kt-spark" aria-hidden="true">${x.spark && x.spark.length > 2 ? sparkSVG(x.spark, "var(--chart-3)", 78, 24) : ""}</span></div>`;
+    }).join("")}</div>`;
+  }
+  function kamisCoreHTML(o) {
+    o = o || {};
+    if (!KAMIS || !Array.isArray(KAMIS.items)) return `<div class="state-box"><h3>원재료 시세를 불러오지 못했어요</h3><p>잠시 후 다시 시도해 주세요.</p><div class="state-acts"><button type="button" class="btn sm accent" data-act="retry">다시 시도</button></div></div>`;
+    const k = state.kamis || { q: "", cat: "", sort: "chg" };
+    const cats = Array.from(new Set(KAMIS.items.map((x) => x.cat).filter(Boolean)));
+    const list = kamisFiltered();
+    const lim = o.limit || list.length;
+    const cnt = KAMIS.counts || {};
+    const chips = `<div class="quick-chips" style="margin-bottom:8px"><span class="qlabel">분류</span><button type="button" class="qchip" data-act="kcat" data-val="" aria-pressed="${!k.cat}">전체 <span class="num">${fmt(cnt.items_total || KAMIS.items.length)}</span></button>${cats.map((c) => `<button type="button" class="qchip" data-act="kcat" data-val="${attr(c)}" aria-pressed="${k.cat === c}">${esc(c)}</button>`).join("")}</div>`;
+    const sorts = `<div class="quick-chips" style="margin-bottom:10px"><span class="qlabel">정렬</span><button type="button" class="qchip" data-act="ksort" data-val="chg" aria-pressed="${k.sort === "chg"}">변동률순</button><button type="button" class="qchip" data-act="ksort" data-val="price" aria-pressed="${k.sort === "price"}">가격 높은순</button><button type="button" class="qchip" data-act="ksort" data-val="name" aria-pressed="${k.sort === "name"}">이름순</button></div>`;
+    const form = o.searchable ? `<form class="controls-row" id="kamisForm" role="search" style="margin-bottom:8px"><input class="input" id="kamisQ" type="search" autocomplete="off" value="${attr(k.q || "")}" placeholder="원재료 이름·핵심 원재료 검색 (예: 쌀, 계란, 배추)" aria-label="원재료 검색" style="flex:1 1 200px"><button type="submit" class="btn primary sm">검색</button>${k.q ? `<button type="button" class="ctl-clear" data-act="kclear">검색어 지우기</button>` : ""}</form>` : "";
+    return `<div class="kstat-grid" style="margin-bottom:10px">
+        <div class="kstat"><div class="kstat-l">식품 품목</div><div class="kstat-v">${fmt(cnt.items_total)}품목</div><div class="kstat-s">핵심 원재료 지정 ${fmt(cnt.core_named)}</div></div>
+        <div class="kstat"><div class="kstat-l">최신 시세</div><div class="kstat-v">${fmt(cnt.with_price)}품목</div><div class="kstat-s">조사일 ${esc(String((KAMIS.items.find((x) => x.survey) || {}).survey || "").replace(/(\d{4})(\d{2})(\d{2})/, "$1.$2.$3"))}</div></div>
+        <div class="kstat"><div class="kstat-l">90일 시계열</div><div class="kstat-v">${fmt(cnt.with_series)}품목</div><div class="kstat-s">최대 90일 · 서울 소매 우선</div></div>
+        <div class="kstat"><div class="kstat-l">미제공</div><div class="kstat-v">${esc((KAMIS.not_provided || []).map((x) => String(x).replace(/\(.*\)/, "")).join("·") || "–")}</div><div class="kstat-s">원천 품목코드에 없음</div></div>
+      </div>
+      ${form}${chips}${sorts}
+      ${kamisRowsHTML(list, lim)}
+      <p class="chart-note">${list.length > lim ? `상위 ${lim}품목 표시 · 현재 조건 ${fmt(list.length)}품목 중 · ` : `현재 조건 ${fmt(list.length)}품목 · `}${esc(o.note || "서울 소매 조사일 시세(kg 환산 평균, 축산물 7개 코드는 단위당 정규화 가격) · 조사일 기준이며 출시일이 아님")}${o.moreLink ? ` <button type="button" class="link-btn" data-act="tabgo" data-tab="analysis" data-sub="cost">원가·교역 지표에서 128품목 전체 보기 →</button>` : ""}</p>`;
   }
 
   /* ---------------- 13. View: REPORT ---------------- */
@@ -1671,45 +2266,52 @@
       </div>`;
     bindTagTips($("#panel"));
   }
+  function reportMonthKeys() { return dataMonthKeys(); }
   function viewReportMonth() {
-    const s = S(), m = state.repMonth || 12; const mm = String(m);
-    const cur = num((s.by_month || {})[mm]), prev = num((s.by_month || {})[String(m - 1)]); const d = pctChange(cur, prev);
-    const cats = RAW_CATS.map((c) => ({ name: c, value: num((((s.by_month_category || {})[mm]) || {})[c]) })).sort((a, b) => b.value - a.value); const cmax = cats[0] ? cats[0].value : 1;
-    const brands = ((s.top_brands_by_month || {})[mm] || []).slice(0, 10); const bmax = brands.length ? num(brands[0].count) : 1;
-    const kws = topKeywordsInMonth(m, 8); const kmax = kws.length ? kws[0].count : 1;
-    const hl = num((s.by_month_highlight || {})[mm]); const ps = (s.price_stats_by_month || {})[mm] || {}; const a19 = num((s.by_month_age19 || {})[mm]);
+    const s = S(); const keys = reportMonthKeys();
+    if (!state.repMonth || keys.indexOf(state.repMonth) < 0) state.repMonth = latestFullYm();
+    const ym = state.repMonth; const pm = prevYm(ym);
+    const by = s.by_ym || {}; const cur = num((by[ym] || {}).count), prev = num((by[pm] || {}).count); const d = pctChange(cur, prev);
+    const isProg = ym === latestAnyYm() && ym !== latestFullYm();
+    const row = by[ym] || {};
+    const cats = RAW_CATS.map((c) => ({ name: c, value: num((((s.by_ym_category || {})[ym]) || {})[c]) })).sort((a, b) => b.value - a.value); const cmax = cats[0] ? cats[0].value : 1;
+    const brands = ((s.top_brands_by_ym || {})[ym] || []).slice(0, 10); const bmax = brands.length ? num(brands[0].count) : 1;
+    const km = (s.by_ym_keyword || {})[ym] || {};
+    const kws = Object.keys(km).map((k) => ({ keyword: k, count: num(km[k]) })).sort((a, b) => b.count - a.count).slice(0, 8); const kmax = kws.length ? kws[0].count : 1;
+    const hl = num(row.highlight); const ps = (s.price_stats_by_ym || {})[ym] || {}; const a19 = num(row.age19);
     $("#panel").innerHTML = `
-      <div class="panel-head"><div class="ph-txt"><div class="kicker">REPORT · MONTHLY SNAPSHOT</div><h1 class="h1">월간 스냅샷</h1><p class="lead">월을 바꾸면 그 달의 숫자와 순위가 바로 바뀝니다. 2026년 1~12월 수록 기준 · 출시 예정 포함.</p></div></div>
-      <div class="month-switch" role="group" aria-label="월 선택">${MONTHS.map((x) => `<button type="button" class="month-btn" data-act="repmonth" data-m="${x}" aria-pressed="${m === x}">${x}월</button>`).join("")}</div>
-      <section class="rep-hero"><div class="kicker">2026 · ${m}월 스냅샷</div><h2 class="h2">${m}월 신상 ${fmt(cur)}건${d == null ? "" : `, 전월보다 ${Math.abs(Math.round(d * 10) / 10)}% ${d >= 0 ? "늘었어요" : "줄었어요"}`}</h2><div class="chips"><span class="chip">전월 ${fmt(prev)}건</span><span class="chip">성과 배지 ${fmt(hl)}건</span><span class="chip">가격 중앙값 ${ps.median == null ? "-" : fmt(ps.median) + "원"}</span><span class="chip">19+ ${fmt(a19)}건</span></div></section>
+      <div class="panel-head"><div class="ph-txt"><div class="kicker">REPORT · MONTHLY SNAPSHOT</div><h1 class="h1">월간 스냅샷</h1><p class="lead">월을 바꾸면 그 달의 숫자와 순위가 바로 바뀝니다. ${esc(ymLabel(keys[0]))}~${esc(ymLabel(keys[keys.length - 1]))} 수록 기준 · 출시 예정 포함 · 이번 달은 진행 중 값이에요.</p></div></div>
+      <div class="month-switch" role="group" aria-label="월 선택" style="grid-template-columns:repeat(auto-fit,minmax(56px,1fr))">${keys.map((k) => `<button type="button" class="month-btn" data-act="repmonth" data-m="${k}" aria-pressed="${ym === k}">${k.slice(0, 4) === "2026" ? (+k.slice(5, 7)) + "월" : k.slice(2, 4) + "." + (+k.slice(5, 7)) + "월"}</button>`).join("")}</div>
+      <section class="rep-hero"><div class="kicker">${esc(ymLabel(ym))} 스냅샷${isProg ? " · 월 진행 중" : ""}</div><h2 class="h2">${esc(ymLabel(ym))} 신상 ${fmt(cur)}건${d == null ? "" : `, ${esc(ymLabel(pm))}보다 ${Math.abs(Math.round(d * 10) / 10)}% ${d >= 0 ? "늘었어요" : "줄었어요"}`}</h2><div class="chips"><span class="chip">${esc(ymLabel(pm))} ${fmt(prev)}건</span><span class="chip">일 단위 ${fmt(num(row.day))}건</span><span class="chip">월 단위 표기 ${fmt(num(row.month_only))}건</span><span class="chip">성과 배지 ${fmt(hl)}건</span><span class="chip">가격 중앙값 ${ps.median == null ? "-" : fmt(ps.median) + "원" + (ps.priced != null ? " (n=" + fmt(ps.priced) + ")" : "")}</span><span class="chip">19+ ${fmt(a19)}건</span></div></section>
       <div class="two-col">
-        <article class="card"><div class="card-head"><div><div class="card-title">카테고리별 ${m}월 신상</div><div class="card-sub">${fmt(cur)}건 기준</div></div></div><div class="hbars">${cats.map((c, i) => `<div class="hbar" data-tip="${attr(c.name + " · " + fmt(c.value) + "건")}"><span class="hbar-label"><span class="rk">${i + 1}</span>${esc(c.name)}</span><span class="hbar-track"><span class="hbar-fill" style="width:${Math.max(3, Math.round((c.value / cmax) * 100))}%"></span></span><span class="hbar-val">${fmt(c.value)}<small>건</small></span></div>`).join("")}</div></article>
-        <article class="card"><div class="card-head"><div><div class="card-title">${m}월 TOP 브랜드</div><div class="card-sub">${m}월 출시 건수 기준</div></div></div><div class="hbars">${brands.map((b, i) => `<div class="hbar" data-tip="${attr(b.brand + " · " + fmt(b.count) + "건")}"><span class="hbar-label"><span class="rk">${i + 1}</span>${esc(b.brand)}</span><span class="hbar-track"><span class="hbar-fill" style="width:${Math.max(3, Math.round((num(b.count) / bmax) * 100))}%"></span></span><span class="hbar-val">${fmt(b.count)}<small>건</small></span></div>`).join("") || `<p class="small">집계 없음</p>`}</div></article>
+        <article class="card"><div class="card-head"><div><div class="card-title">카테고리별 ${esc(ymLabel(ym))} 신상</div><div class="card-sub">${fmt(cur)}건 기준</div></div></div><div class="hbars">${cats.map((c, i) => `<div class="hbar" data-tip="${attr(c.name + " · " + fmt(c.value) + "건")}"><span class="hbar-label"><span class="rk">${i + 1}</span>${esc(c.name)}</span><span class="hbar-track"><span class="hbar-fill" style="width:${Math.max(3, Math.round((c.value / cmax) * 100))}%"></span></span><span class="hbar-val">${fmt(c.value)}<small>건</small></span></div>`).join("")}</div></article>
+        <article class="card"><div class="card-head"><div><div class="card-title">${esc(ymLabel(ym))} TOP 브랜드</div><div class="card-sub">${esc(ymLabel(ym))} 출시 건수 기준</div></div></div><div class="hbars">${brands.map((b, i) => `<div class="hbar" data-tip="${attr(b.brand + " · " + fmt(b.count) + "건")}"><span class="hbar-label"><span class="rk">${i + 1}</span>${esc(b.brand)}</span><span class="hbar-track"><span class="hbar-fill" style="width:${Math.max(3, Math.round((num(b.count) / bmax) * 100))}%"></span></span><span class="hbar-val">${fmt(b.count)}<small>건</small></span></div>`).join("") || `<p class="small">이 달은 브랜드 집계가 아직 없어요.</p>`}</div></article>
       </div>
-      <article class="card" style="margin-top:14px"><div class="card-head"><div><div class="card-title">${m}월 트렌드 키워드</div><div class="card-sub">키워드별 수록 건수</div></div></div><div class="hbars">${kws.map((k, i) => `<div class="hbar" data-tip="${attr(k.keyword + " · " + fmt(k.count) + "건")}"><span class="hbar-label"><span class="rk">${i + 1}</span>${esc(k.keyword)}</span><span class="hbar-track"><span class="hbar-fill" style="width:${Math.max(3, Math.round((k.count / kmax) * 100))}%"></span></span><span class="hbar-val">${fmt(k.count)}<small>건</small></span></div>`).join("")}</div></article>`;
+      <article class="card" style="margin-top:14px"><div class="card-head"><div><div class="card-title">${esc(ymLabel(ym))} 트렌드 키워드</div><div class="card-sub">키워드별 수록 건수</div></div></div><div class="hbars">${kws.map((k, i) => `<div class="hbar" data-tip="${attr(k.keyword + " · " + fmt(k.count) + "건")}"><span class="hbar-label"><span class="rk">${i + 1}</span>${esc(k.keyword)}</span><span class="hbar-track"><span class="hbar-fill" style="width:${Math.max(3, Math.round((k.count / kmax) * 100))}%"></span></span><span class="hbar-val">${fmt(k.count)}<small>건</small></span></div>`).join("") || `<p class="small">이 달은 키워드 집계가 아직 없어요.</p>`}</div></article>
+      <p class="chart-note">월별 수치는 <b>${esc(ymLabel(ym))}</b>에 출시(또는 월 표기)된 수록 레코드 기준이에요. 일 단위는 실제 출시일이 확인된 건, 월 단위 표기는 출시일이 공개되지 않아 월까지만 확인된 건이에요. 할인 행사·이벤트·프로모션 ${fmt(num(row.event))}건은 신제품과 함께 표시되지만 유형이 '행사'로 분류돼요.</p>`;
     bindTagTips($("#panel"));
   }
   function viewReportAnnual() {
-    const s = S();
-    const cats = RAW_CATS.map((c) => ({ key: c, name: c, value: num((s.by_category || {})[c]), color: catColor(c) })).filter((d) => d.value > 0).sort((a, b) => b.value - a.value); const ctot = cats.reduce((a, b) => a + b.value, 0);
-    const kws = ((s.top_keywords || []).slice().sort((a, b) => num(b.count) - num(a.count))).slice(0, 10); const kmax = kws.length ? num(kws[0].count) : 1;
-    const brands = brandsByCount("").slice(0, 10); const bmax = brands.length ? num(brands[0].count) : 1;
+    const s = S(); const yr = annualYear(); const y = (s.by_year || {})[yr] || {};
+    const cats = RAW_CATS.map((c) => ({ key: c, name: c, value: num((y.by_category || {})[c]), color: catColor(c) })).filter((d) => d.value > 0).sort((a, b) => b.value - a.value); const ctot = cats.reduce((a, b) => a + b.value, 0);
+    const kws = (y.top_keywords || []).slice().sort((a, b) => num(b.count) - num(a.count)).slice(0, 10); const kmax = kws.length ? num(kws[0].count) : 1;
+    const brands = (y.top_brands || []).slice(0, 10); const bmax = brands.length ? num(brands[0].count) : 1;
+    const mvals = y.monthly || []; const peak = mvals.length ? mvals.indexOf(Math.max.apply(null, mvals)) : 0;
     $("#panel").innerHTML = `
-      <div class="panel-head"><div class="ph-txt"><div class="kicker">REPORT · 2026 ANNUAL</div><h1 class="h1">2026 연간 결산</h1><p class="lead">2026년 대한민국 F&amp;B 신상을 숫자로 정리했습니다. 12월이 가장 붐볐고, 편의점과 식품이 절반 이상을 채웠어요.</p></div></div>
-      <section class="rep-hero"><div class="kicker">TASTE ON ANNUAL 2026</div><h2 class="h2">수록 ${fmt(num(s.total_products))}건 · ${fmt(num(s.total_brands))}개 브랜드</h2><p>출시 예정 포함 · 수집 시점 기준. 2026년 수록은 ${fmt(num(s.total_products))}건이며 상세한 월별 분포는 분석 탭에서 이어 볼 수 있어요.</p><div class="chips"><span class="chip">성과 배지 ${fmt(num(s.highlight_count))}건</span><span class="chip">19+ ${fmt(num(s.age19_count))}건</span><span class="chip">트렌드 키워드 ${(s.top_keywords || []).length}개</span></div></section>
+      <div class="panel-head"><div class="ph-txt"><div class="kicker">REPORT · ${yr} ANNUAL</div><h1 class="h1">${yr} 연간 결산</h1><p class="lead">${yr}년 대한민국 F&amp;B 신상을 숫자로 정리했습니다. ${peak + 1}월이 가장 붐볐고, 편의점과 식품이 절반 이상을 채웠어요. (${yr}년 출시분만 집계 · ${esc(ymLabel(latestAnyYm()))} 진행 중분과 이전 연도 레거시는 제외)</p></div></div>
+      <section class="rep-hero"><div class="kicker">TASTE ON ANNUAL ${yr}</div><h2 class="h2">수록 ${fmt(num(y.total))}건 · ${fmt(num(y.brands))}개 브랜드</h2><p>출시 예정 포함 · 수집 시점 기준. ${yr}년 수록은 ${fmt(num(y.total))}건이며 상세한 월별 분포는 분석 탭에서 이어 볼 수 있어요.</p><div class="chips"><span class="chip">성과 배지 ${fmt(num(y.highlight))}건</span><span class="chip">19+ ${fmt(num(y.age19))}건</span><span class="chip">트렌드 키워드 ${(y.top_keywords || []).length}개</span><span class="chip">가격 중앙값 ${y.price_median == null ? "-" : fmt(y.price_median) + "원"} (n=${fmt(num(y.price_priced))})</span></div></section>
       <div class="two-col">
-        <article class="card"><div class="card-head"><div><div class="card-title">월별 신상 추이</div><div class="card-sub">2026년 · 출시일 기준</div></div></div><div id="repAnnualChart"></div></article>
-        <article class="card"><div class="card-head"><div><div class="card-title">카테고리 비중</div><div class="card-sub">전체 ${fmt(ctot)}건</div></div></div><div class="donut-wrap"><div id="repDonut"></div><div class="donut-legend">${cats.map((d) => `<div class="dl-btn" style="cursor:default"><span class="dl-swatch" style="background:${d.color}"></span><span class="dl-name">${esc(d.name)}</span><span class="dl-val">${Math.round((d.value / ctot) * 100)}%</span></div>`).join("")}</div></div></article>
+        <article class="card"><div class="card-head"><div><div class="card-title">월별 신상 추이</div><div class="card-sub">${yr}년 · 출시일·출시월 기준</div></div></div><div id="repAnnualChart"></div></article>
+        <article class="card"><div class="card-head"><div><div class="card-title">카테고리 비중</div><div class="card-sub">${yr}년 전체 ${fmt(ctot)}건</div></div></div><div class="donut-wrap"><div id="repDonut"></div><div class="donut-legend">${cats.map((d) => `<div class="dl-btn" style="cursor:default"><span class="dl-swatch" style="background:${d.color}"></span><span class="dl-name">${esc(d.name)}</span><span class="dl-val">${Math.round((d.value / ctot) * 100)}%</span></div>`).join("")}</div></div></article>
       </div>
       <div class="two-col" style="margin-top:14px">
-        <article class="card"><div class="card-head"><div><div class="card-title">키워드 TOP 10</div><div class="card-sub">다중 태그 기준 수록 건수</div></div></div><div class="hbars">${kws.map((k, i) => `<div class="hbar" data-tip="${attr(k.keyword + " · " + fmt(k.count) + "건")}"><span class="hbar-label"><span class="rk">${i + 1}</span>${esc(k.keyword)}</span><span class="hbar-track"><span class="hbar-fill" style="width:${Math.max(3, Math.round((num(k.count) / kmax) * 100))}%"></span></span><span class="hbar-val">${fmt(k.count)}<small>건</small></span></div>`).join("")}</div></article>
-        <article class="card"><div class="card-head"><div><div class="card-title">브랜드 TOP 10</div><div class="card-sub">수록 건수 기준</div></div></div><div class="hbars">${brands.map((b, i) => `<div class="hbar" data-tip="${attr(b.brand + " · " + fmt(b.count) + "건")}"><span class="hbar-label"><span class="rk">${i + 1}</span>${esc(b.brand)}</span><span class="hbar-track"><span class="hbar-fill" style="width:${Math.max(3, Math.round((num(b.count) / bmax) * 100))}%"></span></span><span class="hbar-val">${fmt(b.count)}<small>건</small></span></div>`).join("")}</div></article>
+        <article class="card"><div class="card-head"><div><div class="card-title">키워드 TOP 10</div><div class="card-sub">다중 태그 기준 수록 건수 · ${yr}년</div></div></div><div class="hbars">${kws.map((k, i) => `<div class="hbar" data-tip="${attr(k.keyword + " · " + fmt(k.count) + "건")}"><span class="hbar-label"><span class="rk">${i + 1}</span>${esc(k.keyword)}</span><span class="hbar-track"><span class="hbar-fill" style="width:${Math.max(3, Math.round((num(k.count) / kmax) * 100))}%"></span></span><span class="hbar-val">${fmt(k.count)}<small>건</small></span></div>`).join("")}</div></article>
+        <article class="card"><div class="card-head"><div><div class="card-title">브랜드 TOP 10</div><div class="card-sub">${yr}년 수록 건수 기준</div></div></div><div class="hbars">${brands.map((b, i) => `<div class="hbar" data-tip="${attr(b.brand + " · " + fmt(b.count) + "건")}"><span class="hbar-label"><span class="rk">${i + 1}</span>${esc(b.brand)}</span><span class="hbar-track"><span class="hbar-fill" style="width:${Math.max(3, Math.round((num(b.count) / bmax) * 100))}%"></span></span><span class="hbar-val">${fmt(b.count)}<small>건</small></span></div>`).join("")}</div></article>
       </div>`;
     bindTagTips($("#panel"));
     const compact = ($("#repAnnualChart").clientWidth || window.innerWidth) < 560;
-    const cur = MONTHS.map((m) => num((s.by_month || {})[String(m)]));
-    TO.lineChart($("#repAnnualChart"), { labels: MONTHS.map((m) => m + "월"), series: [{ key: "cur", name: "월별 신상", values: cur, color: "var(--chart-1)", area: true }], height: compact ? 210 : 240, compact, ariaLabel: "2026년 월별 신상 추이", yFmt: (v) => (v >= 1000 ? (v / 1000) + "천" : String(v)), tip: (i) => `<div class="tip-row"><b>2026년 ${i + 1}월</b></div><div class="tip-row"><span><i class="tip-dot" style="background:var(--chart-1)"></i>신상</span><span class="tip-val">${fmt(cur[i])}건</span></div>` });
-    if (cats.length) TO.donutChart($("#repDonut"), { items: cats, size: 150, centerVal: fmt(ctot), centerLabel: "전체 신상", ariaLabel: "연간 카테고리 비중", tip: (i) => `<div class="tip-row"><b>${esc(cats[i].name)}</b></div><div class="tip-row"><span>${fmt(cats[i].value)}건</span><span class="tip-val">${Math.round((cats[i].value / ctot) * 100)}%</span></div>` });
+    TO.lineChart($("#repAnnualChart"), { labels: mvals.map((_, i) => (i + 1) + "월"), series: [{ key: "cur", name: "월별 신상", values: mvals, color: "var(--chart-1)", area: true }], height: compact ? 210 : 240, compact, ariaLabel: yr + "년 월별 신상 추이", yFmt: (v) => (v >= 1000 ? (v / 1000) + "천" : String(v)), tip: (i) => `<div class="tip-row"><b>${yr}년 ${i + 1}월</b></div><div class="tip-row"><span><i class="tip-dot" style="background:var(--chart-1)"></i>신상</span><span class="tip-val">${fmt(mvals[i])}건</span></div>` });
+    if (cats.length) TO.donutChart($("#repDonut"), { items: cats, size: 150, centerVal: fmt(ctot), centerLabel: yr + " 신상", ariaLabel: "연간 카테고리 비중", tip: (i) => `<div class="tip-row"><b>${esc(cats[i].name)}</b></div><div class="tip-row"><span>${fmt(cats[i].value)}건</span><span class="tip-val">${Math.round((cats[i].value / ctot) * 100)}%</span></div>` });
   }
 
   /* ---------------- 14. View: RADAR ---------------- */
@@ -1867,7 +2469,14 @@
   function cssEsc(s) { return String(s).replace(/["\\]/g, "\\$&"); }
   function focusSoon(sel) { setTimeout(() => { const el = $(sel); if (el && el.focus) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } } }, 30); }
 
+  function retryCurrent() {
+    if (route.tab === "db") { dbFetch(); return; }
+    if (route.tab === "home") { state.recent.loading = true; render({ fresh: false }); Promise.race([fetchRecent3(), new Promise((r) => setTimeout(r, 4000))]).then(() => { renderRail(); render({ fresh: false }); }); return; }
+    if (route.tab === "analysis" && route.sub === "deep" && !DEEP) { location.reload(); return; }
+    render({ fresh: true });
+  }
   function onDocumentClick(e) {
+    if (e.target.closest && e.target.closest("#homeCmd")) { e.preventDefault(); openPalette(); return; }
     const scrapEl = e.target.closest("[data-scrap]");
     if (scrapEl) { e.preventDefault(); toggleScrap(scrapEl.getAttribute("data-scrap")); return; }
     const det = e.target.closest("[data-detail]");
@@ -1879,6 +2488,18 @@
     switch (act) {
       case "modalback": if (e.target === el) closeModal(); break;
       case "modalclose": closeModal(); break;
+      case "palpick": { const it = PAL.flat[num(ds.idx)]; if (it) palActivate(it); break; }
+      case "palback": if (e.target === el) closePalette(); break;
+      case "palrec": { state.pal.q = ds.val || ""; state.pal.sel = 0; palSearchDebounced(state.pal.q); renderPalette(); focusSoon("#palInput"); break; }
+      case "homepure": state.home.pure = !state.home.pure; render({ fresh: false }); break;
+      case "homeevents": state.home.events = !state.home.events; render({ fresh: false }); break;
+      case "retry": retryCurrent(); break;
+      case "dbrt": state.db.rt = ds.val || "all"; renderDB(); break;
+      case "kcat": state.kamis.cat = ds.val || ""; render({ fresh: false }); break;
+      case "ksort": state.kamis.sort = ds.val || "chg"; render({ fresh: false }); break;
+      case "kclear": state.kamis.q = ""; render({ fresh: false }); focusSoon("#kamisQ"); break;
+      case "prcat": state.gf.prCat = (ds.val === state.gf.prCat) ? "" : (ds.val || ""); render({ fresh: false }); break;
+      case "cvssite": state.gf.cvsSite = (ds.val === state.gf.cvsSite) ? "" : (ds.val || ""); render({ fresh: false }); break;
       case "help": openHelpModal(); break;
       case "report": openReportModal(); break;
       case "rtype": reportType = ds.val || "new_product"; $$("#modalRoot [data-act=rtype]").forEach((b) => b.setAttribute("aria-pressed", b.getAttribute("data-val") === reportType ? "true" : "false")); break;
@@ -1924,22 +2545,25 @@
         else { render({ fresh: false }); fetchDayDetail(iso); }
         break;
       }
-      case "repmonth": state.repMonth = num(ds.m) || 12; render({ fresh: false }); break;
+      case "repmonth": { const m = String(ds.m || ""); state.repMonth = /^\d{4}-\d{2}$/.test(m) ? m : latestFullYm(); render({ fresh: false }); break; }
       case "gOnly": state.gf.only = !state.gf.only; render({ fresh: false }); break;
       case "gclear": state.gf = { q: "", cat: "", only: false }; render({ fresh: false }); focusSoon("#gQ"); break;
       case "homecat": state.an.cat = ds.val; state.an.brand = ""; state.an.zoom = null; navigate("analysis", "overview"); scrollMainTop(); break;
       case "deepkw": if (ds.val) { state.deep.kw = ds.val; render({ fresh: false }); } break;
       case "ytall": state.deep.ytAll = !state.deep.ytAll; render({ fresh: false }); break;
       case "cust": state.deep.cust = ds.val || ""; render({ fresh: false }); break;
-      case "homechart": state.home.chart = ds.val === "launch" ? "launch" : "search"; render({ fresh: false }); break;
-      case "homespan": state.home.span = ds.val === "90d" ? "90d" : "30d"; render({ fresh: false }); break;
-      case "homekw": {
-        const kw = ds.val || ""; if (!kw) break;
-        const has = deepDoc() && DEEP.demographics.keywords.some((k) => k.keyword === kw);
-        if (has) { state.deep.kw = kw; state.deep.cust = ""; navigate("analysis", "deep"); scrollMainTop(); }
-        else { state.db = { q: kw, brand: "", cat: "", sort: "recent", items: [], total: 0, loading: false, loaded: false, req: state.db.req || 0 }; navigate("db", "search"); dbFetch(); scrollMainTop(); }
-        break;
+      case "homechart": {
+        state.home.chart = ds.val === "launch" ? "launch" : "search";
+        if (state.home.chart === "search") state.home.span = (state.home.span === "90d") ? "90d" : "30d";
+        else state.home.span = ["3m", "6m", "1y"].indexOf(state.home.span) >= 0 ? state.home.span : "1y";
+        render({ fresh: false }); break;
       }
+      case "homespan": {
+        const v = ds.val || "";
+        state.home.span = (["3m", "6m", "1y", "30d", "90d"].indexOf(v) >= 0) ? v : (state.home.chart === "search" ? "30d" : "1y");
+        render({ fresh: false }); break;
+      }
+      case "homekw": goKeyword(ds.val || ""); break;
       default: break;
     }
   }
@@ -1958,6 +2582,7 @@
       navigate("db", "search"); dbFetch(); scrollMainTop(); return;
     }
     if (f && f.id === "dbForm") { e.preventDefault(); const q = $("#dbQ"); state.db.q = q ? q.value.trim() : ""; dbFetch(); }
+    else if (f && f.id === "kamisForm") { e.preventDefault(); const q = $("#kamisQ"); state.kamis.q = q ? q.value.trim() : ""; render({ fresh: false }); focusSoon("#kamisQ"); }
     else if (f && f.id === "gForm") { e.preventDefault(); const q = $("#gQ"); state.gf.q = q ? q.value.trim() : ""; render({ fresh: false }); }
     else if (f && f.id === "reportForm") {
       e.preventDefault(); const r = reportText(); const err = $("#rpError"); const body = ($("#rpBody") || {}).value || "";
@@ -1999,15 +2624,30 @@
     window.addEventListener("resize", () => { moveTabInd(); if (rz) clearTimeout(rz); rz = setTimeout(() => { if (["analysis", "home", "report"].includes(route.tab)) render({ fresh: false }); }, 260); });
     window.addEventListener("scroll", () => { tipHide(); }, { passive: true });
   }
-  function hideBoot() { const f = $("#foot"); if (f) f.hidden = false; const b = $("#boot"); if (!b) return; b.classList.add("done"); setTimeout(() => { if (b.parentNode) b.parentNode.removeChild(b); }, 260); }
+  let bootTimers = [];
+  function bootStage(txt) { const el = $("#bootSub"); if (el) el.textContent = txt; }
+  function startBootStages() {
+    bootStage("수집 중 · 오늘 신상 확인 중");
+    bootTimers.push(setTimeout(() => bootStage("분석 중 · GS25·CU·세븐일레븐 신상을 맞춰 보는 중"), 420));
+    bootTimers.push(setTimeout(() => bootStage("정리 완료 · 화면을 그리는 중"), 1100));
+  }
+  function hideBoot() {
+    const f = $("#foot"); if (f) f.hidden = false;
+    bootTimers.forEach((t) => clearTimeout(t)); bootTimers = [];
+    const b = $("#boot"); if (!b) return; b.classList.add("done"); setTimeout(() => { if (b.parentNode) b.parentNode.removeChild(b); }, 260);
+  }
   async function boot() {
-    initTheme(); loadScraps(); updateScrapCount(); bindGlobalEvents();
+    initTheme(); loadScraps(); updateScrapCount(); bindGlobalEvents(); initChrome(); startBootStages();
+    if (!location.hash || location.hash === "#/" || location.hash === "#") renderHomeSkeleton();
     const res = await Promise.all([
       fetchJSON("data/stats_snapshot.json"), fetchJSON("public_radar_latest.json"), fetchJSON("public_radar_summary.json"),
       fetchJSON("data/global_radar_preview.json"), fetchJSON("data/signal_yoy.json"), fetchJSON("data/realtime_trends_v10.json"),
       fetchJSON("data/live_search_signals.json"), fetchJSON("data/global_open_apis.json"), fetchJSON("data/analysis_deep_dive.json"),
+      fetchJSON("data/tag_fixes.json"), fetchJSON("data/record_types.json"), fetchJSON("data/global_cvs.json"), fetchJSON("data/jp_prtimes.json"),
+      fetchJSON("data/foodnews.json"), fetchJSON("data/global_open_summary.json"), fetchJSON("data/kamis_core.json"), fetchJSON("data/youtube_global.json"),
     ]);
     STATS = res[0] || {}; RADAR_L = res[1]; RADAR_S = res[2]; GLOBAL = res[3]; YOY = res[4]; REALTIME = res[5]; LIVE = res[6]; OPENAPI = res[7]; DEEP = res[8];
+    TAG_FIX = res[9] || {}; RECORD_TYPES = res[10] || {}; CVS = res[11]; PRTIMES = res[12]; FOODNEWS = res[13]; OPENSUM = res[14]; KAMIS = res[15]; GYT = res[16];
     try { await Promise.race([fetchRecent3(), new Promise((r) => setTimeout(r, 4500))]); } catch (e) { /* noop */ }
     if (!state.cal.month) state.cal.month = todayKST().slice(0, 7);
     const r = parseHash();
@@ -2016,15 +2656,19 @@
     else if (r) { route = { tab: r.tab, sub: r.sub }; }
     else { route = { tab: "home", sub: "brief" }; try { history.replaceState(null, "", "#/home/brief"); } catch (e) { /* noop */ } }
     if (route.tab === "scraps") ensureScrapsLoaded();
-    renderRail(); render({ fresh: true });
+    renderRail(); renderTicker(); render({ fresh: true });
     hideBoot();
     if (viaProduct) openProduct(viaProduct, true);
-    // 스탯 백그라운드 갱신 (스냅샷과 다를 때만)
+    // 스탯 백그라운드 갱신 (스냅샷과 다를 때만) — 갱신 중 진행 바 표시
+    setBusy(true, "집계 중");
     sbRpc("get_dashboard_stats", {}).then((x) => {
-      if (x && x.ok && x.data && x.data.updated_at && STATS && x.data.updated_at !== STATS.updated_at) {
-        STATS = x.data; renderSide(); if (["home", "analysis", "report", "calendar"].includes(route.tab)) render({ fresh: false });
+      setBusy(false);
+      /* v10.3: 연도 축(by_ym)·record_type·태그 교정이 반영된 스키마(by_ym 포함)일 때만 라이브 스냅샷으로 교체.
+         구 스키마 응답은 연도 축이 없어 v10.3 정적 스냅샷과 섞이면 숫자가 어긋나므로 무시한다. */
+      if (x && x.ok && x.data && x.data.by_ym && x.data.updated_at && STATS && x.data.updated_at !== STATS.updated_at) {
+        STATS = x.data; renderSide(); renderTicker(); renderRail(); if (["home", "analysis", "report", "calendar"].includes(route.tab)) render({ fresh: false });
       }
-    }).catch(() => {});
+    }).catch(() => { setBusy(false); });
     if (route.tab === "db" && route.sub === "search" && !state.db.loaded && !viaProduct) dbFetch();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();

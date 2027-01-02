@@ -84,6 +84,19 @@
         });
       }
     });
+    // 최고치 강조(markMax): 점선 + 링 + 다크 콜아웃 (v10.3)
+    if (o.markMax && series.length && series[0].values.length) {
+      const vals = series[0].values; let mi = 0;
+      vals.forEach((v, i) => { if (n(v) > n(vals[mi])) mi = i; });
+      const mx = r1(X(mi)), my = r1(Y(vals[mi]));
+      const bw = compact ? 116 : 130, bh = 40;
+      let bx = mx + 10; if (bx + bw > W - 4) bx = mx - bw - 10; if (bx < pad.l) bx = pad.l;
+      let by = Math.max(2, my - bh - 10); if (by < 2) by = Math.min(H - bh - 2, my + 10);
+      svg += `<line x1="${mx}" y1="${r1(Math.max(2, by + bh))}" x2="${mx}" y2="${pad.t + ph}" style="stroke:var(--accent);opacity:.5;stroke-width:1;stroke-dasharray:3 3"></line>`;
+      svg += `<circle cx="${mx}" cy="${my}" r="9" style="fill:var(--accent);opacity:.16"></circle>`;
+      svg += `<circle cx="${mx}" cy="${my}" r="4" style="fill:var(--accent);stroke:var(--surface);stroke-width:2"></circle>`;
+      svg += `<foreignObject class="max-callout-fo" x="${r1(bx)}" y="${r1(by)}" width="${bw}" height="${bh}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${bw}px;height:${bh}px;box-sizing:border-box;border-radius:8px;background:#0A0B0D;padding:3px 9px;overflow:hidden"><div style="font-family:ui-monospace,SFMono-Regular,monospace;color:#C9CED6;font-size:10px;line-height:14px;white-space:nowrap">${attr(o.markMax.sub || "")}</div><div style="font-family:Pretendard,-apple-system,sans-serif;color:#FFFFFF;font-weight:800;font-size:12.5px;line-height:18px;white-space:nowrap">${attr(o.markMax.label || "")}<span style="color:#34D399;font-size:10px;font-weight:700"> 최고치</span></div></div></foreignObject>`;
+    }
     // hover overlay
     svg += `<line class="crosshair" x1="0" y1="${pad.t}" x2="0" y2="${pad.t + ph}" style="display:none"></line>`;
     svg += `<g class="hover-dots"></g>`;
@@ -122,6 +135,22 @@
     function clearHover() {
       ch.style.display = "none"; dots.innerHTML = "";
       if (window.TO && TO.tipHide) TO.tipHide();
+    }
+    // 키보드 좌우 이동(접근성): hit-area 에 포커스 후 ←/→ 로 값 읽기
+    if (o.keyboard !== false && o.tip) {
+      hit.setAttribute("tabindex", "0");
+      hit.setAttribute("role", "slider");
+      hit.setAttribute("aria-label", (o.ariaLabel || "차트") + " — 좌우 화살표로 값 보기");
+      let ki = N - 1;
+      hit.addEventListener("keydown", (ev) => {
+        if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+        ev.preventDefault();
+        ki = Math.max(0, Math.min(N - 1, ki + (ev.key === "ArrowRight" ? 1 : -1)));
+        const rect = svgEl.getBoundingClientRect();
+        const cx = rect.left + (X(ki) / W) * rect.width, cy = rect.top + (Y(series[0] ? series[0].values[ki] : 0) / H) * rect.height;
+        drawHover(ki, { clientX: cx, clientY: cy });
+      });
+      hit.addEventListener("blur", clearHover);
     }
     let dragging = false, dragStart = null, dragCur = null;
     const zoomCb = o.onZoom || (o.zoom && o.zoom.onZoom);

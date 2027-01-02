@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#171a20">
+<meta name="theme-color" content="#FFFFFF">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://mmvzfjkhjuehblrgpdvw.supabase.co; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="description" content="대한민국 F&amp;B 신상·트렌드 분석 — TASTE ON. 출시 캘린더, 인터랙티브 분석 대시보드, 제품 DB, 글로벌 신상 레이더까지 한 곳에서.">
 <link rel="canonical" href="https://tasteon-kr.github.io/">
@@ -25,7 +25,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="TASTE ON">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
@@ -40,9 +40,12 @@
   <div class="boot-in">
     <span class="boot-flame" aria-hidden="true"></span>
     <span class="boot-name">TASTE <b>ON</b></span>
-    <span class="boot-sub">F&amp;B TREND INTELLIGENCE · 불러오는 중</span>
+    <span class="boot-sub" id="bootSub">수집 중 · 오늘 신상 확인 중</span>
   </div>
 </div>
+
+<div class="offline-bar" id="offlineBar" role="status" hidden>오프라인 상태예요 — 마지막으로 받은 스냅샷으로 보여 드려요.</div>
+<div class="refresh-bar" id="refreshBar" role="status" aria-live="polite" hidden><span class="rb-fill"></span><span class="rb-txt" id="refreshTxt">집계 중</span></div>
 
 <header class="topbar" id="topbar">
   <div class="topbar-in">
@@ -63,14 +66,25 @@
       <span class="tab-ind" id="tabInd" aria-hidden="true"></span>
     </nav>
     <div class="top-actions">
+      <button type="button" class="cmd-trigger" id="cmdTrigger" aria-haspopup="dialog" aria-label="통합 검색 열기 (Command K)">
+        <span class="cmd-ico" aria-hidden="true">⌕</span><span class="cmd-txt">검색</span><span class="kbd" aria-hidden="true">⌘K</span>
+      </button>
       <button type="button" class="theme-btn report-top" data-act="report" aria-haspopup="dialog">제보</button>
-      <button type="button" class="theme-btn" id="themeToggle" aria-label="다크 모드로 전환" aria-pressed="false">
-        <span class="theme-ico" aria-hidden="true">☾</span><span class="theme-txt">다크</span>
+      <button type="button" class="theme-switch" id="themeToggle" role="switch" aria-checked="false" aria-label="다크 모드로 전환">
+        <span class="ts-track" aria-hidden="true">
+          <span class="ts-ico ts-sun">☀</span><span class="ts-ico ts-moon">☾</span>
+          <span class="ts-knob"></span>
+        </span>
       </button>
     </div>
   </div>
+  <div class="read-progress" id="readProgress" aria-hidden="true"></div>
   <div class="subnav-mobile" id="subnavMobile" aria-label="세부 메뉴"></div>
 </header>
+
+<div class="ticker" id="ticker" role="marquee" aria-label="오늘의 F&amp;B 지표 요약">
+  <div class="ticker-track" id="tickerTrack"></div>
+</div>
 
 <div class="shell">
   <aside class="side" id="sideNav" aria-label="세부 메뉴"></aside>
@@ -94,7 +108,7 @@
       <a class="foot-btn" href="mailto:tasteon.kr@gmail.com">tasteon.kr@gmail.com</a>
       <a class="foot-btn" href="https://www.instagram.com/tasteon.kr/" target="_blank" rel="noopener noreferrer">@tasteon.kr ↗</a>
     </div>
-    <p class="foot-copy">© 2027 TASTE ON · v10.2</p>
+    <p class="foot-copy">© 2027 TASTE ON · v10.3</p>
   </div>
 </footer>
 
