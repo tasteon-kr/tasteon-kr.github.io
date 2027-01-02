@@ -8,7 +8,7 @@
    - DB·인증·트렌드 등 외부 API 응답은 절대 캐시하지 않는다(항상 네트워크). */
 /* v9.2: WCAG AA 대비 보정 · 리포트 0건 키워드 제거 · 홈 '최근 7일 신상' 라벨·카테고리 칩 콤마 · 브랜드/제품명 정확·접두 우선 검색 정렬 · 미공개 가격 칩 · 제품 상세 #p= 딥링크 + 링크 복사 */
 /* v10.0: PC 3단 레이아웃(좌측 소메뉴 · 우측 브랜드/실검/광고 레일) · 탭 개편(출시 캘린더·글로벌 신설) · API 원천명 → TASTE ON SIGNAL 자체 용어 · 홈 전면 개편 · 제품 DB 기업 필터 · 인터랙티브 SVG 대시보드 · 문의 창구 tasteon.kr@gmail.com 통일 */
-const CACHE_NAME = "tasteon-shell-v1100-landing";
+const CACHE_NAME = "tasteon-shell-v1101-esc-fix";
 const SHELL = [
   "./",
   "./index.html",

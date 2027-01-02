@@ -702,7 +702,7 @@
       if (e.key === "Escape") { e.preventDefault(); closePalette(); }
       else if (e.key === "ArrowDown") { e.preventDefault(); palMove(1); }
       else if (e.key === "ArrowUp") { e.preventDefault(); palMove(-1); }
-      else if (e.key === "Enter") { if (PAL.flat.length) { e.preventDefault(); palActivate(PAL.flat[Math.min(state.pal.sel, PAL.flat.length - 1)]); } }
+      else if (e.key === "Enter") { if (e.target && e.target.closest && e.target.closest(".pal-close")) return; if (PAL.flat.length) { e.preventDefault(); palActivate(PAL.flat[Math.min(state.pal.sel, PAL.flat.length - 1)]); } }
     });
   }
   function palRecent() { try { const a = JSON.parse(localStorage.getItem("tasteon_recent_search_v103") || "[]"); return Array.isArray(a) ? a.map(String).slice(0, 5) : []; } catch (e) { return []; } }
@@ -804,7 +804,7 @@
     PAL.flat = flat;
     if (state.pal.sel >= flat.length) state.pal.sel = 0;
     root.innerHTML = `<div class="pal-overlay" data-act="palback"><div class="pal" role="dialog" aria-modal="true" aria-label="통합 검색">
-      <div class="pal-head"><span class="pal-ico" aria-hidden="true">⌕</span><input class="pal-input" id="palInput" type="text" autocomplete="off" spellcheck="false" maxlength="60" placeholder="브랜드 · 신상 · 키워드 · 탭 이동" aria-label="통합 검색어 입력" value="${attr(q)}"><span class="kbd pal-esc">Esc</span></div>
+      <div class="pal-head"><span class="pal-ico" aria-hidden="true">⌕</span><input class="pal-input" id="palInput" type="text" autocomplete="off" spellcheck="false" maxlength="60" placeholder="브랜드 · 신상 · 키워드 · 탭 이동" aria-label="통합 검색어 입력" value="${attr(q)}"><button type="button" class="pal-close" data-act="palclose" aria-label="검색 닫기" title="닫기 (Esc)"><span class="pal-close-esc" aria-hidden="true">Esc</span><span class="pal-close-x" aria-hidden="true">×</span></button></div>
       <div class="pal-body" role="listbox" aria-label="검색 결과">${body || `<div class="pal-empty"><p>검색어를 입력해 보세요.</p></div>`}</div>
       <div class="pal-foot"><span><span class="kbd">↑</span> <span class="kbd">↓</span> 이동</span><span><span class="kbd">Enter</span> 열기</span><span><span class="kbd">Esc</span> 닫기</span><span>⌘K / Ctrl+K</span></div>
     </div></div>`;
@@ -2554,6 +2554,7 @@
       case "modalclose": closeModal(); break;
       case "palpick": { const it = PAL.flat[num(ds.idx)]; if (it) palActivate(it); break; }
       case "palback": if (e.target === el) closePalette(); break;
+      case "palclose": closePalette(); break;
       case "palrec": { state.pal.q = ds.val || ""; state.pal.sel = 0; palSearchDebounced(state.pal.q); renderPalette(); focusSoon("#palInput"); break; }
       case "livespan": state.liveSpan = ds.val === "week" ? "week" : "day"; renderRail(); if (route.tab === "home" && route.sub === "brief") render({ fresh: false }); break;
       case "retry": retryCurrent(); break;
