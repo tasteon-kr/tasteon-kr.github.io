@@ -1,8 +1,8 @@
 /* ==========================================================================
-   TASTE ON v10.3 — app.js
-   · 순백(#FFFFFF) 기본 + 옵시디언(#08090A) 다크 · ⌘K 커맨드 팔레트 · 토스증권식 미니 시그널 · 티커 스트립
-   · P0 데이터 신뢰도 7건(연도 축·월간 비교 위치·태그 교정·record_type 분리·날짜 기준·가격 품질·수집 범위)
-   · 데이터: stats 스냅샷(+라이브 갱신) · 공개 신호 피드 · 글로벌 레이더 · 검색·언급 시그널 · 공개 제품 미리보기
+   TASTE ON v10.4 — app.js
+   · 홈: Bento Grid × Minimalism × 일본 디자인 7원칙 (상단 마키 티커 제거 · 주식사이트 감성 제거)
+   · 급상승 F&B 일간(전일 검색 + 최근 24h 언급) / 주간(7일 종합) 토글 · 순백(#FFFFFF) 기본 + 옵시디언(#08090A) 다크
+   · ⌘K 커맨드 팔레트 · P0 데이터 신뢰도 7건 · 데이터: stats 스냅샷(+라이브 갱신) · 공개 신호 피드 · 글로벌 레이더
    · 라우터: #/tab/sub · 제품 상세 #p=<id>
    · 모든 외부 문자열은 esc() 로 이스케이프, 출처 URL은 http(s)만 허용
    ========================================================================== */
@@ -128,11 +128,10 @@
     drill: { brand: "", loading: false, items: [], req: 0 },
     an: { period: "30d", compare: false, cat: "", brand: "", hide: { prev: false, ma: false }, zoom: null, heatSel: "", bcat: "전체", anim: "" },
     deep: { kw: "", ytAll: false, cust: "" },
-    home: { chart: "launch", span: "1y", pure: false, events: false },
     kamis: { q: "", cat: "", sort: "chg" },
     pal: { q: "", sel: 0, loading: false, products: [], recent: [] },
     resting: false,
-    liveOpen: false,
+    liveSpan: "day",
   };
   let route = { tab: "home", sub: "brief" };
   let detailBefore = null, DETAIL_ID = null, DB_FOCUS_PENDING = false;
@@ -389,6 +388,7 @@
     if (!r) { route = { tab: "home", sub: "brief" }; history.replaceState(null, "", "#/home/brief"); render({ fresh: true }); return; }
     const tabChanged = r.tab !== route.tab;
     route = { tab: r.tab, sub: r.sub };
+    if (!(r.tab === "home" && r.sub === "brief")) BZ_ENTERED = false;
     if (tabChanged) resetSubState(r.tab, r.sub);
     render({ fresh: true });
     scrollMainTop();
@@ -414,7 +414,7 @@
       `</nav>` +
       `<div class="side-meta">` +
       `<div>기준 <b>${esc(dotDate(todayKST()))} KST</b></div>` +
-      `<div>수록 <b>${fmt(num(S().total_products))}건</b> · <b>${fmt(num(S().total_brands))}개</b> 브랜드</div>` +
+      (route.tab === "home" ? "" : `<div>수록 <b>${fmt(num(S().total_products))}건</b> · <b>${fmt(num(S().total_brands))}개</b> 브랜드</div>`) +
       `<div>최신 집계 <b>${esc(ymLabel(latestFullYm()))}</b>${latestAnyYm() !== latestFullYm() ? " · 진행 중 <b>" + esc(ymShort(latestAnyYm())) + "</b>" : ""}</div>` +
       `<div>신호 업데이트 <b>${esc(RADAR_S && RADAR_S.generated_label ? RADAR_S.generated_label : "—")}</b></div>` +
       `</div>`;
@@ -446,61 +446,90 @@
     </section>`;
   }
 
-  function liveModel() {
+  /* ---------- v10.4 급상승 F&B — 일간(전일 검색 + 최근 24h 언급) / 주간(7일 종합) ---------- */
+  function parseMentions(one) {
+    const s = String(one || "");
+    const mn = s.match(/뉴스\s*24h\s*([\d,]+)\s*건/);
+    const mb = s.match(/블로그\s*(오늘|어제)\s*([\d,]+)\s*건/);
+    const news = mn ? num(String(mn[1]).replace(/,/g, "")) : 0;
+    const blog = mb ? num(String(mb[2]).replace(/,/g, "")) : null;
+    return { news, blog, mention: news + (blog || 0) };
+  }
+  function liveSearchDay(kw) {
+    const st = LIVE && LIVE.search_trend ? LIVE.search_trend : null;
+    const ser = st && st.series_30d ? st.series_30d[kw] : null;
+    if (!ser || !Array.isArray(ser.ratio) || !ser.ratio.length) return null;
+    const r = ser.ratio;
+    const date = Array.isArray(ser.dates) && ser.dates.length ? String(ser.dates[ser.dates.length - 1]) : "";
+    return { latest: num(r[r.length - 1]), prev: r.length > 1 ? num(r[r.length - 2]) : null, date };
+  }
+  function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+  /* 일간 점수 = 전일 검색 지수(로그 정규화) 50% + 최근 24시간 뉴스·블로그 언급(로그 정규화) 50% → 0~100 */
+  function dayRanking(weekItems) {
+    const rows = (weekItems || []).map((it) => {
+      const mt = parseMentions(it.one);
+      const sd = liveSearchDay(it.keyword) || { latest: 0, date: "" };
+      const sNorm = clamp01(Math.log10(1 + Math.max(0, sd.latest)) / 2);
+      const mNorm = clamp01((Math.log10(1 + Math.max(0, mt.mention)) - 0.3) / 2.3);
+      const score = Math.round(1000 * (0.5 * sNorm + 0.5 * mNorm)) / 10;
+      return { keyword: it.keyword, score, latest: sd.latest, searchDate: sd.date, news: mt.news, blog: mt.blog, mention: mt.mention };
+    });
+    rows.sort((x, y) => y.score - x.score || String(x.keyword).localeCompare(String(y.keyword)));
+    rows.forEach((r, i) => { r.rank = i + 1; });
+    return rows;
+  }
+  function liveModel(span) {
+    const sp = span === "day" || span === "week" ? span : (state.liveSpan === "day" ? "day" : "week");
     const ng = LIVE && LIVE.silgeom && Array.isArray(LIVE.silgeom.items) ? LIVE.silgeom.items : null;
     if (ng && ng.length) {
+      const week = ng.map((it) => ({ rank: num(it.rank), keyword: String(it.keyword || ""), badge: String(it.badge || "—"), score: it.score, one: String(it.one_liner || "") }));
+      if (sp === "day") {
+        const day = dayRanking(week);
+        const dd = day.length && day[0].searchDate ? day[0].searchDate : "";
+        return {
+          source: "naver", span: "day", searchDate: dd,
+          items: day.map((d) => ({ rank: d.rank, keyword: d.keyword, score: d.score, badge: "—", one: "전일 검색 " + fmt1(d.latest) + " · 24h 언급 " + fmt(d.mention) + "건 (뉴스 " + fmt(d.news) + "건)" })),
+          label: "일간 — 전일(" + (dd ? dotDate(dd) : "—") + ") 검색 지수 50% + 최근 24시간 뉴스·블로그 언급 50%",
+          foot: "일간 · TASTE ON 자체 산식 점수 · " + timeKST(LIVE.generated_at_kst || LIVE.generated_at),
+          short: "전일 검색 · 최근 24시간 언급",
+          note: dd ? "전일(" + shortDate(dd) + ") 검색 + 최근 24시간 언급 기준" : "전일 검색 + 최근 24시간 언급 기준",
+        };
+      }
       return {
-        source: "naver",
-        items: ng.slice(0, 10).map((it) => ({ rank: num(it.rank), keyword: String(it.keyword || ""), badge: String(it.badge || "—"), score: it.score, one: String(it.one_liner || "") })),
-        label: "검색어 트렌드 · 쇼핑 클릭 추이 · 뉴스·블로그 언급 · 검색 교차 신호",
-        foot: "검색·언급 시그널" + (/첫 스냅샷/.test(String(LIVE.silgeom.baseline || "")) ? " · 첫 집계라 순위 변동은 다음 집계부터" : (LIVE.silgeom.baseline ? " · " + LIVE.silgeom.baseline : "")) + " · TASTE ON 자체 산식 점수 · " + timeKST(LIVE.generated_at_kst || LIVE.generated_at),
-        short: "검색·언급 시그널 · 하루 4회 집계",
-        updated: LIVE.generated_at_kst || "",
+        source: "naver", span: "week", searchDate: "",
+        items: week,
+        label: "주간 — 최근 7일 검색 모멘텀·뉴스·블로그 언급 교차 신호",
+        foot: "주간 · TASTE ON 자체 산식 점수 · " + timeKST(LIVE.generated_at_kst || LIVE.generated_at),
+        short: "최근 7일 검색·언급 종합 · 하루 4회 집계",
+        note: "최근 7일 검색·언급 종합 기준",
       };
     }
     const fb = (REALTIME && Array.isArray(REALTIME.keywords) ? REALTIME.keywords : []).slice(0, 10);
     return {
-      source: "news",
-      items: fb.map((k, i) => ({ rank: i + 1, keyword: String(k.keyword || ""), count: num(k.count), badge: "" })),
+      source: "news", span: sp, searchDate: "",
+      items: fb.map((k, i) => ({ rank: i + 1, keyword: String(k.keyword || ""), count: num(k.count), score: null, badge: "", one: "" })),
       label: "최근 7일 국내 뉴스 헤드라인 키워드 언급 수 (검색 연동 전 대체)",
-      foot: "기준: 뉴스 키워드 언급 수 · 순위 변동은 검색 연동 후 표시" + (REALTIME && REALTIME.news_articles_count ? " · 기사 " + fmt(REALTIME.news_articles_count) + "건" : ""),
+      foot: "기준: 뉴스 키워드 언급 수" + (REALTIME && REALTIME.news_articles_count ? " · 기사 " + fmt(REALTIME.news_articles_count) + "건" : ""),
       short: "뉴스 키워드 언급 수 기준",
+      note: "최근 7일 뉴스 언급 기준",
     };
+  }
+  function liveSegHTML() {
+    const sp = state.liveSpan === "week" ? "week" : "day";
+    return `<div class="seg live-seg" role="group" aria-label="급상승 F&amp;B 집계 기간 — 일간 또는 주간">` +
+      `<button type="button" class="seg-btn" data-act="livespan" data-val="day" aria-pressed="${sp === "day"}" title="전일 검색 + 최근 24시간 언급">일간</button>` +
+      `<button type="button" class="seg-btn" data-act="livespan" data-val="week" aria-pressed="${sp === "week"}" title="최근 7일 종합">주간</button></div>`;
   }
   function liveBoxHTML() {
     const m = liveModel();
-    const open = !!state.liveOpen;
-    const showN = open ? Math.min(10, m.items.length) : Math.min(8, m.items.length);
-    const rows = m.items.slice(0, showN).map((it, i) => {
-      let mv = "";
-      if (m.source === "naver") {
-        const b = it.badge || "";
-        if (b && b !== "—" && b !== "-") {
-          const cls = /^▲/.test(b) ? "up" : /^▼/.test(b) ? "down" : /NEW/i.test(b) ? "new" : "same";
-          mv = ` <span class="rt-move ${cls}">${esc(b)}</span>`;
-        }
-      }
-      const right = m.source === "naver" ? `<span class="rk-sc">${esc(String(it.score != null ? Math.round(num(it.score)) : ""))}점</span>` : `<span class="rk-sc">${fmt(it.count)}건</span>`;
-      return `<div class="rk-row${i < 3 ? " top3" : ""}"${m.source === "naver" && it.one ? ` data-tip="${attr(it.one)}"` : ""}><span class="rk-num">${i + 1}</span><span class="rk-kw">${esc(it.keyword)}${mv}</span>${right}</div>`;
+    const rows = m.items.slice(0, 10).map((it, i) => {
+      const val = m.source === "naver" ? fmt1(num(it.score)) + "점" : fmt(it.count) + "건";
+      return `<li class="rk-row"><span class="rk-num">${i + 1}</span><button type="button" class="rk-kw" data-act="homekw" data-val="${attr(it.keyword)}"${it.one ? ` title="${attr(it.one)}"` : ""}>${esc(it.keyword)}</button><span class="rk-sc">${esc(val)}</span></li>`;
     }).join("");
-    let spark = "";
-    const series = LIVE && LIVE.shopping_insight && LIVE.shopping_insight.category_food_90d;
-    if (series && Array.isArray(series.ratio) && series.ratio.length > 5) {
-      spark = `<div class="rail-spark" role="img" aria-label="식품 카테고리 검색 클릭 추이 최근 90일">${sparklineSVG(series.ratio.slice(-45).map((v) => num(v)), "var(--accent)")}</div>` +
-        `<p class="rt-note">식품 카테고리 클릭 추이 <b>최근 90일</b> · 최고 100 상대지수</p>`;
-    } else if (LIVE && LIVE.search_trend && LIVE.search_trend.summary) {
-      const top = m.items[0] && m.items[0].keyword;
-      const sr = top && LIVE.search_trend.series_30d ? LIVE.search_trend.series_30d[top] : null;
-      if (sr && Array.isArray(sr.ratio) && sr.ratio.length > 4) {
-        spark = `<div class="rail-spark" role="img" aria-label="${attr(top)} 검색어 트렌드 최근 30일">${sparklineSVG(sr.ratio.map((v) => num(v)), "var(--accent)")}</div>` +
-          `<p class="rt-note">‘${esc(top)}’ 검색어 추이 <b>최근 30일</b> · 최고 100 상대지수</p>`;
-      }
-    }
     return `<section class="rail-card live-box" aria-label="급상승 F&amp;B 1~10위">
-      <div class="rail-head"><span class="rail-title">급상승 F&amp;B</span><span class="stag"><i></i>하루 4회 집계</span></div>
-      <div class="rt-list">${rows || `<p class="small">키워드를 불러오지 못했어요. <button type="button" class="link-btn" data-act="retry">다시 시도</button></p>`}</div>
-      <div class="rt-foot"><span class="rt-foot-main">${esc(m.short)}</span><button type="button" class="rt-toggle" data-act="livemore" aria-expanded="${open ? "true" : "false"}">${open ? "8위까지만 ▴" : "10위까지 ▾"}</button></div>
-      ${open ? `<div class="rt-detail">${spark}<p class="rt-note">${esc(m.label)}</p><p class="rt-note">${esc(m.foot)}</p></div>` : ""}
+      <div class="rail-head"><span class="rail-title">급상승 F&amp;B</span>${liveSegHTML()}</div>
+      <ol class="rk-list">${rows || `<li class="rk-empty">키워드를 불러오지 못했어요. <button type="button" class="link-btn" data-act="retry">다시 시도</button></li>`}</ol>
+      <p class="rt-note">${esc(m.note)}</p>
     </section>`;
   }
   function adSlotHTML() {
@@ -525,60 +554,21 @@
       `<path d="${line} L${w - pad},${h - pad} L${pad},${h - pad} Z" fill="${color}" opacity=".12"></path>` +
       `<path d="${line}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
   }
-
-  /* ---------------- 6-B. v10.3 크롬: 스크롤·진행바·티커·오프라인·갱신·⌘K 팔레트 ---------------- */
-  const PAL = { open: false, flat: [], lastFocus: null, timer: null };
-  function setOffline(on) { SESSION.offline = !!on; const b = $("#offlineBar"); if (b) b.hidden = !on; }
-  function setBusy(on, txt) {
-    SESSION.busy = !!on; const b = $("#refreshBar"); if (!b) return; b.hidden = !on;
-    const t = $("#refreshTxt"); if (t && txt) t.textContent = txt;
-  }
   function sparkSVG(values, color, w, h) {
     const v = (values || []).map(num); if (v.length < 2) return "";
     const pad = 1.5; const max = Math.max.apply(null, v); const min = Math.min.apply(null, v); const span = (max - min) || 1;
     const pts = v.map((x, i) => `${(pad + (i / (v.length - 1)) * (w - pad * 2)).toFixed(1)},${(h - pad - ((x - min) / span) * (h - pad * 2)).toFixed(1)}`);
     return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.join(" ")}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>`;
   }
-  function tickerItems() {
-    const out = [];
-    const m = liveModel();
-    (m.items || []).slice(0, 7).forEach((it) => {
-      if (!it.keyword) return;
-      const b = String(it.badge || "");
-      const hasB = b && b !== "—" && b !== "-";
-      const v = hasB ? b : (it.score != null ? Math.round(num(it.score)) + "점" : "");
-      if (!v) return;
-      const cls = /^▲/.test(v) ? "up" : /^▼/.test(v) ? "down" : /NEW/i.test(v) ? "new" : "flat";
-      out.push({ n: it.keyword, v, cls });
-    });
-    const st = S();
-    if (st.by_ym) {
-      const lf = latestFullYm(); const pm = prevYm(lf); const cur = st.by_ym[lf] || {}; const prv = st.by_ym[pm] || {};
-      const mom = cur.count && prv.count ? ((cur.count - prv.count) / prv.count) * 100 : null;
-      out.push({ n: "수록 신상", v: fmt(st.total_products) + "건", cls: "flat" });
-      if (mom != null) out.push({ n: ymLabel(lf) + " vs " + (+pm.slice(5)) + "월", v: (mom >= 0 ? "+" : "−") + fmt1(Math.abs(mom)) + "%", cls: mom >= 0 ? "up" : "down" });
-      const la = latestAnyYm();
-      if (la !== lf && st.by_ym[la]) out.push({ n: ymShort(la) + " 진행 중", v: fmt(st.by_ym[la].day) + "건(일 단위)", cls: "flat" });
-    }
-    if (KAMIS && Array.isArray(KAMIS.items)) {
-      KAMIS.items.filter((x) => x.ch30 != null).sort((a, b) => Math.abs(num(b.ch30)) - Math.abs(num(a.ch30))).slice(0, 3).forEach((x) => {
-        out.push({ n: x.name + " 30일", v: (x.ch30 > 0 ? "▲ " : x.ch30 < 0 ? "▼ " : "– ") + fmt1(Math.abs(x.ch30)) + "%", cls: x.ch30 > 0 ? "up" : x.ch30 < 0 ? "down" : "flat" });
-      });
-    }
-    if (PRTIMES) out.push({ n: "🇯🇵 PR TIMES 신상", v: fmt(PRTIMES.count) + "건", cls: "flat" });
-    if (CVS) out.push({ n: "편의점 5사 공식 신상", v: fmt(CVS.count) + "건", cls: "flat" });
-    if (GYT) { let tv = 0; Object.keys(GYT.by_country || {}).forEach((k) => { tv += num(GYT.by_country[k].videos_total); }); out.push({ n: "YouTube 4개국", v: fmt(tv) + "영상", cls: "flat" }); }
-    return out;
-  }
-  function renderTicker() {
-    const el = $("#tickerTrack"); if (!el) return;
-    const items = tickerItems();
-    if (!items.length) { el.innerHTML = ""; return; }
-    const one = items.map((it) => `<span class="tk-item"><span class="tk-n">${esc(it.n)}</span><span class="tk-v ${it.cls}">${esc(it.v)}</span></span><span class="tk-sep" aria-hidden="true"></span>`).join("");
-    el.innerHTML = one + one;
+
+  /* ---------------- 6-B. v10.4 크롬: 스크롤·진행바·오프라인·갱신·⌘K 팔레트 ---------------- */
+  const PAL = { open: false, flat: [], lastFocus: null, timer: null };
+  function setOffline(on) { SESSION.offline = !!on; const b = $("#offlineBar"); if (b) b.hidden = !on; }
+  function setBusy(on, txt) {
+    SESSION.busy = !!on; const b = $("#refreshBar"); if (!b) return; b.hidden = !on;
+    const t = $("#refreshTxt"); if (t && txt) t.textContent = txt;
   }
   function initChrome() {
-    const tk = $("#ticker"); if (tk) tk.setAttribute("aria-live", "off");
     const btn = $("#cmdTrigger"); if (btn) btn.addEventListener("click", openPalette);
     const tb = $("#topbar"), pr = $("#readProgress");
     let lastY = window.scrollY || 0;
@@ -851,220 +841,178 @@
     return t;
   }
 
-  /* ---------------- 8-B. v10.3 홈 — Linear/Tesla 초미니멀 + 토스증권プロ 차트 ---------------- */
-  function josaI(word) {
-    const s = String(word || ""); const c = s.charCodeAt(s.length - 1);
-    if (c >= 0xac00 && c <= 0xd7a3) return (c - 0xac00) % 28 === 0 ? "가" : "이";
-    return "가";
+  /* ---------------- 8-B. v10.4 홈 — Bento Grid × Minimalism × 일본 디자인 7원칙 ----------------
+     · 칸소(장식·구분선·아이콘 도배 제거) · 유겐(첫 화면 설명 한 줄) · 후킨세이(히어로 1개만 크게)
+     · 시부이(오렌지 #FE5200 은 핵심 CTA 1곳 + 브랜드 마크에만) · 시젠(테두리·그림자 대신 여백과 배경 톤)
+     · 세이자쿠(카드 순차 등장 · prefers-reduced-motion 존중) · 다츠조쿠(탭·⌘K·우측 레일 유지)
+     · 상단 마키 티커·주식사이트 감성(빨강/파랑 등락·꺾은선 차트)·홈 내부 총건수 미노출 */
+  let BZ_ENTERED = false;
+  function bzOneLine(text, max) {
+    let s = String(text || "").replace(/\s+/g, " ").trim();
+    if (!s) return "";
+    const m = s.match(/^[^.!?。]+[.!?。]?/);
+    if (m) s = m[0].trim();
+    if (s.length > max) {
+      const cut = s.slice(0, max);
+      const sp = cut.lastIndexOf(" ");
+      s = (sp > max * 0.6 ? cut.slice(0, sp) : cut).trim();
+      if (!/[.…]$/.test(s)) s += "…";
+    }
+    return s;
   }
   function renderHomeSkeleton() {
     const panel = $("#panel"); if (!panel) return;
     const t = todayKST();
     panel.innerHTML = `
-      <header class="hero-v3">
-        <div class="eyebrow"><i></i>TASTE ON BRIEF · ${esc(dotDate(t))} ${esc(dowOf(t))} · 하루 4회 집계</div>
-        <h1>오늘의 F&amp;B 흐름을 정리하는 중</h1>
-        <p class="lead">수집 중 → 분석 중 → 정리 완료 순서로 준비하고 있어요. 잠시만 기다려 주세요.</p>
+      <header class="bz-head">
+        <div class="bz-date">TASTE ON BRIEF · ${esc(dotDate(t))} ${esc(dowOf(t))}</div>
+        <h1 class="bz-h1">오늘의 F&amp;B를 한 화면에.</h1>
+        <p class="bz-lead">새로 나온 제품과 지금 찾는 키워드를 불러오는 중이에요.</p>
       </header>
-      <article class="card panel-v3" aria-hidden="true">
-        <div class="skel sk-line" style="width:34%;height:14px;margin-bottom:6px"></div>
-        <div class="skel sk-line" style="width:58%;margin-bottom:14px"></div>
-        <div class="skel sk-chart" style="height:220px"></div>
-      </article>
-      <div class="mc-bento" aria-hidden="true">${[1, 2, 3, 4].map(() => `<div class="sk-mc"><span class="skel sk-line" style="width:46%"></span><span class="skel" style="width:64%;height:26px"></span><span class="skel sk-line" style="width:72%"></span></div>`).join("")}</div>
-      <div aria-hidden="true" style="margin-top:18px">${[1, 2, 3, 4, 5].map(() => `<div class="sk-tb"><span class="skel sk-line"></span><span class="skel sk-line"></span><span class="skel sk-line" style="width:82%"></span></div>`).join("")}</div>
+      <div class="bz-grid" aria-hidden="true">
+        <div class="bz-card bz-hero"><span class="skel sk-line" style="width:30%"></span><span class="skel" style="width:76%;height:34px;margin-top:16px"></span><span class="skel sk-line" style="width:92%;margin-top:16px"></span></div>
+        <div class="bz-card bz-trend">${[1, 2, 3, 4, 5].map(() => `<span class="skel sk-line" style="height:14px;margin-bottom:12px"></span>`).join("")}</div>
+        <div class="bz-card bz-new">${[1, 2, 3].map(() => `<span class="skel sk-line" style="height:14px;margin-bottom:12px"></span>`).join("")}</div>
+        <div class="bz-card bz-cal">${[1, 2, 3].map(() => `<span class="skel sk-line" style="height:14px;margin-bottom:12px"></span>`).join("")}</div>
+      </div>
       <p class="sr-only" role="status">수집 중 · 오늘 신상 확인 중</p>`;
   }
-
-  function homeLaunchSeries(span) {
-    const bm = S().by_ym || {};
-    const cur = latestAnyYm();
-    const keys = dataMonthKeys().filter((k) => k <= cur);
-    let arr;
-    if (span === "3m") arr = keys.slice(-3);
-    else if (span === "6m") arr = keys.slice(-6);
-    else arr = keys.filter((k) => k >= "2026-01");
-    if (!arr.length) arr = keys.slice(-12);
-    const pure = !!state.home.pure;
-    const labels = [], full = [], vals = [];
-    arr.forEach((ym) => {
-      const row = bm[ym] || {};
-      labels.push(ymShort(ym));
-      full.push(ymLabel(ym) + (ym === cur ? " · 월 진행 중" : ""));
-      vals.push(pure ? num(row.pure_new) : num(row.count));
-    });
-    return { labels, full, vals, keys: arr, cur, pure };
+  function bzHeroPick() {
+    const items = state.recent.items || [];
+    if (!items.length) return null;
+    const isEv = (p) => p.record_type === "할인 행사" || p.record_type === "이벤트" || p.record_type === "프로모션";
+    const pool = items.filter((p) => !isEv(p));
+    const today = todayKST();
+    const todays = pool.filter((p) => String(p.date || "").slice(0, 10) === today);
+    return todays[0] || pool[0] || items[0] || null;
   }
-  function homeSearchSeries(span) {
-    const hs = DEEP && DEEP.home && DEEP.home.search ? DEEP.home.search : null;
-    if (!hs) return null;
-    const sec = span === "90d" ? hs.d90 : hs.d30;
-    if (!sec || !Array.isArray(sec.dates)) return null;
-    const kws = hs.keywords || [];
-    const labels = sec.dates.map((d) => String(d).slice(5).replace("-", "."));
-    const full = sec.dates.map((d) => String(d).replace(/-/g, "."));
-    const cols = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"];
-    const series = kws.map((kw, i) => ({ key: "k" + i, name: kw, values: (sec.values && sec.values[kw]) || [], color: cols[i % cols.length] }));
-    return { labels, full, series, kws };
-  }
-  /* P0-2: 월간 비교 — 누적 KPI 옆이 아니라 'YYYY년 M월 vs 전월' 옆에만 증감률 배지를 둔다 */
-  function momStripHTML() {
-    const km = S().kpi_monthly || {};
-    if (!km.ym) return "";
-    const pure = !!state.home.pure;
-    const cur = pure ? km.pure_new : km.count, prev = pure ? km.pure_new_prev : km.prev;
-    const d = pure ? km.pure_new_mom_pct : km.mom_pct;
-    if (d == null) return "";
-    const up = d >= 0;
-    const badge = `<span class="delta ${up ? "up" : "down"}">${up ? "▲" : "▼"} ${fmt1(Math.abs(d))}%</span>`;
-    if (pure) {
-      return `<div class="mom-strip"><span class="mom-main">${esc(ymLabel(km.ym))} vs ${esc(ymLabel(km.prev_ym))} · 순수 신제품 <b>${fmt(cur)}건</b> / <b>${fmt(prev)}건</b></span>${badge}<span class="mom-note">행사·굿즈·리뉴얼·재출시·출시 예정 제외</span></div>`;
+  function bzHeroHTML(today) {
+    const p = bzHeroPick();
+    if (p) {
+      const iso = /^\d{4}-\d{2}-\d{2}/.test(p.date) ? p.date.slice(0, 10) : "";
+      const isToday = iso === today;
+      const line = bzOneLine(p.highlight || p.summary || "", 120);
+      const price = p.price_krw != null ? fmt(p.price_krw) + "원" : "가격 미공개";
+      return `<article class="bz-card bz-hero" style="--i:0">
+        <div class="bz-hero-top">
+          <div class="bz-kicker">${isToday ? "오늘의 신상" : "최신 신상"} · ${esc(p.brand)}${p.age19 ? " · 19세 이상" : ""}</div>
+          <h2 class="bz-hero-name"><button type="button" data-detail="${attr(p.id)}">${esc(p.name)}</button></h2>
+          ${line ? `<p class="bz-hero-line">${esc(line)}</p>` : ""}
+        </div>
+        <div class="bz-hero-foot">
+          <div class="bz-hero-meta"><span class="bz-price">${esc(price)}</span><span class="bz-date">${esc(p.dateLabel)}</span></div>
+          <button type="button" class="bz-cta" data-detail="${attr(p.id)}">제품 보기</button>
+        </div>
+      </article>`;
     }
-    const dayUp = num(km.day_mom_pct) >= 0;
-    return `<div class="mom-strip"><span class="mom-main">${esc(ymLabel(km.ym))} vs ${esc(ymLabel(km.prev_ym))} · 신상 <b>${fmt(cur)}건</b> / <b>${fmt(prev)}건</b></span>${badge}` +
-      `<span class="mom-note">일 단위 출시일 기준 <b>${fmt(km.day_precision)}건</b> (${dayUp ? "▲" : "▼"} ${fmt1(Math.abs(num(km.day_mom_pct)))}%)</span>` +
-      `<span class="mom-note">월 단위 표기 <b>${fmt(km.month_only)}건</b> (${fmt1(km.month_only_pct)}%)</span>` +
-      (km.added_0102 ? `<span class="mom-note">1/2 00:21 추가 수집 <b>${fmt(km.added_0102)}건</b> 포함 · 수집 범위 상이</span>` : "") + `</div>`;
-  }
-  function mcCardHTML(kwObj, idx) {
-    const kw = kwObj.keyword; const mom = pctTurn(kwObj.mom7);
-    const chgCls = mom == null ? "flat" : mom > 0.05 ? "up" : mom < -0.05 ? "down" : "flat";
-    const chg = mom == null ? "검색 추이" : (mom >= 0 ? "▲ " : "▼ ") + fmt1(Math.abs(mom)) + "%";
-    const hs = DEEP && DEEP.home && DEEP.home.search && DEEP.home.search.d30 && DEEP.home.search.d30.values ? DEEP.home.search.d30.values[kw] : null;
-    const cls = idx === 0 ? "mc lead" : (idx === 3 ? "mc wide" : "mc");
-    const spark = hs && hs.length > 4 ? `<div class="mc-spark" aria-hidden="true">${sparkSVG(hs.map(num), "var(--accent)", idx === 0 ? 128 : 72, idx === 0 ? 40 : 24)}</div>` : `<span class="mc-nospark">7일 ${mom == null ? "–" : (mom >= 0 ? "+" : "−") + fmt1(Math.abs(mom)) + "%"}</span>`;
-    const sm = kwObj.summary || {}; const g = kwObj.gender || {};
-    const isF = (sm.gender_dominant || "여성") === "여성";
-    const share = g.female && g.male ? (isF ? num(g.female.share) : num(g.male.share)) : null;
-    const meta = [sm.top_age ? sm.top_age + " 중심" : "", share != null ? (sm.gender_dominant || (isF ? "여성" : "남성")) + " " + fmt1(share) + "%" : ""].filter(Boolean).join(" · ");
-    const val = fmt1(kwObj.score);
-    return `<article class="${cls}">
-      <div class="mc-top"><button type="button" class="mc-kw mc-link" data-act="homekw" data-val="${attr(kw)}">${esc(kw)}</button><span class="mc-chg ${chgCls}">${esc(chg)}</span></div>
-      <div class="mc-mid"><span class="mc-score"><span class="mc-num" data-count="${num(kwObj.score)}" data-fmt="one" data-key="mc_${attr(kw)}">${esc(val)}</span><span class="mc-unit">점</span></span>${spark}</div>
-      <div class="mc-foot">${idx === 0 ? '<span class="stag live"><i></i>급상승 1위</span>' : ""}<span class="mc-meta">${esc(meta || "연령·성별 집계 중")}</span></div>
-      ${idx === 0 && kwObj.one_liner ? `<p class="mc-sub">${esc(kwObj.one_liner)}</p>` : ""}
+    const m = liveModel();
+    const t0 = (m.items || []).find((x) => x.keyword);
+    if (!t0) return "";
+    const val = m.source === "naver" ? fmt1(num(t0.score)) + "점" : fmt(t0.count) + "건";
+    return `<article class="bz-card bz-hero" style="--i:0">
+      <div class="bz-hero-top">
+        <div class="bz-kicker">오늘의 급상승 키워드</div>
+        <h2 class="bz-hero-name"><button type="button" data-act="homekw" data-val="${attr(t0.keyword)}">${esc(t0.keyword)}</button></h2>
+        ${t0.one ? `<p class="bz-hero-line">${esc(t0.one)}</p>` : ""}
+      </div>
+      <div class="bz-hero-foot">
+        <div class="bz-hero-meta"><span class="bz-price">${esc(val)}</span></div>
+        <button type="button" class="bz-cta" data-act="homekw" data-val="${attr(t0.keyword)}">트렌드 보기</button>
+      </div>
     </article>`;
   }
-  function padShort(iso) { const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[2] + "." + m[3] : shortDate(iso); }
-  function homeTableData() {
+  function bzTrendCardHTML() {
+    const m = liveModel();
+    const rows = (m.items || []).slice(0, 5).map((it) => {
+      const val = m.source === "naver" ? fmt1(num(it.score)) : fmt(it.count) + "건";
+      return `<li class="bz-rank-row"><span class="bz-rank-n">${it.rank}</span><button type="button" class="bz-rank-kw" data-act="homekw" data-val="${attr(it.keyword)}">${esc(it.keyword)}</button><span class="bz-rank-sc">${esc(val)}</span></li>`;
+    }).join("");
+    return `<article class="bz-card bz-trend" style="--i:1">
+      <div class="bz-card-head"><h2 class="bz-card-title">급상승 F&amp;B</h2>${liveSegHTML()}</div>
+      <ol class="bz-rank">${rows || `<li class="bz-empty">키워드를 불러오지 못했어요.</li>`}</ol>
+      <p class="bz-note">${esc(m.note)}</p>
+    </article>`;
+  }
+  function bzNewCardHTML(today) {
     const items = state.recent.items || [];
     const isEv = (p) => p.record_type === "할인 행사" || p.record_type === "이벤트" || p.record_type === "프로모션";
-    const evCount = items.filter(isEv).length;
-    const list = (state.home.events ? items : items.filter((p) => !isEv(p)));
-    return { list, evCount, shown: list.slice(0, 6) };
-  }
-  function homeTableHTML() {
-    const r = state.recent;
-    if (r.loading && !(r.items || []).length) {
-      return [1, 2, 3, 4].map(() => `<div class="sk-tb"><span class="skel sk-line"></span><span class="skel sk-line"></span><span class="skel sk-line" style="width:78%"></span></div>`).join("");
-    }
-    const d = homeTableData();
-    if (!d.list.length) return `<p class="tb-empty">${r.items && r.items.length ? "행사·프로모션만 있어 지금은 숨겼어요. ‘행사·프로모션 포함’을 켜면 볼 수 있어요." : "최근 3일 출시 기록을 불러오지 못했어요."} <button type="button" class="link-btn" data-act="retry">다시 시도</button></p>`;
-    return d.shown.map((p) => {
+    const hero = bzHeroPick();
+    const pool = items.filter((p) => !isEv(p) && (!hero || p.id !== hero.id));
+    /* 브랜드가 겹치지 않게 골고루 4개 (부족하면 같은 브랜드 최대 2개까지 보충) */
+    const list = []; const bseen = {};
+    pool.forEach((p) => { const b = String(p.brand || ""); if (list.length < 4 && !bseen[b]) { bseen[b] = 1; list.push(p); } });
+    pool.forEach((p) => { const b = String(p.brand || ""); if (list.length < 4 && list.indexOf(p) < 0 && bseen[b] < 2) { bseen[b] += 1; list.push(p); } });
+    const rows = list.map((p) => {
       const iso = /^\d{4}-\d{2}-\d{2}/.test(p.date) ? p.date.slice(0, 10) : "";
-      const tags = (p.keywords || []).slice(0, 2).join(", ");
+      const line = bzOneLine(p.highlight || p.summary || "", 58);
       const price = p.price_krw != null ? fmt(p.price_krw) + "원" : "가격 미공개";
-      return `<div class="tb-row">
-        <span class="tb-dt">${esc(padShort(iso || p.date))}${iso ? " " + esc(dowOf(iso)) : ""}</span>
-        <span class="tb-br">${esc(p.brand)}</span>
-        <span class="tb-main"><button type="button" class="tb-nm" data-detail="${attr(p.id)}">${esc(p.name)}</button><span class="tb-sub"><span>${esc(p.category)}${p.sub_category ? " · " + esc(p.sub_category) : ""}</span>${tags ? `<span>${esc(tags)}</span>` : ""}${p.record_type && p.record_type !== "신제품" ? rtBadgeHTML(p.record_type) : ""}${p.age19 ? '<span class="rt-badge">19+</span>' : ""}</span></span>
-        <span class="tb-pr">${esc(price)}</span>
-      </div>`;
+      return `<li><button type="button" class="bz-prow" data-detail="${attr(p.id)}">
+        <span class="bz-prow-main"><span class="bz-prow-brand">${esc(p.brand)} · ${esc(iso ? shortDate(iso) : p.dateLabel)}</span><span class="bz-prow-name">${esc(p.name)}</span>${line ? `<span class="bz-prow-line">${esc(line)}</span>` : ""}</span>
+        <span class="bz-prow-meta">${esc(price)}</span>
+      </button></li>`;
     }).join("");
+    return `<article class="bz-card bz-new" style="--i:2">
+      <div class="bz-card-head"><h2 class="bz-card-title">최근 3일 신상</h2><button type="button" class="bz-more" data-act="sub" data-sub="recent">전체 보기 →</button></div>
+      ${rows ? `<ul class="bz-plist">${rows}</ul>` : `<p class="bz-empty">최근 3일 출시 기록을 불러오지 못했어요. <button type="button" class="bz-more" data-act="retry">다시 시도</button></p>`}
+    </article>`;
+  }
+  function bzCalCardHTML(today) {
+    const bd = S().by_date || {};
+    const ups = Object.keys(bd).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k) && k > today).sort().slice(0, 5);
+    const rows = ups.map((iso) => {
+      const d = daysBetween(today, iso);
+      return `<li><button type="button" class="bz-calrow" data-act="calday" data-date="${attr(iso)}">
+        <span class="bz-cal-d">D-${d}</span><span class="bz-cal-date">${esc(shortDate(iso))} ${esc(dowOf(iso))}요일</span></button></li>`;
+    }).join("");
+    return `<article class="bz-card bz-cal" style="--i:3">
+      <div class="bz-card-head"><h2 class="bz-card-title">출시 예정</h2><button type="button" class="bz-more" data-act="tabgo" data-tab="calendar" data-sub="upcoming">캘린더 →</button></div>
+      ${rows ? `<ul class="bz-callist">${rows}</ul>` : `<p class="bz-empty">예정된 출시 일정이 없어요.</p>`}
+      <p class="bz-note">예정일은 브랜드 사정으로 바뀔 수 있어요.</p>
+    </article>`;
+  }
+  function bzHotCardHTML() {
+    const hl = (S().recent_highlights || []).filter((x) => x && x.name && x.highlight).slice(0, 3);
+    if (!hl.length) return "";
+    const cols = hl.map((x) => `<li><button type="button" class="bz-hot-it" data-detail="${attr(x.id)}">
+      <span class="bz-hot-name">${esc(x.name)}</span>
+      <span class="bz-hot-line">${esc(bzOneLine(x.highlight, 52))}</span>
+      <span class="bz-hot-meta">${esc(x.brand || "")}${x.date ? " · " + esc(shortDate(x.date)) : ""}</span>
+    </button></li>`).join("");
+    return `<article class="bz-card bz-hot" style="--i:4">
+      <div class="bz-card-head"><h2 class="bz-card-title">이번 주 화제</h2><button type="button" class="bz-more" data-act="sub" data-sub="weekly">주간 하이라이트 →</button></div>
+      <ul class="bz-hot-grid">${cols}</ul>
+    </article>`;
   }
   function viewHome(sub) {
     if (sub === "recent") return viewHomeRecent();
     if (sub === "weekly") return viewHomeWeekly();
     if (!STATS) { renderHomeSkeleton(); return; }
-    const today = todayKST(); const y = +today.slice(0, 4), mo = +today.slice(5, 7), dd = +today.slice(8, 10);
-    const weekWord = ["첫", "둘째", "셋째", "넷째", "다섯째"][Math.floor((dd - 1) / 7)] || "첫";
-    const km = S().kpi_monthly || {};
-    const live = liveModel(); const topKws = (live.items || []).slice(0, 3).map((it) => it.keyword).filter(Boolean);
-    const k0 = topKws[0], k1 = topKws[1], k2 = topKws[2];
-    const headline = k0 && k1 ? `이번 주 F&amp;B 키워드, <em>${esc(k0)}·${esc(k1)}</em>${josaI(k1)} 앞서가요` : "이번 주 F&amp;B 키워드, 지금 가장 뜨는 흐름";
-    const mom = km.mom_pct;
-    const lead = `${+y}년 ${mo}월 ${weekWord} 주 · 최신 집계 ${ymLabel(km.ym || latestFullYm())} 신상은 ${ymLabel(km.prev_ym || prevYm(latestFullYm()))}보다 ${mom == null ? "…" : Math.abs(Math.round(mom)) + "% " + (mom >= 0 ? "늘었어요" : "줄었어요")}. 검색 모멘텀과 출시 흐름을 한 화면에서 읽어 보세요.`;
-    const chips = (live.items || []).slice(0, 8).map((it, i) => `<button type="button" class="kchip${i < 2 ? " hot" : ""}" data-act="homekw" data-val="${attr(it.keyword)}">#${esc(it.keyword)}</button>`).join("");
-    const isSearch = state.home.chart === "search";
-    const spanLaunch = ["3m", "6m", "1y"].indexOf(state.home.span) >= 0 ? state.home.span : "1y";
-    const spanSearch = state.home.span === "90d" ? "90d" : "30d";
-    const modeSeg = `<div class="seg" role="group" aria-label="메인 차트 선택"><button type="button" class="seg-btn" data-act="homechart" data-val="search" aria-pressed="${isSearch}">검색 관심</button><button type="button" class="seg-btn" data-act="homechart" data-val="launch" aria-pressed="${!isSearch}">신상 출시</button></div>`;
-    const spanSeg = isSearch
-      ? `<div class="seg" role="group" aria-label="기간 선택"><button type="button" class="seg-btn" data-act="homespan" data-val="30d" aria-pressed="${spanSearch === "30d"}">30일</button><button type="button" class="seg-btn" data-act="homespan" data-val="90d" aria-pressed="${spanSearch === "90d"}">90일</button></div>`
-      : `<div class="seg" role="group" aria-label="기간 선택"><button type="button" class="seg-btn" data-act="homespan" data-val="3m" aria-pressed="${spanLaunch === "3m"}">3M</button><button type="button" class="seg-btn" data-act="homespan" data-val="6m" aria-pressed="${spanLaunch === "6m"}">6M</button><button type="button" class="seg-btn" data-act="homespan" data-val="1y" aria-pressed="${spanLaunch === "1y"}">1Y</button></div>`;
-    const pureChip = isSearch ? "" : `<button type="button" class="kchip" data-act="homepure" aria-pressed="${!!state.home.pure}">순수 신제품만</button>`;
-    const ls = isSearch ? null : homeLaunchSeries(spanLaunch);
-    const ss = isSearch ? homeSearchSeries(spanSearch) : null;
-    const chartTitle = isSearch ? "검색 관심 추이" : "신상 출시 추이";
-    let chartSub;
-    if (isSearch) chartSub = `급상승 F&amp;B TOP 키워드 · 최근 ${spanSearch === "90d" ? "90일" : "30일"} 검색 관심도(기간 내 최고 = 100 상대지수) · ${dotDate(today)} 기준`;
-    else chartSub = `${ls.keys.length ? ymLabel(ls.keys[0]) + " – " + ymLabel(ls.keys[ls.keys.length - 1]) : ""}${ls.cur === ls.keys[ls.keys.length - 1] ? " (" + ymShort(ls.cur) + " 월 진행 중)" : ""} · TASTE ON SIGNAL · 마우스·터치로 월별 수치`;
-    const legendHtml = isSearch && ss ? `<div class="hleg">${ss.series.map((x) => `<span class="hleg-it"><i class="hleg-sw" style="background:${x.color}" aria-hidden="true"></i>${esc(x.name)}</span>`).join("")}</div>` : "";
-    const mcKws = deepDoc() ? (() => {
-      const list = DEEP.demographics.keywords || [];
-      const want = ["라면", "프로틴", "편의점 신상", "버터떡"];
-      const out = [];
-      want.forEach((w) => { const f = list.find((k) => k.keyword === w); if (f) out.push(f); });
-      if (out.length < 4) list.forEach((k) => { if (out.length < 4 && out.indexOf(k) < 0) out.push(k); });
-      return out;
-    })() : [];
-    const td = homeTableData();
-    const place = window.innerWidth < 560 ? "브랜드·신상·키워드 검색" : "브랜드, 신상, 키워드를 검색해 보세요";
+    const today = todayKST();
+    const wk = liveModel("week").items || [];
+    let sugs = wk.slice(0, 5).map((it) => it.keyword).filter(Boolean);
+    if (sugs.length < 4) sugs = ["라면", "프로틴", "편의점 신상", "초코", "CU"];
+    const animate = !BZ_ENTERED; BZ_ENTERED = true;
     const html = `
-      <header class="hero-v3">
-        <div class="eyebrow"><i></i>TASTE ON BRIEF · ${dotDate(today)} ${dowOf(today)} · 하루 4회 집계</div>
-        <h1>${headline}</h1>
-        <p class="lead">${esc(lead)}</p>
-        <button type="button" class="cmdbar" id="homeCmd" aria-haspopup="dialog" aria-label="통합 검색 열기">
-          <span class="cb-ico" aria-hidden="true">⌕</span><span class="cb-txt">${esc(place)}</span><span class="kbd" aria-hidden="true">⌘K</span><span class="cb-go">검색</span>
+      <header class="bz-head">
+        <div class="bz-date">TASTE ON BRIEF · ${esc(dotDate(today))} ${esc(dowOf(today))}</div>
+        <h1 class="bz-h1">오늘의 F&amp;B를 한 화면에.</h1>
+        <p class="bz-lead">새로 나온 제품과 지금 찾는 키워드만 골라 담았어요.</p>
+        <button type="button" class="bz-search" id="homeCmd" aria-haspopup="dialog" aria-label="통합 검색 열기">
+          <span class="bz-search-ico" aria-hidden="true">⌕</span><span class="bz-search-txt">브랜드, 제품명, 키워드 검색…</span><span class="kbd" aria-hidden="true">⌘K</span>
         </button>
+        <div class="bz-sugs" role="group" aria-label="추천 검색어"><span class="bz-sugs-l">추천</span>${sugs.map((k) => `<button type="button" class="bz-sug" data-act="homekw" data-val="${attr(k)}">${esc(k)}</button>`).join("")}</div>
       </header>
-      <div class="hero-chips" role="group" aria-label="지금 뜨는 키워드"><span class="hk-label">지금 뜨는</span>${chips}</div>
-      <article class="card panel-v3">
-        <div class="card-head">
-          <div><div class="card-title">${esc(chartTitle)}</div><div class="card-sub">${chartSub}</div></div>
-          <div class="home-ctrls">${modeSeg}${spanSeg}${pureChip}</div>
-        </div>
-        ${legendHtml}
-        <div id="homeMainChart" class="chart-wrap"></div>
-        ${isSearch ? "" : momStripHTML()}
-        <p class="chart-note">${isSearch ? "<b>마우스·터치</b>로 짚으면 날짜별 키워드 값이 보여요. 기간 안에서 가장 높았던 날을 100으로 둔 상대지수라 절대 검색량이 아니에요." : "<b>마우스·터치·←→ 키</b>로 짚으면 그달 신상 수와 전월 대비 증감이 보여요. " + (ls.cur === ls.keys[ls.keys.length - 1] ? "이번 달은 월 진행 중이라 일자가 확정된 출시분이 반영돼요." : "")}</p>
-      </article>
-      ${mcKws.length ? `<section class="sec-block first" aria-label="토스증권식 미니 시그널"><div class="sec-head"><h2>지금 뜨는 4개 키워드</h2><span class="idx">점수 = 검색·언급 교차 신호 · 하루 4회 집계</span></div><div class="mc-bento">${mcKws.map(mcCardHTML).join("")}</div></section>` : ""}
-      <section class="sec-block" aria-labelledby="t-new3">
-        <div class="sec-head"><h2 id="t-new3">최근 3일 신상</h2><div class="home-ctrls"><span class="idx">${esc(dotDate(state.recent.from || addDays(today, -2)))}–${esc(dotDate(state.recent.to || today))} 출시일 기준 · ${fmt(state.recent.total || 0)}건</span><button type="button" class="kchip" data-act="homeevents" aria-pressed="${!!state.home.events}">행사·프로모션 포함${td.evCount ? " (" + td.evCount + ")" : ""}</button><button type="button" class="link-btn" data-act="sub" data-sub="recent">전체 보기 →</button></div></div>
-        <div class="htable" aria-live="polite">${homeTableHTML()}</div>
-        <p class="chart-note">신제품·리뉴얼·재출시·출시 예정만 신상으로 표시하고, <b>할인 행사·이벤트·프로모션</b>은 배지로 구분해 기본 목록에서 뺐어요. 날짜는 <b>출시일</b> 기준이며 일자가 없으면 월 단위로 표기해요.</p>
-      </section>
-      <div class="mobile-live"><div class="mobile-brand-card">${brandCardHTML()}</div>${liveBoxHTML()}${adSlotHTML()}</div>`;
+      <div class="bz-grid${animate ? " bz-in" : ""}">
+        ${bzHeroHTML(today)}
+        ${bzTrendCardHTML()}
+        ${bzNewCardHTML(today)}
+        ${bzCalCardHTML(today)}
+        ${bzHotCardHTML()}
+      </div>
+      <div class="mobile-live"><div class="mobile-brand-card">${brandCardHTML()}</div>${adSlotHTML()}</div>`;
     $("#panel").innerHTML = html;
-    const c = $("#homeMainChart");
-    if (c) {
-      const compact = (c.clientWidth || window.innerWidth) < 560;
-      if (isSearch) {
-        if (ss) {
-          TO.lineChart(c, {
-            labels: ss.labels, series: ss.series.map((x) => ({ key: x.key, name: x.name, values: x.values.map((v) => num(v) * 0.9), color: x.color })), height: compact ? 230 : 300, compact, ariaLabel: "급상승 F&B 키워드 검색 관심 추이 최근 " + (spanSearch === "90d" ? "90일" : "30일"),
-            yFmt: (v) => String(Math.round(v)),
-            tip: (i) => { let hh = `<div class="tip-row"><b>${esc(ss.full[i] || "")}</b></div>`; ss.series.forEach((x) => { hh += `<div class="tip-row"><span><i class="tip-dot" style="background:${x.color}"></i>${esc(x.name)}</span><span class="tip-val">${fmt1(x.values[i])}</span></div>`; }); return hh; },
-          });
-        } else { c.innerHTML = `<div class="state-box"><h3>검색 추이를 불러오지 못했어요</h3><p>잠시 후 다시 시도해 주세요.</p><div class="state-acts"><button type="button" class="btn sm accent" data-act="retry">다시 시도</button></div></div>`; }
-      } else {
-        const maxV = Math.max.apply(null, ls.vals.concat([0]));
-        const mi = ls.vals.indexOf(maxV);
-        TO.lineChart(c, {
-          labels: ls.labels, series: [{ key: "launch", name: ls.pure ? "순수 신제품" : "신상 출시", values: ls.vals, color: "var(--chart-1)", area: true }], height: compact ? 230 : 300, compact,
-          ariaLabel: "신상 출시 추이 " + ls.labels.join(", "),
-          yFmt: (v) => (v >= 1000 ? (Math.round(v / 100) / 10).toString().replace(/\.0$/, "") + "천" : String(Math.round(v))),
-          markMax: { sub: ymShort(ls.keys[mi]) + (ls.pure ? " 순수 신제품" : " 월간 신상"), label: fmt(maxV) + "건" },
-          tip: (i) => { const v = ls.vals[i]; const pv = i > 0 ? ls.vals[i - 1] : null; const dlt = pv ? pctChange(v, pv) : null; return `<div class="tip-row"><b>${esc(ls.full[i])}</b></div><div class="tip-row"><span><i class="tip-dot" style="background:var(--chart-1)"></i>${ls.pure ? "순수 신제품" : "신상 출시"}</span><span class="tip-val">${fmt(v)}건</span></div>` + (dlt != null ? `<div class="tip-row"><span>전월 대비</span><span class="tip-val">${dlt >= 0 ? "▲" : "▼"} ${Math.abs(Math.round(dlt * 10) / 10)}%</span></div>` : "") + (ls.keys[i] === ls.cur ? `<div class="tip-row"><span>월 진행 중</span></div>` : ""); },
-        });
-      }
-    }
-    runCountUps($("#panel"));
     bindTagTips($("#panel"));
   }
-
   function new3RowsHTML(items, compact) {
     if (!items || !items.length) return `<div class="state-box"><h3>최근 3일 출시 기록이 없어요</h3><p>출시일이 일 단위로 확인된 신상이 아직 없어요.</p></div>`;
     return items.map((p) => {
@@ -2492,8 +2440,7 @@
       case "palpick": { const it = PAL.flat[num(ds.idx)]; if (it) palActivate(it); break; }
       case "palback": if (e.target === el) closePalette(); break;
       case "palrec": { state.pal.q = ds.val || ""; state.pal.sel = 0; palSearchDebounced(state.pal.q); renderPalette(); focusSoon("#palInput"); break; }
-      case "homepure": state.home.pure = !state.home.pure; render({ fresh: false }); break;
-      case "homeevents": state.home.events = !state.home.events; render({ fresh: false }); break;
+      case "livespan": state.liveSpan = ds.val === "week" ? "week" : "day"; renderRail(); if (route.tab === "home" && route.sub === "brief") render({ fresh: false }); break;
       case "retry": retryCurrent(); break;
       case "dbrt": state.db.rt = ds.val || "all"; renderDB(); break;
       case "kcat": state.kamis.cat = ds.val || ""; render({ fresh: false }); break;
@@ -2529,7 +2476,6 @@
       case "dbjump": state.db = { q: "", brand: ds.brand || "", cat: "", sort: "recent", items: [], total: 0, loading: false, loaded: false, req: state.db.req || 0 }; navigate("db", "search"); dbFetch(); scrollMainTop(); break;
       case "dbcat": state.db.cat = ds.val || ""; dbFetch(); break;
       case "dbbrand": state.db.brand = state.db.brand === ds.val ? "" : ds.val; dbFetch(); break;
-      case "livemore": state.liveOpen = !state.liveOpen; renderRail(); if (route.tab === "home" && route.sub === "brief") render({ fresh: false }); break;
       case "dbclearq": { state.db.q = ""; const qi = $("#dbQ"); if (qi) qi.value = ""; DB_FOCUS_PENDING = true; dbFetch(); break; }
       case "dbclearbrand": state.db.brand = ""; dbFetch(); break;
       case "dbclearcat": state.db.cat = ""; dbFetch(); break;
@@ -2553,17 +2499,6 @@
       case "deepkw": if (ds.val) { state.deep.kw = ds.val; render({ fresh: false }); } break;
       case "ytall": state.deep.ytAll = !state.deep.ytAll; render({ fresh: false }); break;
       case "cust": state.deep.cust = ds.val || ""; render({ fresh: false }); break;
-      case "homechart": {
-        state.home.chart = ds.val === "launch" ? "launch" : "search";
-        if (state.home.chart === "search") state.home.span = (state.home.span === "90d") ? "90d" : "30d";
-        else state.home.span = ["3m", "6m", "1y"].indexOf(state.home.span) >= 0 ? state.home.span : "1y";
-        render({ fresh: false }); break;
-      }
-      case "homespan": {
-        const v = ds.val || "";
-        state.home.span = (["3m", "6m", "1y", "30d", "90d"].indexOf(v) >= 0) ? v : (state.home.chart === "search" ? "30d" : "1y");
-        render({ fresh: false }); break;
-      }
       case "homekw": goKeyword(ds.val || ""); break;
       default: break;
     }
@@ -2639,7 +2574,7 @@
   }
   async function boot() {
     initTheme(); loadScraps(); updateScrapCount(); bindGlobalEvents(); initChrome(); startBootStages();
-    if (!location.hash || location.hash === "#/" || location.hash === "#") renderHomeSkeleton();
+    /* v10.4: 부트 오버레이(fixed)가 화면을 덮고 있어 스켈레톤을 먼저 그리지 않는다 — 스켈레톤→실화면 교체 CLS 0 */
     const res = await Promise.all([
       fetchJSON("data/stats_snapshot.json"), fetchJSON("public_radar_latest.json"), fetchJSON("public_radar_summary.json"),
       fetchJSON("data/global_radar_preview.json"), fetchJSON("data/signal_yoy.json"), fetchJSON("data/realtime_trends_v10.json"),
@@ -2657,7 +2592,7 @@
     else if (r) { route = { tab: r.tab, sub: r.sub }; }
     else { route = { tab: "home", sub: "brief" }; try { history.replaceState(null, "", "#/home/brief"); } catch (e) { /* noop */ } }
     if (route.tab === "scraps") ensureScrapsLoaded();
-    renderRail(); renderTicker(); render({ fresh: true });
+    renderRail(); render({ fresh: true });
     hideBoot();
     if (viaProduct) openProduct(viaProduct, true);
     // 스탯 백그라운드 갱신 (스냅샷과 다를 때만) — 갱신 중 진행 바 표시
@@ -2667,7 +2602,7 @@
       /* v10.3: 연도 축(by_ym)·record_type·태그 교정이 반영된 스키마(by_ym 포함)일 때만 라이브 스냅샷으로 교체.
          구 스키마 응답은 연도 축이 없어 v10.3 정적 스냅샷과 섞이면 숫자가 어긋나므로 무시한다. */
       if (x && x.ok && x.data && x.data.by_ym && x.data.updated_at && STATS && x.data.updated_at !== STATS.updated_at) {
-        STATS = x.data; renderSide(); renderTicker(); renderRail(); if (["home", "analysis", "report", "calendar"].includes(route.tab)) render({ fresh: false });
+        STATS = x.data; renderSide(); renderRail(); if (["home", "analysis", "report", "calendar"].includes(route.tab)) render({ fresh: false });
       }
     }).catch(() => { setBusy(false); });
     if (route.tab === "db" && route.sub === "search" && !state.db.loaded && !viaProduct) dbFetch();
