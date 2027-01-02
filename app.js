@@ -640,7 +640,7 @@
         <p class="lead">${esc(lead)}</p>
       </header>
       <form class="home-search" id="homeSearch" role="search">
-        <input class="home-q" id="homeQ" type="search" autocomplete="off" aria-label="브랜드, 신상, 키워드 검색" placeholder="브랜드, 신상, 키워드로 검색해 보세요" maxlength="80">
+        <input class="home-q" id="homeQ" type="search" autocomplete="off" aria-label="브랜드, 신상, 키워드 검색" placeholder="${attr(window.innerWidth < 560 ? "브랜드·신상·키워드 검색" : "브랜드, 신상, 키워드로 검색해 보세요")}" maxlength="80">
         <button type="submit" class="home-go">검색</button>
       </form>
       <div class="home-kws" role="group" aria-label="급상승 키워드"><span class="hk-label">지금 뜨는</span>${chips}</div>
