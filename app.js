@@ -1,7 +1,8 @@
 /* ==========================================================================
-   TASTE ON v11.0 — app.js
+   TASTE ON v11.2 — app.js
    · 독립 대문(랜딩): 해시 없음 / #landing → 블랙키위식 첫 화면(사이드바 0 · 2줄 카피 · 알약 검색 · 급상승 칩 5 · 페이드 프리뷰 · 4단계 탭)
    · 대시보드: 3단 레이아웃 · 홈 Bento Grid · ⌘K 팔레트 · 급상승 F&B 일간/주간 · 순백(#FFFFFF) 기본 + 옵시디언(#08090A) 다크
+   · v11.2: 내부 전 탭 대문 톤 통일 · 상단 메뉴 5개(신상·출시 캘린더·분석·글로벌·리포트) · 스크랩=헤더 북마크 · 딥다이브 키워드 검색 지표 · TEMP_PUBLIC_BETA_OPEN
    · 라우터: 대문 #landing · 대시보드 #/tab/sub · 제품 상세 #p=<id> · 구버전 #tab= 호환
    · 모든 외부 문자열은 esc() 로 이스케이프, 출처 URL은 http(s)만 허용
    ========================================================================== */
@@ -16,6 +17,10 @@
   const IG_URL = "https://www.instagram.com/tasteon.kr/";
   /* v9.2 정책 유지: 기기 3대 제한은 1/8 베타 전까지 비활성 */
   const DEVICE_LIMIT_ENABLED = false;
+  /* v11.2: 지인 피드백용 임시 전체 오픈 스위치 — true면 로그인 없이 제품 DB 전체 조회(search_products_v2) 시도.
+     서버 RLS/권한으로 막히면 에러 대신 정중히 안내하고 미리보기(search_products_preview) 50건으로 자동 폴백한다.
+     임시 오픈 종료 시 false 로 바꾸면 기존 미리보기 동작으로 되돌아간다. */
+  const TEMP_PUBLIC_BETA_OPEN = true;
   /* 🔒 Lab 탭은 v10.0에서도 비노출 유지 */
   const THEME_KEY = "tasteon_theme_v10";
   const SCRAP_KEY = "tasteon_scraps_v10";
@@ -23,16 +28,22 @@
   const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
   const DOW = ["일", "월", "화", "수", "목", "금", "토"];
 
+  /* v11.2: 상단 메뉴 5개 — 대문 헤더와 100% 동일(순서·명칭). 제품 DB는 신상 소메뉴, 출시 전 레이더는 분석 소메뉴, 스크랩은 헤더 북마크 아이콘 */
   const TABS = {
-    home: { label: "홈", subs: [["brief", "오늘의 브리핑"], ["recent", "최근 3일 신상"], ["weekly", "주간 하이라이트"]] },
+    home: { label: "신상", subs: [["brief", "오늘의 브리핑"], ["recent", "최근 3일 신상"], ["weekly", "주간 하이라이트"], ["db", "제품 DB"]] },
     calendar: { label: "출시 캘린더", subs: [["month", "월별 캘린더"], ["upcoming", "출시 예정 D-Day"]] },
-    analysis: { label: "분석", subs: [["deep", "딥다이브"], ["overview", "종합 대시보드"], ["trend", "추이·계절"], ["brands", "기업 랭킹"], ["cost", "원가·교역 지표"]] },
-    db: { label: "제품 DB", subs: [["search", "제품 검색"], ["brands", "기업 찾기"]] },
-    global: { label: "글로벌", subs: [["all", "해외 요약"], ["analysis", "해외 분석"], ["jp", "🇯🇵 일본"], ["tw", "🇹🇼 대만"], ["cn", "🇨🇳 중국·홍콩"], ["us", "🇺🇸 미국"], ["uk", "🇬🇧🇪🇺 영국·유럽"], ["sea", "🌏 동남아·호주"]] },
-    report: { label: "리포트", subs: [["week", "이번 주 브리핑"], ["month", "월간 스냅샷"], ["annual", "연간 결산"]] },
-    radar: { label: "레이더", subs: [["funnel", "출격 대기 레이더"], ["prepare", "신제품 준비 신호"], ["naming", "네이밍 선행 포착"], ["import", "해외 유입 신상"], ["ingredient", "원료·성분 트렌드"]] },
-    scraps: { label: "스크랩", subs: [["list", "내 스크랩"]] },
+    analysis: { label: "분석", subs: [["deep", "딥다이브"], ["overview", "종합 대시보드"], ["trend", "추이·계절"], ["brands", "기업 랭킹"], ["cost", "원가·교역 지표"], ["radar", "출시 전 레이더"]] },
+    global: { label: "글로벌", subs: [["all", "요약·분석"], ["jp", "일본"], ["tw", "대만"], ["cn", "중국·홍콩"], ["us", "미국"], ["uk", "영국·유럽"], ["sea", "동남아·호주"]] },
+    report: { label: "리포트", subs: [["month", "월간 리포트"], ["week", "주간 리포트"], ["annual", "연간 결산"]] }
   };
+  const PSEUDO_TABS = { scraps: { label: "스크랩", subs: [["", "스크랩"]] } };
+  /* 2단계 소메뉴(제품 DB · 출시 전 레이더) */
+  const TAB_SUB2 = {
+    home: { db: [["search", "제품 검색"], ["brands", "기업 찾기"]] },
+    analysis: { radar: [["funnel", "출격 대기 레이더"], ["prepare", "신제품 준비 신호"], ["naming", "네이밍 선행 포착"], ["import", "해외 유입 신상"], ["ingredient", "원료·성분 트렌드"]] }
+  };
+  function tabMeta(tab) { return TABS[tab] || PSEUDO_TABS[tab] || null; }
+  function sub2List(tab, sub) { const m = TAB_SUB2[tab]; return m && m[sub] ? m[sub] : null; }
 
   /* ---------------- 1. Utils ---------------- */
   const $ = (sel, root) => (root || document).querySelector(sel);
@@ -112,7 +123,7 @@
   function prefersReduced() { try { return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } }
 
   /* ---------------- 2. Data state ---------------- */
-  let STATS = null, RADAR_L = null, RADAR_S = null, GLOBAL = null, YOY = null, REALTIME = null, LIVE = null, OPENAPI = null, DEEP = null;
+  let STATS = null, RADAR_L = null, RADAR_S = null, GLOBAL = null, YOY = null, REALTIME = null, LIVE = null, OPENAPI = null, DEEP = null, SEARCHAD = null;
   let RECORD_TYPES = {}, TAG_FIX = {}, CVS = null, PRTIMES = null, FOODNEWS = null, OPENSUM = null, GYT = null, KAMIS = null;
   const SESSION = { busy: false, offline: false, bootAt: 0 };
   const state = {
@@ -132,14 +143,16 @@
     resting: false,
     liveSpan: "day",
   };
-  let route = { tab: "home", sub: "brief" };
+  let route = { tab: "home", sub: "brief", sub2: "" };
   let detailBefore = null, DETAIL_ID = null, DB_FOCUS_PENDING = false;
 
   function loadScraps() { try { const a = JSON.parse(localStorage.getItem(SCRAP_KEY) || "[]"); state.scraps = new Set(Array.isArray(a) ? a.map(String) : []); } catch (e) { state.scraps = new Set(); } }
   function saveScraps() { try { localStorage.setItem(SCRAP_KEY, JSON.stringify(Array.from(state.scraps))); } catch (e) { /* noop */ } updateScrapCount(); }
   function updateScrapCount() {
     const el = $("#scrapCount"); if (!el) return;
-    if (state.scraps.size > 0) { el.hidden = false; el.textContent = String(state.scraps.size); } else { el.hidden = true; el.textContent = "0"; }
+    if (state.scraps.size > 0) { el.hidden = false; el.textContent = String(state.scraps.size > 99 ? "99+" : state.scraps.size); } else { el.hidden = true; el.textContent = "0"; }
+    const nb = $("#scrapNavBtn");
+    if (nb) nb.setAttribute("aria-label", state.scraps.size > 0 ? "스크랩 보기 (" + state.scraps.size + "건)" : "스크랩 보기");
   }
 
   async function fetchJSON(url, timeout) {
@@ -355,39 +368,83 @@
     const btn = $(`#tabNav .tab-btn[data-tab="${route.tab}"]`);
     const nav = $("#tabNav");
     if (btn && nav && nav.scrollWidth > nav.clientWidth + 1 && btn.scrollIntoView) { try { btn.scrollIntoView({ inline: "nearest", block: "nearest" }); } catch (e) { /* noop */ } }
+    const sb = $("#scrapNavBtn");
+    if (sb) { if (route.tab === "scraps") sb.setAttribute("aria-current", "true"); else sb.removeAttribute("aria-current"); }
     moveTabInd();
   }
-  /* v11.0: 독립 대문 — 해시 없음 / # / #landing / #/landing → 랜딩, 그 외는 기존 대시보드 딥링크 그대로 */
+  /* v11.0: 독립 대문 — 해시 없음 / # / #landing / #/landing → 랜딩, 그 외는 대시보드 딥링크 그대로
+     v11.2: 메뉴 5개 개편 — 구 딥링크(#/db/*, #/radar/*, #/scrap*, #tab=radar, #/report/monthly 등) 100% 호환 */
   function parseHash() {
     const h = location.hash || "";
-    if (!h || h === "#" || h === "#/" || h === "#landing" || h === "#/landing") return { landing: true };
-    if (/^#p=/.test(h)) return { product: decodeURIComponent(h.slice(3)), tab: "db", sub: "search", viaProduct: true };
-    const m = h.match(/^#\/([a-z]+)(?:\/([^/?#]+))?/);
+    if (!h || h === "#" || h === "#/") return { landing: true };
+    if (h === "#landing" || h === "#/landing") return { landing: true };
+    if (/^#p=/.test(h)) return { product: decodeURIComponent(h.slice(3)), tab: "home", sub: "db", sub2: "search", viaProduct: true };
+    /* 구 딥링크: #/db/search · #/db/brands → 신상 › 제품 DB */
+    let m = h.match(/^#\/db(?:\/([^/?#]+))?/);
+    if (m) return { tab: "home", sub: "db", sub2: m[1] === "brands" ? "brands" : "search" };
+    /* 구 딥링크: #/radar/<sub> → 분석 › 출시 전 레이더 */
+    m = h.match(/^#\/radar(?:\/([^/?#]+))?/);
+    if (m) { const ss = ["funnel", "prepare", "naming", "import", "ingredient"]; return { tab: "analysis", sub: "radar", sub2: ss.includes(m[1]) ? m[1] : "funnel" }; }
+    /* 스크랩: #/scrap · #/scraps · #/scraps/<any> → 헤더 북마크 화면 */
+    if (/^#\/scraps?(?:\/|$)/.test(h)) return { tab: "scraps", sub: "", sub2: "" };
+    m = h.match(/^#\/([a-z]+)(?:\/([^/?#]+))?(?:\/([^/?#]+))?/);
     if (m && TABS[m[1]]) {
-      const tab = m[1]; const subs = TABS[tab].subs.map((s) => s[0]);
-      const sub = m[2] && subs.includes(m[2]) ? m[2] : subs[0];
-      return { tab, sub };
+      const tab = m[1]; const subs = TABS[tab].subs.map((x) => x[0]);
+      let subRaw = m[2] || "";
+      if (tab === "report" && subRaw === "monthly") subRaw = "month";
+      if (tab === "report" && subRaw === "weekly") subRaw = "week";
+      const sub = subRaw && subs.includes(subRaw) ? subRaw : subs[0];
+      const s2 = sub2List(tab, sub); let sub2 = "";
+      if (s2) { const k = m[3]; sub2 = k && s2.some((x) => x[0] === k) ? k : s2[0][0]; }
+      return { tab, sub, sub2 };
     }
     /* 구버전 딥링크(#tab=radar) 호환 */
     const lg = h.match(/^#tab=([a-z]+)(?:&sub=([a-z]+))?/);
-    if (lg && TABS[lg[1]]) {
-      const tab = lg[1]; const subs = TABS[tab].subs.map((s) => s[0]);
-      const sub = lg[2] && subs.includes(lg[2]) ? lg[2] : subs[0];
-      return { tab, sub };
+    if (lg) {
+      const t = lg[1]; const sr = lg[2] || "";
+      if (t === "scraps" || t === "scrap") return { tab: "scraps", sub: "", sub2: "" };
+      if (t === "db") return { tab: "home", sub: "db", sub2: sr === "brands" ? "brands" : "search" };
+      if (t === "radar") { const ss = ["funnel", "prepare", "naming", "import", "ingredient"]; return { tab: "analysis", sub: "radar", sub2: ss.includes(sr) ? sr : "funnel" }; }
+      if (TABS[t]) {
+        const subs = TABS[t].subs.map((x) => x[0]); const sub = sr && subs.includes(sr) ? sr : subs[0];
+        const s2 = sub2List(t, sub);
+        return { tab: t, sub, sub2: s2 ? s2[0][0] : "" };
+      }
     }
     return null;
   }
   function navigate(tab, sub, opts) {
-    if (!TABS[tab]) tab = "home";
-    const subs = TABS[tab].subs.map((s) => s[0]);
+    opts = opts || {};
+    /* 구 경로 호환: db → 신상 › 제품 DB · radar → 분석 › 출시 전 레이더 · scrap(s) → 스크랩 */
+    if (tab === "db") { opts = { top: opts.top, sub2: sub === "brands" ? "brands" : "search" }; tab = "home"; sub = "db"; }
+    else if (tab === "radar") { opts = { top: opts.top, sub2: ["funnel", "prepare", "naming", "import", "ingredient"].includes(sub) ? sub : "funnel" }; tab = "analysis"; sub = "radar"; }
+    else if (tab === "scrap" || tab === "scraps") { tab = "scraps"; sub = ""; }
+    if (!tabMeta(tab)) tab = "home";
+    let target;
+    if (tab === "scraps") {
+      sub = ""; target = "#/scraps";
+      if (LANDING) showLanding(false);
+      if (location.hash === target) { route = { tab: "scraps", sub: "", sub2: "" }; render({ fresh: true }); return; }
+      route = { tab: "scraps", sub: "", sub2: "" };
+      location.hash = target;
+      if (opts.top) scrollMainTop();
+      return;
+    }
+    const subs = TABS[tab].subs.map((x) => x[0]);
     if (!sub || !subs.includes(sub)) sub = subs[0];
-    const target = `#/${tab}/${sub}`;
+    const s2 = sub2List(tab, sub);
+    let sub2 = "";
+    if (s2) {
+      const want = opts.sub2 || "";
+      sub2 = want && s2.some((x) => x[0] === want) ? want : (route.tab === tab && route.sub === sub && route.sub2 && s2.some((x) => x[0] === route.sub2) && !want ? route.sub2 : s2[0][0]);
+    }
+    target = `#/${tab}/${sub}` + (sub2 ? `/${sub2}` : "");
     if (LANDING) showLanding(false);
-    if (location.hash === target && route.tab === tab && route.sub === sub) { render({ fresh: true }); return; }
-    route = { tab, sub };
+    if (location.hash === target && route.tab === tab && route.sub === sub && (route.sub2 || "") === sub2) { render({ fresh: true }); return; }
+    route = { tab, sub, sub2 };
     if (location.hash === target) { render({ fresh: true }); }
     else location.hash = target; // hashchange → render
-    if (opts && opts.top) scrollMainTop();
+    if (opts.top) scrollMainTop();
   }
   function scrollMainTop() {
     try { const y = $("#topbar").getBoundingClientRect().height + 6; window.scrollTo({ top: 0, behavior: prefersReduced() ? "auto" : "smooth" }); } catch (e) { /* noop */ }
@@ -401,22 +458,24 @@
     }
     if (r && r.viaProduct) {
       showLanding(false);
+      route = { tab: "home", sub: "db", sub2: "search" };
       if (!DETAIL_ID) openProduct(r.product, true);
       return;
     }
     if (DETAIL_ID) { DETAIL_ID = null; closeModal(); }
     showLanding(false);
-    if (!r) { route = { tab: "home", sub: "brief" }; history.replaceState(null, "", "#/home/brief"); render({ fresh: true }); return; }
+    if (!r) { route = { tab: "home", sub: "brief", sub2: "" }; history.replaceState(null, "", "#/home/brief"); render({ fresh: true }); return; }
     const tabChanged = r.tab !== route.tab;
-    route = { tab: r.tab, sub: r.sub };
+    route = { tab: r.tab, sub: r.sub, sub2: r.sub2 || "" };
     if (!(r.tab === "home" && r.sub === "brief")) BZ_ENTERED = false;
     if (tabChanged) resetSubState(r.tab, r.sub);
+    else if (r.tab === "home" && r.sub === "db" && !state.db.loaded && !state.db.loading) dbFetch();
+    else if (r.tab === "scraps") ensureScrapsLoaded();
     render({ fresh: true });
     scrollMainTop();
   }
   function resetSubState(tab, sub) {
-    if (tab === "db" && sub === "search" && !state.db.loaded && !state.db.loading) dbFetch();
-    if (tab === "db" && sub === "brands") { /* no fetch */ }
+    if (tab === "home" && sub === "db" && !state.db.loaded && !state.db.loading) dbFetch();
     if (tab === "scraps") ensureScrapsLoaded();
     if (tab === "global") state.gf = { q: "", cat: "", only: false };
     if (tab === "analysis") { /* keep filters */ }
@@ -516,12 +575,21 @@
   /* ---------------- 6. Layout: side, mobile subnav, rail, footer ---------------- */
   function renderSide() {
     const el = $("#sideNav"); if (!el) return;
+    if (route.tab === "scraps") {
+      el.innerHTML = `<div class="side-kicker">BOOKMARKS</div>` +
+        `<div class="side-title">스크랩</div>` +
+        `<nav class="side-nav" aria-label="스크랩 메뉴"><button type="button" class="side-link" data-act="goScraps" aria-current="true"><span>내 스크랩</span></button></nav>` +
+        `<div class="side-meta"><div>제품 카드의 ★ 를 누르면 여기에 모여요</div><div>로그인하면 기기 간 저장됩니다 · 지금은 이 브라우저에만 저장돼요</div></div>`;
+      return;
+    }
     const t = TABS[route.tab];
     if (!t) return;
+    const s2 = sub2List(route.tab, route.sub);
     el.innerHTML = `<div class="side-kicker">${route.tab === "global" ? "GLOBAL RADAR" : "MENU"}</div>` +
       `<div class="side-title">${esc(t.label)}</div>` +
       `<nav class="side-nav" aria-label="${attr(t.label)} 세부 메뉴">` +
-      t.subs.map((s, i) => `<button type="button" class="side-link" data-act="sub" data-sub="${attr(s[0])}" aria-current="${route.sub === s[0] ? "true" : "false"}"><span>${esc(subLabel(s[0], s[1]))}</span><span class="sl-n">${pad2(i + 1)}</span></button>`).join("") +
+      t.subs.map((x) => `<button type="button" class="side-link" data-act="sub" data-sub="${attr(x[0])}" aria-current="${route.sub === x[0] ? "true" : "false"}"><span>${esc(subLabel(x[0], x[1]))}</span></button>` +
+        (route.sub === x[0] && s2 ? `<div class="side-sub2">${s2.map((y) => `<button type="button" class="side-link" data-act="sub2" data-sub2="${attr(y[0])}" aria-current="${(route.sub2 || s2[0][0]) === y[0] ? "true" : "false"}"><span>${esc(y[1])}</span></button>`).join("")}</div>` : "")).join("") +
       `</nav>` +
       `<div class="side-meta">` +
       `<div>기준 <b>${esc(dotDate(todayKST()))} KST</b></div>` +
@@ -536,8 +604,11 @@
   }
   function renderSubnavMobile() {
     const el = $("#subnavMobile"); if (!el) return;
+    if (route.tab === "scraps") { el.innerHTML = ""; return; }
     const t = TABS[route.tab]; if (!t) return;
-    el.innerHTML = t.subs.map((s) => `<button type="button" class="sub-chip" data-act="sub" data-sub="${attr(s[0])}" aria-current="${route.sub === s[0] ? "true" : "false"}">${esc(subLabel(s[0], s[1]))}</button>`).join("");
+    const s2 = sub2List(route.tab, route.sub);
+    el.innerHTML = t.subs.map((x) => `<button type="button" class="sub-chip" data-act="sub" data-sub="${attr(x[0])}" aria-current="${route.sub === x[0] ? "true" : "false"}">${esc(subLabel(x[0], x[1]))}</button>`).join("") +
+      (s2 ? s2.map((y) => `<button type="button" class="sub-chip sub-chip-2" data-act="sub2" data-sub2="${attr(y[0])}" aria-current="${(route.sub2 || s2[0][0]) === y[0] ? "true" : "false"}">${esc(y[1])}</button>`).join("") : "");
   }
   function brandCardHTML() {
     return `<section class="rail-card brand-card" aria-label="TASTE ON 공식 채널">
@@ -653,7 +724,8 @@
   }
   function renderRail() {
     const el = $("#rail"); if (!el) return;
-    el.innerHTML = brandCardHTML() + liveBoxHTML() + adSlotHTML();
+    /* v11.2: 우측 레일은 브랜드 카드 + 광고 슬롯만 — 중앙 본문과 겹치는 급상승 F&B 박스는 홈 본문 카드 하나로 정리 */
+    el.innerHTML = brandCardHTML() + adSlotHTML();
   }
   function sparklineSVG(values, color) {
     const w = 240, h = 52, pad = 3;
@@ -740,6 +812,7 @@
       if (!qq || t.label.toLowerCase().indexOf(qq) >= 0) tabs.push({ kind: "tab", tab: k, sub: t.subs[0][0], title: t.label + " 탭", sub2: t.subs.map((s) => subLabel(s[0], s[1])).join(" · ") });
       t.subs.forEach((sb) => { const lab = subLabel(sb[0], sb[1]); if (qq && lab.toLowerCase().indexOf(qq) >= 0) tabs.push({ kind: "tab", tab: k, sub: sb[0], title: lab, sub2: t.label + " › " + lab }); });
     });
+    if (!qq || "스크랩".indexOf(qq) >= 0 || "scrap".indexOf(qq) >= 0 || "북마크".indexOf(qq) >= 0) tabs.push({ kind: "tab", tab: "scraps", sub: "", title: "스크랩", sub2: "북마크한 제품 모아보기" });
     const brands = [], kws = [], prods = [];
     if (qq) {
       (S().brands || []).forEach((b) => { if (String(b.brand).toLowerCase().indexOf(qq) >= 0 && brands.length < 6) brands.push({ kind: "brand", val: b.brand, title: b.brand, sub2: (b.main_cat || "") + " · 수록 " + fmt(b.count) + "건" }); });
@@ -1149,7 +1222,7 @@
       <div class="panel-head"><div class="ph-txt"><div class="kicker">HOME · RECENT 3 DAYS</div><h1 class="h1">최근 3일 신상</h1><p class="lead">${dotDate(r.from)} – ${dotDate(r.to)} 출시일 기준 · 총 ${fmt(r.total)}건${r.total > 50 ? " (상위 50건 표시)" : ""}</p></div>
       <button type="button" class="btn sm" data-act="sub" data-sub="brief">← 브리핑으로</button></div>
       <div class="new3-list">${new3RowsHTML(r.items, false)}</div>
-      ${r.total > 50 ? `<p class="small" style="margin-top:10px">무료 미리보기는 최대 50건까지 표시합니다. 제품 DB에서 기업·카테고리로 좁혀 보세요.</p>` : ""}`;
+      ${r.total > 50 ? `<p class="small" style="margin-top:10px">최근 3일 목록은 최대 50건까지 표시합니다. 제품 DB에서 기업·카테고리로 좁혀 보세요.</p>` : ""}`;
   }
   function viewHomeWeekly() {
     const s = S(); const today = todayKST();
@@ -1614,6 +1687,61 @@
       if (img.complete && img.naturalWidth === 0) fail();
     });
   }
+  /* ---------- v11.2: 검색광고 키워드 지표 (딥다이브 키워드 상세 · 월간 검색량·누적 블로그 문서수·자체 경쟁도) ---------- */
+  function searchadOf(keyword) {
+    if (!SEARCHAD || !Array.isArray(SEARCHAD.keywords)) return null;
+    const k = String(keyword || "").trim();
+    return SEARCHAD.keywords.find((x) => String(x.keyword || "").trim() === k) || null;
+  }
+  function fmtRatio(v) { return num(v).toLocaleString("ko-KR", { maximumFractionDigits: 1 }); }
+  function searchadHTML(keyword, sa) {
+    if (!sa) return "";
+    const m = sa.metrics || {};
+    const ad = sa.searchad || {};
+    const grade = m.competition_grade || "—";
+    const ratio = m.blog_saturation_ratio;
+    const pc = num(ad.monthly_pc_qc_cnt), mo = num(ad.monthly_mobile_qc_cnt);
+    const total = num(m.monthly_total_qc);
+    const daily = num(m.daily_avg_qc);
+    const hasBlog = m.blog_total_docs != null && isFinite(num(m.blog_total_docs)) && num(m.blog_total_docs) > 0;
+    const lower = !!m.qc_is_lower_bound || !!ad.monthly_total_qc_is_lower_bound;
+    const gradeCls = ({ "포화": "sat", "치열": "hot", "적정": "ok", "블루오션": "blue" })[grade] || "na";
+    const relAll = Array.isArray(sa.related_keywords) ? sa.related_keywords : [];
+    /* 초코: 검색 결과가 학습지 브랜드로 오매칭돼 F&B 연관 키워드에서 제외 */
+    const excluded = String(keyword) === "초코";
+    const rel = excluded ? [] : relAll.slice(0, 10);
+    const relChips = rel.map((r) => `<button type="button" class="sa-chip" data-act="homekw" data-val="${attr(r.rel_keyword)}" title="${attr("월간 검색량 " + fmt(r.monthly_total_qc) + "회")}"><b>${esc(r.rel_keyword)}</b><small>${fmt(r.monthly_total_qc)}</small></button>`).join("");
+    const relHTML = relChips ? `<div class="sa-chips">${relChips}</div>`
+      : `<p class="sa-empty">연관 데이터 없음${excluded ? " — ‘초코’는 학습지 브랜드 오매칭으로 F&B 연관 키워드에서 제외했어요." : " — 이 키워드의 연관 키워드가 수집되지 않았어요."}</p>`;
+    return `<div class="sa-wrap" aria-label="키워드 검색 지표">
+      <div class="sa-head"><span class="sa-title">키워드 검색 지표</span><span class="sa-sub">월간 검색량 · 누적 블로그 문서수 · TASTE ON 자체 경쟁도</span></div>
+      <div class="sa-cards">
+        <div class="sa-card">
+          <div class="sa-lab">월간 검색량</div>
+          <div class="sa-val">${fmt(total)}<small>회</small>${lower ? `<span class="sa-flag">하한</span>` : ""}</div>
+          <div class="sa-meta">PC ${fmt(pc)} · 모바일 ${fmt(mo)}</div>
+          <div class="sa-foot">일평균 <b>${fmt(daily)}</b>회${lower ? " · ‘< 10’ 항목은 0으로 계산한 하한값" : ""}</div>
+        </div>
+        <div class="sa-card">
+          <div class="sa-lab">누적 블로그 문서수</div>
+          <div class="sa-val">${hasBlog ? fmt(m.blog_total_docs) : "—"}<small>건</small></div>
+          <div class="sa-meta">누적 전체 문서수</div>
+          <div class="sa-foot">월간 발행량 아님 — 키워드를 포함한 누적 문서 수</div>
+        </div>
+        <div class="sa-card sa-grade ${gradeCls}">
+          <div class="sa-lab">경쟁도 <span class="sa-tag">자체 산식</span></div>
+          <div class="sa-val">${esc(grade)}</div>
+          <div class="sa-meta">누적 문서수 ÷ 월간 검색량 × 100 = <b>${ratio == null ? "—" : fmtRatio(ratio) + "%"}</b></div>
+          <div class="sa-foot">${ad.comp_idx ? "검색광고 원본 경쟁정도 " + esc(ad.comp_idx) + " · " : ""}100 미만 블루오션 · 100~500 적정 · 500~2,000 치열 · 2,000+ 포화</div>
+        </div>
+      </div>
+      <div class="sa-rel">
+        <div class="sa-rel-head"><span class="sa-rel-title">연관 키워드</span><span class="sa-rel-sub">월간 검색량순 · 최대 10개${rel.length ? " · 칩을 누르면 제품 DB에서 찾아요" : ""}</span></div>
+        ${relHTML}
+      </div>
+      <p class="chart-note">월간 검색량은 검색광고 키워드도구의 월간 PC·모바일 검색수 추정치예요. 경쟁도는 검색광고가 제공하는 지수가 아니라 <b>누적 블로그 문서수 ÷ 월간 검색량 × 100</b>으로 TASTE ON이 자체 계산한 참고 지표이고, 누적 문서수 기준이라 오래된 키워드일수록 과대평가될 수 있어요(월간 발행량 지표 아님).</p>
+    </div>`;
+  }
   function viewAnalysisDeep() {
     const d = deepDoc(); const panel = $("#panel");
     if (!d) {
@@ -1712,6 +1840,7 @@
         <div class="deep-kws" role="group" aria-label="급상승 키워드 선택">${kwChips}</div>
         <article class="card deep-panel">
           <div class="card-head"><div><div class="card-title"><span class="dp-rank">${pad2(kw.rank)}</span>${esc(kw.keyword)}</div><div class="card-sub">${esc(dm.note || "앵커 기준 상대 지수 · 1.00 = 평균 수준")} · ${esc(dm.window_label || "")}</div></div></div>
+          ${searchadHTML(kw.keyword, searchadOf(kw.keyword))}
           <div class="insight" style="margin-top:10px"><span class="ins-tag">급상승 신호</span><span>${esc(sigLine)}</span></div>
           <div class="dp-grid">
             <div class="dp-block"><div class="dp-h">연령대</div><div class="age-bars">${ageBarsHTML(kw.ages || [], sm.top_age)}</div></div>
@@ -1866,26 +1995,76 @@
   }
 
   /* ---------------- 11. View: PRODUCT DB ---------------- */
-  function dbPayload() {
-    const d = state.db; const p = { p_sort: d.sort || "recent", p_limit: 50, p_offset: 0 };
+  function dbPayload(limit, offset) {
+    const d = state.db; const p = { p_sort: d.sort || "recent", p_limit: limit || 50, p_offset: offset || 0 };
     if (d.q.trim()) p.p_q = d.q.trim();
     if (d.brand) p.p_brand = d.brand;
     if (d.cat) p.p_category = d.cat;
     return p;
   }
-  async function dbFetch() {
-    const d = state.db; const seq = ++d.req; d.loading = true;
-    if (route.tab === "db" && route.sub === "search") renderDB();
-    const res = await sbRpc("search_products_preview", dbPayload());
-    if (seq !== d.req) return;
-    d.loading = false; d.loaded = true;
-    if (res.ok && res.data && Array.isArray(res.data.items)) {
-      let items = res.data.items.map(mapRow);
-      // 최신순(내림차순) 기본 정렬 보강: 날짜 없는 항목은 맨 아래로
-      if ((d.sort || "recent") === "recent") items.sort(byRecentDesc);
-      d.items = items; d.total = num(res.data.total != null ? res.data.total : res.data.total_count); d.error = "";
-    } else { d.items = []; d.total = 0; d.error = "제품 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요."; }
-    if (route.tab === "db" && route.sub === "search") renderDB();
+  /* search_products_v2 응답 행 → mapRow 호환 행 */
+  function v2Row(it) {
+    return Object.assign({}, it, {
+      release_date: it.release_date || it.date || "",
+      price_text: it.price_text != null ? it.price_text : (it.price != null ? it.price : ""),
+      summary: it.summary != null ? it.summary : (it.desc || ""),
+      highlight: it.highlight != null ? it.highlight : "",
+    });
+  }
+  /* v11.2: TEMP_PUBLIC_BETA_OPEN 이면 로그인 없이 search_products_v2(전체 조회 · 50건씩 페이지) 시도,
+     서버에서 막히면 세션 1회만 확인 후 미리보기 50건으로 자동 폴백한다. */
+  let DB_FULL_MODE = "";
+  function dbV2BlockedMemo() { try { return sessionStorage.getItem("tasteon_db_v2_blocked") === "1"; } catch (e) { return false; } }
+  function setDbV2BlockedMemo(on) { try { if (on) sessionStorage.setItem("tasteon_db_v2_blocked", "1"); else sessionStorage.removeItem("tasteon_db_v2_blocked"); } catch (e) { /* noop */ } }
+  async function dbFetch(more) {
+    const d = state.db; const seq = ++d.req;
+    if (more) { if (d.loading || d.loadingMore) return; d.loadingMore = true; }
+    else { d.loading = true; d.loadingMore = false; }
+    if (route.tab === "home" && route.sub === "db" && (route.sub2 || "search") === "search") renderDB();
+    const offset = more ? (d.items || []).length : 0;
+    let mode = DB_FULL_MODE || (TEMP_PUBLIC_BETA_OPEN ? (dbV2BlockedMemo() ? "preview" : "v2") : "preview");
+    let res = null, used = mode;
+    if (mode === "v2") {
+      res = await sbRpc("search_products_v2", dbPayload(50, offset));
+      if (seq !== d.req) return;
+      const okV2 = res && res.ok && res.data && Array.isArray(res.data.items);
+      if (!okV2) {
+        if (more) {
+          d.loading = false; d.loadingMore = false; d.hasMore = false;
+          d.fallbackNote = "다음 페이지를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.";
+          if (route.tab === "home" && route.sub === "db" && (route.sub2 || "search") === "search") renderDB();
+          return;
+        }
+        /* 서버 권한·RLS로 막힘 → 세션 동안 미리보기 50건으로 자동 폴백(같은 세션에서 재시도 안 함) */
+        DB_FULL_MODE = "preview"; used = "preview";
+        if (TEMP_PUBLIC_BETA_OPEN) setDbV2BlockedMemo(true);
+      } else {
+        DB_FULL_MODE = "v2";
+      }
+    }
+    if (used === "preview") {
+      res = await sbRpc("search_products_preview", dbPayload(50, 0));
+      if (seq !== d.req) return;
+    }
+    d.loading = false; d.loadingMore = false; d.mode = used; d.hasMore = false;
+    if (res && res.ok && res.data && Array.isArray(res.data.items)) {
+      let items = res.data.items.map((r) => mapRow(used === "v2" ? v2Row(r) : r));
+      if ((d.sort || "recent") === "recent" && used !== "v2") items.sort(byRecentDesc);
+      if (more) items = (d.items || []).concat(items);
+      d.items = items;
+      d.total = num(res.data.total != null ? res.data.total : res.data.total_count);
+      d.hasMore = used === "v2" ? (res.data.has_more != null ? !!res.data.has_more : d.total > d.items.length) : false;
+      d.error = "";
+      if (used === "preview" && TEMP_PUBLIC_BETA_OPEN) {
+        d.fallbackNote = "지금은 전체 조회가 서버에서 아직 열리지 않아 미리보기 50건까지 보여 드려요. 전체 " + fmt(d.total) + "건은 서버 권한이 열리면 자동으로 표시됩니다.";
+      } else if (used === "v2" && TEMP_PUBLIC_BETA_OPEN) {
+        d.fallbackNote = "";
+      }
+    } else {
+      if (!more) { d.items = []; d.total = 0; d.hasMore = false; }
+      d.error = "제품 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.";
+    }
+    if (route.tab === "home" && route.sub === "db" && (route.sub2 || "search") === "search") renderDB();
     if (DB_FOCUS_PENDING) { DB_FOCUS_PENDING = false; focusSoon("#dbQ"); }
   }
   function byRecentDesc(a, b) {
@@ -1908,12 +2087,13 @@
     if (d.cat) chips.push(`<button type="button" class="filter-chip" data-act="dbclearcat">카테고리: ${esc(d.cat)} <span class="x">✕</span></button>`);
     const isEvRt = (p) => p.record_type === "할인 행사" || p.record_type === "이벤트" || p.record_type === "프로모션";
     const rtItems = d.items.filter((p) => rtMode === "all" ? true : rtMode === "new" ? p.record_type === "신제품" : rtMode === "event" ? isEvRt(p) : p.record_type === rtMode);
+    const moreHTML = (d.mode === "v2" && d.hasMore && !d.loading) ? `<div class="db-more"><button type="button" class="btn primary" data-act="dbmore"${d.loadingMore ? " disabled" : ""}>${d.loadingMore ? "불러오는 중…" : "더 보기 — " + fmt(d.items.length) + " / " + fmt(d.total) + "건"}</button><span class="small">50건씩 이어서 불러와요</span></div>` : (d.loadingMore ? `<div class="loading-row"><span class="spinner"></span>다음 50건을 불러오는 중…</div>` : "");
     const listHTML = d.loading
       ? `<div class="sk-tb"><span class="skel sk-line"></span><span class="skel sk-line"></span><span class="skel sk-line" style="width:80%"></span></div>`.repeat(4)
       : d.error ? `<div class="state-box"><h3>제품 목록을 불러오지 못했어요</h3><p>${esc(d.error)}</p><div class="state-acts"><button type="button" class="btn sm accent" data-act="retry">다시 시도</button></div></div>`
       : d.items.length ? (rtItems.length ? `<div class="pgrid">${rtItems.map(pcardHTML).join("")}</div>` : `<div class="empty"><div class="empty-ico" aria-hidden="true">◌</div><h3>이 유형의 제품이 없어요</h3><p>현재 불러온 ${fmt(d.items.length)}건 기준이에요. 필터를 ‘전체’로 바꿔 보세요.</p><button type="button" class="btn accent" data-act="dbrt" data-val="all">전체 보기</button></div>`) : `<div class="empty"><div class="empty-ico" aria-hidden="true">⌕</div><h3>조건에 맞는 제품이 없어요</h3><p>검색어를 줄이거나 기업·카테고리 필터를 해제해 보세요.</p><button type="button" class="btn accent" data-act="dbclear">필터 전체 해제</button></div>`;
     $("#panel").innerHTML = `
-      <div class="panel-head"><div class="ph-txt"><div class="kicker">PRODUCT DB</div><h1 class="h1">제품 DB</h1><p class="lead">${fmt(num(s.total_products))}건의 국내 F&amp;B 신상 — 기업(제조사·브랜드)·카테고리·검색어로 좁혀 보세요. 기본 정렬은 최신 출시순(내림차순)입니다.</p></div></div>
+      <div class="panel-head"><div class="ph-txt"><div class="kicker">PRODUCT DB</div><h1 class="h1">제품 DB</h1><p class="lead">${fmt(num(s.total_products))}건의 국내 F&amp;B 신상 — 기업(제조사·브랜드)·카테고리·검색어로 좁혀 보세요. 기본 정렬은 최신 출시순(내림차순)입니다.</p></div>${TEMP_PUBLIC_BETA_OPEN ? `<span class="chip accent">지인 피드백 · 임시 전체 오픈</span>` : ""}</div>
       <article class="card">
         <form class="search-form" id="dbForm" role="search"><input class="input" id="dbQ" type="search" autocomplete="off" value="${attr(curQ)}" placeholder="빠른 검색 — 제품·브랜드·키워드 (예: 두쫀쿠, 딸기, CU)" aria-label="제품 빠른 검색"><button type="submit" class="btn primary">검색</button></form>
         <div class="controls-row" style="margin-top:12px;margin-bottom:8px">
@@ -1927,8 +2107,9 @@
         <div class="quick-chips" style="margin-top:7px"><span class="qlabel">TOP 기업</span>${topBrands.map((b) => `<button type="button" class="qchip" data-act="dbbrand" data-val="${attr(b.brand)}" aria-pressed="${d.brand === b.brand}">${esc(b.brand)} <span class="num">${fmt(b.count)}</span></button>`).join("")}</div>
       </article>
       ${chips.length ? `<div class="active-filters" style="margin-top:12px">${chips.join("")}<button type="button" class="ctl-clear" data-act="dbclear">전체 해제</button></div>` : ""}
-      <div class="result-bar"><span>${d.loading ? "불러오는 중…" : `검색 결과 <b>${fmt(d.total)}건</b>${d.total > d.items.length ? ` · 최신순 상위 ${fmt(d.items.length)}건 표시` : ` · ${fmt(d.items.length)}건 표시`}`}</span><span class="small">${d.sort === "recent" || !d.sort ? "최신 출시일 먼저 · 날짜 미공개는 맨 아래" : "선택한 정렬 기준"} · 무료 미리보기 최대 50건</span></div>
-      <div id="dbList">${listHTML}</div>`;
+      <div class="result-bar"><span>${d.loading ? "불러오는 중…" : `검색 결과 <b>${fmt(d.total)}건</b>${d.total > d.items.length ? ` · ${fmt(d.items.length)}건 표시` : ` · ${fmt(d.items.length)}건 표시`}`}</span><span class="small">${d.sort === "recent" || !d.sort ? "최신 출시일 먼저 · 날짜 미공개는 맨 아래" : "선택한 정렬 기준"}${d.mode === "v2" ? " · 전체 조회 " + fmt(d.items.length) + "/" + fmt(d.total) + "건" : " · 미리보기 최대 50건"}</span></div>
+      ${d.fallbackNote && d.mode !== "v2" && !d.loading ? `<div class="notice db-fallback" style="margin-bottom:10px"><span>${esc(d.fallbackNote)}</span>${TEMP_PUBLIC_BETA_OPEN ? `<button type="button" class="link-btn" data-act="dbretryv2">다시 확인</button>` : ""}</div>` : ""}
+      <div id="dbList">${listHTML}${d.error ? "" : moreHTML}</div>`;
     bindTagTips($("#panel"));
   }
   function viewDB(sub) {
@@ -2026,7 +2207,7 @@
     const nameOf = (r) => ({ jp: "일본", tw: "대만", cn: "중국·홍콩", us: "미국", uk: "영국·유럽", sea: "동남아·호주" }[r] || r);
     const metaOf = (r) => ({ jp: "세븐일레븐 재팬 · 로손 · 패밀리마트 재팬", tw: "7-ELEVEN 대만 · 패밀리마트 대만", cn: "스타벅스 중국 · 루이싱 · 차지 · 맥도날드 홍콩 · 7-ELEVEN 홍콩", us: "스타벅스 · 던킨 · 타코벨 · 맥도날드 미국", uk: "코스타 · 맥도날드 UK · 테스코 · 알디 UK · 리터 스포츠 외", sea: "맥도날드 · 스타벅스 · KFC 호주 · 카페 아마존 · 조리비" }[r] || "");
     $("#panel").innerHTML = `
-      <div class="panel-head"><div class="ph-txt"><div class="kicker">GLOBAL · 해외 전용</div><h1 class="h1">${cc.length}개국 ${fmt(n)}건, 지금 해외에서 나오는 신상</h1><p class="lead">해외 전용 공간입니다. 브랜드 공식 뉴스룸·보도자료를 자체 정리한 검증 레이더와 오늘 확보한 해외 확장 데이터(일본 PR TIMES·편의점 5사 공식 신상·해외 오픈 DB·4개국 YouTube)를 함께 보여 드려요. 일본·대만·중국·홍콩을 먼저 봅니다.</p></div></div>
+      <div class="panel-head"><div class="ph-txt"><div class="kicker">GLOBAL · 해외 전용</div><h1 class="h1">${cc.length}개국 ${fmt(n)}건, 지금 해외에서 나오는 신상</h1><p class="lead">해외 전용 공간입니다. 브랜드 공식 뉴스룸·보도자료를 자체 정리한 검증 레이더와 오늘 확보한 해외 확장 데이터(일본 공식 보도자료·편의점 5사 공식 신상·해외 오픈 DB·4개국 YouTube)를 함께 보여 드려요. 일본·대만·중국·홍콩을 먼저 봅니다.</p></div></div>
       ${expandedOverviewHTML()}
       <div class="region-grid" style="margin-top:14px">${regCounts.map(({ reg, items }) => { const ur = items.filter((x) => x.kr_status === "한국 미출시").length; return `<button type="button" class="region-card" data-act="region" data-region="${reg}"><span class="region-flag" aria-hidden="true">${flagOf(reg)}</span><span class="region-name">${esc(nameOf(reg))}</span><span class="region-count">${fmt(items.length)}<small>건</small></span><span class="region-meta">${esc(metaOf(reg))}<br>한국 미출시 ${fmt(ur)}건</span></button>`; }).join("")}</div>
       <div class="two-col" style="margin-top:14px">
@@ -2137,8 +2318,8 @@
       const url = safeUrl(x.url);
       return `<div class="pr-row"><span class="pr-date">${esc(String(x.date || x.pub || "").replace(/-/g, ".").slice(2))}</span><div><div class="pr-title">${url ? `<a href="${attr(url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a>` : esc(x.title)}</div><div class="pr-meta"><span class="chip line">${esc(x.cat || "")}</span><span>${esc(x.brand || "")}</span>${url ? `<a class="g-src" href="${attr(url)}" target="_blank" rel="noopener noreferrer">원문 ↗</a>` : ""}</div>${x.sum ? `<p class="pr-sum">${esc(x.sum)}</p>` : ""}</div></div>`;
     }).join("");
-    return `<article class="card" style="margin-top:14px" aria-label="일본 PR TIMES 신상 보도자료">
-      <div class="card-head"><div><div class="card-title">🇯🇵 PR TIMES 신상 보도자료 <span class="chip line">발표일 최신순</span></div><div class="card-sub">일본 PR TIMES 공개 보도자료 중 F&amp;B 신상 관련 ${fmt(PRTIMES.count)}건 · ${esc(PRTIMES.date_min || "")}~${esc(PRTIMES.date_max || "")} · 원문 일본어</div></div><span class="card-hint">카테고리로 좁히기</span></div>
+    return `<article class="card" style="margin-top:14px" aria-label="일본 공식 신상 보도자료">
+      <div class="card-head"><div><div class="card-title">🇯🇵 일본 공식 신상 보도자료 <span class="chip line">발표일 최신순</span></div><div class="card-sub">일본 공개 보도자료 중 F&amp;B 신상 관련 ${fmt(PRTIMES.count)}건 · ${esc(PRTIMES.date_min || "")}~${esc(PRTIMES.date_max || "")} · 원문 일본어</div></div><span class="card-hint">카테고리로 좁히기</span></div>
       <div class="quick-chips" style="margin-bottom:8px"><button type="button" class="qchip" data-act="prcat" data-val="" aria-pressed="${!qcat}">전체 <span class="num">${fmt(PRTIMES.count)}</span></button>${cats.map((c) => `<button type="button" class="qchip" data-act="prcat" data-val="${attr(c.ja)}" aria-pressed="${qcat === c.ja}">${esc(c.ko)} <span class="num">${fmt(c.n)}</span></button>`).join("")}</div>
       <div class="pr-list">${rows || `<p class="small">이 카테고리의 보도자료가 없어요.</p>`}</div>
       <p class="chart-note">${list.length > lim ? `최신 ${lim}건 표시 · 현재 조건 ${fmt(list.length)}건 중` : `현재 조건 ${fmt(list.length)}건 전체 표시`} · 일본어 원문 제목을 그대로 보여 드려요.</p>
@@ -2239,12 +2420,12 @@
     const offTotal = OPENSUM ? num(OPENSUM.totals.total) : 0;
     return `<section class="sec-block first" aria-label="해외 확장 데이터"><div class="sec-head"><h2>오늘 확보한 해외 데이터</h2><span class="idx">모두 해외 전용 · 국내 수치와 합산하지 않음</span></div>
       <div class="kstat-grid">
-        <div class="kstat"><div class="kstat-l">🇯🇵 PR TIMES 신상</div><div class="kstat-v">${fmt(PRTIMES.count)}건</div><div class="kstat-s">${esc(PRTIMES.date_min || "")}~${esc(PRTIMES.date_max || "")}</div></div>
+        <div class="kstat"><div class="kstat-l">🇯🇵 일본 공식 보도자료</div><div class="kstat-v">${fmt(PRTIMES.count)}건</div><div class="kstat-s">${esc(PRTIMES.date_min || "")}~${esc(PRTIMES.date_max || "")}</div></div>
         <div class="kstat"><div class="kstat-l">편의점 5사 공식 신상</div><div class="kstat-v">${fmt(CVS.count)}건</div><div class="kstat-s">일본 3사 ${fmt(num((CVS.counts || {}).by_country ? CVS.counts.by_country.JP : 0))} · 대만 2사 ${fmt(num((CVS.counts || {}).by_country ? CVS.counts.by_country.TW : 0))}</div></div>
         <div class="kstat"><div class="kstat-l">해외 오픈 DB</div><div class="kstat-v">${fmt(offTotal)}건</div><div class="kstat-s">일본·대만·중국·미국 · 사진 ${fmt(num(OPENSUM ? OPENSUM.totals.off_with_image_any : 0))}</div></div>
         <div class="kstat"><div class="kstat-l">YouTube 4개국</div><div class="kstat-v">${fmt(gytV)}영상</div><div class="kstat-s">익명 댓글 ${fmt(gytC)}건 감성 분석</div></div>
       </div>
-      <p class="chart-note">각 카드의 지역 탭에서 <b>🇯🇵 PR TIMES 보도자료</b>, <b>편의점 5사 공식 신상</b>(이미지·가격·국내 출시 미확인), <b>미국·대만 푸드뉴스</b>를 최신순으로 볼 수 있어요. <button type="button" class="link-btn" data-act="sub" data-sub="jp">🇯🇵 일본부터 보기 →</button></p>
+      <p class="chart-note">각 카드의 지역 탭에서 <b>🇯🇵 일본 공식 보도자료</b>, <b>편의점 5사 공식 신상</b>(이미지·가격·국내 출시 미확인), <b>미국·대만 푸드뉴스</b>를 최신순으로 볼 수 있어요. <button type="button" class="link-btn" data-act="sub" data-sub="jp">🇯🇵 일본부터 보기 →</button></p>
     </section>`;
   }
   function extraRegionHTML(reg) {
@@ -2461,12 +2642,12 @@
   }
   function viewScraps() {
     if (!state.scraps.size) {
-      $("#panel").innerHTML = `<div class="panel-head"><div class="ph-txt"><div class="kicker">SCRAPS</div><h1 class="h1">내 스크랩</h1></div></div><div class="empty"><div class="empty-ico">☆</div><h3>아직 스크랩한 제품이 없어요</h3><p>제품 카드의 ★ 를 누르면 여기에 모여요. 이 브라우저에만 저장됩니다.</p><button type="button" class="btn accent" data-act="tabgo" data-tab="db" data-sub="search">제품 DB 둘러보기 →</button></div>`;
+      $("#panel").innerHTML = `<div class="panel-head"><div class="ph-txt"><div class="kicker">SCRAPS</div><h1 class="h1">내 스크랩</h1></div></div><div class="empty"><div class="empty-ico">☆</div><h3>아직 스크랩한 제품이 없어요</h3><p>제품 카드의 ★ 를 누르면 여기에 모여요. 로그인하면 기기 간 저장됩니다. (지금은 이 브라우저에만 저장돼요)</p><button type="button" class="btn accent" data-act="tabgo" data-tab="db" data-sub="search">제품 DB 둘러보기 →</button></div>`;
       return;
     }
     const ids = Array.from(state.scraps); const missing = ids.filter((id) => !(id in SCRAP_CACHE));
     const items = ids.map((id) => SCRAP_CACHE[id]).filter(Boolean).sort(byRecentDesc);
-    $("#panel").innerHTML = `<div class="panel-head"><div class="ph-txt"><div class="kicker">SCRAPS</div><h1 class="h1">내 스크랩</h1><p class="lead">저장한 제품 ${fmt(state.scraps.size)}건 · 이 브라우저에만 보관되며 최신 출시순으로 정렬됩니다.</p></div></div>${missing.length ? `<div class="loading-row"><span class="spinner"></span>제품 정보를 불러오는 중…</div>` : `<div class="pgrid">${items.map(pcardHTML).join("")}</div>`}${!missing.length && !items.length ? `<div class="notice">스크랩한 제품 정보를 찾지 못했어요.</div>` : ""}`;
+    $("#panel").innerHTML = `<div class="panel-head"><div class="ph-txt"><div class="kicker">SCRAPS</div><h1 class="h1">내 스크랩</h1><p class="lead">저장한 제품 ${fmt(state.scraps.size)}건 · 로그인하면 기기 간 저장됩니다 · 지금은 이 브라우저에만 보관되며 최신 출시순으로 정렬됩니다.</p></div></div>${missing.length ? `<div class="loading-row"><span class="spinner"></span>제품 정보를 불러오는 중…</div>` : `<div class="pgrid">${items.map(pcardHTML).join("")}</div>`}${!missing.length && !items.length ? `<div class="notice">스크랩한 제품 정보를 찾지 못했어요.</div>` : ""}`;
     bindTagTips($("#panel"));
     if (missing.length) ensureScrapsLoaded();
   }
@@ -2534,8 +2715,8 @@
   function focusSoon(sel) { setTimeout(() => { const el = $(sel); if (el && el.focus) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } } }, 30); }
 
   function retryCurrent() {
-    if (route.tab === "db") { dbFetch(); return; }
-    if (route.tab === "home") { state.recent.loading = true; render({ fresh: false }); Promise.race([fetchRecent3(), new Promise((r) => setTimeout(r, 4000))]).then(() => { renderRail(); render({ fresh: false }); }); return; }
+    if (route.tab === "home" && route.sub === "db") { dbFetch(); return; }
+    if (route.tab === "home" && route.sub === "brief") { state.recent.loading = true; render({ fresh: false }); Promise.race([fetchRecent3(), new Promise((r) => setTimeout(r, 4000))]).then(() => { renderRail(); render({ fresh: false }); }); return; }
     if (route.tab === "analysis" && route.sub === "deep" && !DEEP) { location.reload(); return; }
     render({ fresh: true });
   }
@@ -2570,6 +2751,8 @@
       case "rpcopy": { const r = reportText(); if (!r.text.trim()) { showToast("복사할 내용을 먼저 적어 주세요."); break; } copyText(`${r.subject}\n\n${r.text}`, "제보 내용을 복사했어요"); break; }
       case "gotoview": closeModal(); navigate(ds.tab, ds.sub); scrollMainTop(); break;
       case "sub": navigate(route.tab, ds.sub); scrollMainTop(); break;
+      case "sub2": navigate(route.tab, route.sub, { sub2: ds.sub2 }); scrollMainTop(); break;
+      case "goScraps": navigate("scraps", ""); scrollMainTop(); break;
       case "tabgo": navigate(ds.tab, ds.sub); scrollMainTop(); break;
       case "radarStage": navigate("radar", ds.sub); scrollMainTop(); break;
       case "funnelgo": if (ds.sub === "db") { navigate("db", "search"); } else navigate("radar", ds.sub); scrollMainTop(); break;
@@ -2595,6 +2778,8 @@
       case "dbclearq": { state.db.q = ""; const qi = $("#dbQ"); if (qi) qi.value = ""; DB_FOCUS_PENDING = true; dbFetch(); break; }
       case "dbclearbrand": state.db.brand = ""; dbFetch(); break;
       case "dbclearcat": state.db.cat = ""; dbFetch(); break;
+      case "dbmore": dbFetch(true); break;
+      case "dbretryv2": { setDbV2BlockedMemo(false); DB_FULL_MODE = ""; state.db.loaded = false; state.db.fallbackNote = ""; dbFetch(); break; }
       case "dbclear": { state.db.q = ""; state.db.brand = ""; state.db.cat = ""; state.db.sort = "recent"; const qi = $("#dbQ"); if (qi) qi.value = ""; DB_FOCUS_PENDING = true; dbFetch(); break; }
       case "dircat": state.dirCat = ds.val || "전체"; render({ fresh: false }); break;
       case "dirpick": state.db = { q: "", brand: ds.brand || "", cat: "", sort: "recent", items: [], total: 0, loading: false, loaded: false, req: state.db.req || 0 }; navigate("db", "search"); dbFetch(); scrollMainTop(); break;
@@ -2647,13 +2832,17 @@
   }
 
   /* ---------------- 18. Render & boot ---------------- */
-  const VIEWS = { home: viewHome, calendar: viewCalendar, analysis: viewAnalysis, db: viewDB, global: viewGlobal, report: viewReport, radar: viewRadar, scraps: viewScraps };
+  const VIEWS = { home: viewHome, calendar: viewCalendar, analysis: viewAnalysis, global: viewGlobal, report: viewReport, scraps: viewScraps };
   function render(opts) {
     opts = opts || {};
     setTabsSelected(); renderSide(); renderSubnavMobile();
     const panel = $("#panel"); if (!panel) return;
     const anim = state.an.anim; state.an.anim = "";
-    try { VIEWS[route.tab](route.sub); } catch (err) { console.error(err); panel.innerHTML = `<div class="notice">화면을 그리는 중 문제가 생겼어요. 새로고침해 주세요.</div>`; }
+    try {
+      if (route.tab === "home" && route.sub === "db") viewDB(route.sub2 || "search");
+      else if (route.tab === "analysis" && route.sub === "radar") viewRadar(route.sub2 || "funnel");
+      else VIEWS[route.tab](route.sub);
+    } catch (err) { console.error(err); panel.innerHTML = `<div class="notice">화면을 그리는 중 문제가 생겼어요. 새로고침해 주세요.</div>`; }
     if (anim) { /* drill animation class already applied in view */ }
     if (opts.fresh) { panel.classList.remove("fade-in"); void panel.offsetWidth; panel.classList.add("fade-in"); }
   }
@@ -2676,6 +2865,25 @@
     window.addEventListener("resize", () => { moveTabInd(); if (rz) clearTimeout(rz); rz = setTimeout(() => { if (["analysis", "home", "report"].includes(route.tab)) render({ fresh: false }); }, 260); });
     window.addEventListener("scroll", () => { tipHide(); }, { passive: true });
   }
+  /* v11.2: 서비스워커 즉시 갱신 — 새 SW가 제어권을 가져오면 한 번 새로고침해 최신 셸을 바로 적용 */
+  function initSW() {
+    if (!("serviceWorker" in navigator)) return;
+    try {
+      let hadController = !!navigator.serviceWorker.controller;
+      let reloading = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (!hadController) { hadController = true; return; }
+        if (reloading) return;
+        try { if (sessionStorage.getItem("tasteon_sw_reloaded") === "1") return; sessionStorage.setItem("tasteon_sw_reloaded", "1"); } catch (e) { /* noop */ }
+        reloading = true;
+        location.reload();
+      });
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((reg) => {
+        try { reg.update(); } catch (e) { /* noop */ }
+      }).catch(() => { /* noop */ });
+      setTimeout(() => { try { sessionStorage.removeItem("tasteon_sw_reloaded"); } catch (e) { /* noop */ } }, 4000);
+    } catch (e) { /* noop */ }
+  }
   let bootTimers = [];
   function bootStage(txt) { const el = $("#bootSub"); if (el) el.textContent = txt; }
   function startBootStages() {
@@ -2689,11 +2897,11 @@
     const b = $("#boot"); if (!b) return; b.classList.add("done"); setTimeout(() => { if (b.parentNode) b.parentNode.removeChild(b); }, 260);
   }
   async function boot() {
-    initTheme(); loadScraps(); updateScrapCount(); bindGlobalEvents(); initChrome(); initLanding(); startBootStages();
+    initSW(); initTheme(); loadScraps(); updateScrapCount(); bindGlobalEvents(); initChrome(); initLanding(); startBootStages();
     /* v11.0: 대문은 정적 마크업이라 데이터를 기다리지 않고 즉시 표시한다(부트 오버레이도 바로 걷음).
        대시보드 데이터는 뒤에서 계속 받아 두어 대시보드 진입이 즉시 된다. */
     const r0 = parseHash();
-    if (r0 && r0.landing) { route = { tab: "home", sub: "brief" }; showLanding(true); hideBoot(); }
+    if (r0 && r0.landing) { route = { tab: "home", sub: "brief", sub2: "" }; showLanding(true); hideBoot(); }
     /* v10.4: 부트 오버레이(fixed)가 화면을 덮고 있어 스켈레톤을 먼저 그리지 않는다 — 스켈레톤→실화면 교체 CLS 0 */
     const res = await Promise.all([
       fetchJSON("data/stats_snapshot.json"), fetchJSON("public_radar_latest.json"), fetchJSON("public_radar_summary.json"),
@@ -2701,17 +2909,18 @@
       fetchJSON("data/live_search_signals.json"), fetchJSON("data/global_open_apis.json"), fetchJSON("data/analysis_deep_dive.json"),
       fetchJSON("data/tag_fixes.json"), fetchJSON("data/record_types.json"), fetchJSON("data/global_cvs.json"), fetchJSON("data/jp_prtimes.json"),
       fetchJSON("data/foodnews.json"), fetchJSON("data/global_open_summary.json"), fetchJSON("data/kamis_core.json"), fetchJSON("data/youtube_global.json"),
+      fetchJSON("data/naver_searchad_live.json"),
     ]);
     STATS = res[0] || {}; RADAR_L = res[1]; RADAR_S = res[2]; GLOBAL = res[3]; YOY = res[4]; REALTIME = res[5]; LIVE = res[6]; OPENAPI = res[7]; DEEP = res[8];
-    TAG_FIX = res[9] || {}; RECORD_TYPES = res[10] || {}; CVS = res[11]; PRTIMES = res[12]; FOODNEWS = res[13]; OPENSUM = res[14]; KAMIS = res[15]; GYT = res[16];
+    TAG_FIX = res[9] || {}; RECORD_TYPES = res[10] || {}; CVS = res[11]; PRTIMES = res[12]; FOODNEWS = res[13]; OPENSUM = res[14]; KAMIS = res[15]; GYT = res[16]; SEARCHAD = res[17];
     try { await Promise.race([fetchRecent3(), new Promise((r) => setTimeout(r, 4500))]); } catch (e) { /* noop */ }
     if (!state.cal.month) state.cal.month = todayKST().slice(0, 7);
     const r = parseHash();
     let viaProduct = null;
-    if (r && r.landing) { route = { tab: "home", sub: "brief" }; showLanding(true); }
-    else if (r && r.viaProduct) { route = { tab: "db", sub: "search" }; viaProduct = r.product; showLanding(false); }
-    else if (r) { route = { tab: r.tab, sub: r.sub }; showLanding(false); }
-    else { route = { tab: "home", sub: "brief" }; showLanding(false); try { history.replaceState(null, "", "#/home/brief"); } catch (e) { /* noop */ } }
+    if (r && r.landing) { route = { tab: "home", sub: "brief", sub2: "" }; showLanding(true); }
+    else if (r && r.viaProduct) { route = { tab: "home", sub: "db", sub2: "search" }; viaProduct = r.product; showLanding(false); }
+    else if (r) { route = { tab: r.tab, sub: r.sub, sub2: r.sub2 || "" }; showLanding(false); }
+    else { route = { tab: "home", sub: "brief", sub2: "" }; showLanding(false); try { history.replaceState(null, "", "#/home/brief"); } catch (e) { /* noop */ } }
     if (route.tab === "scraps") ensureScrapsLoaded();
     renderRail(); render({ fresh: true });
     hideBoot();
@@ -2727,7 +2936,7 @@
         STATS = x.data; renderSide(); renderRail(); if (["home", "analysis", "report", "calendar"].includes(route.tab)) render({ fresh: false });
       }
     }).catch(() => { setBusy(false); });
-    if (route.tab === "db" && route.sub === "search" && !state.db.loaded && !viaProduct) dbFetch();
+    if (route.tab === "home" && route.sub === "db" && (route.sub2 || "search") === "search" && !state.db.loaded && !state.db.loading && !viaProduct) dbFetch();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 

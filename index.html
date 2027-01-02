@@ -31,7 +31,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>TASTE ON — 내일 뜨는 신상, 오늘 먼저 봅니다</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=1102">
 </head>
 <body>
 <a class="skip-link" href="#main">본문 바로가기</a>
@@ -59,6 +59,7 @@
         <a href="#/calendar/month">출시 캘린더</a>
         <a href="#/analysis/deep">분석</a>
         <a href="#/global/all">글로벌</a>
+        <a href="#/report/month">리포트</a>
       </nav>
       <div class="ld-head-act">
         <button type="button" class="ld-theme" id="ldTheme" role="switch" aria-checked="false" aria-label="다크 모드로 전환">
@@ -227,7 +228,7 @@
   </main>
 
   <footer class="ld-foot">
-    <span>© 2027 TASTE ON · v11.0</span>
+    <span>© 2027 TASTE ON · v11.2</span>
     <span>F&amp;B 신상·트렌드 인텔리전스</span>
   </footer>
 </div>
@@ -238,31 +239,29 @@
 <header class="topbar" id="topbar">
   <div class="topbar-in">
     <a class="brand" href="#landing" aria-label="TASTE ON 대문으로">
-      <span class="brand-dot" aria-hidden="true"></span>
+      <img class="brand-mascot" src="assets/mascot-flame-240.png" width="26" height="30" alt="">
       <span class="brand-word">TASTE <b>ON</b></span>
-      <span class="brand-sub">F&amp;B TREND INTELLIGENCE</span>
     </a>
     <nav class="tabnav" id="tabNav" role="tablist" aria-label="주요 메뉴">
-      <button type="button" class="tab-btn" role="tab" data-tab="home" aria-selected="true">홈</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="home" aria-selected="true">신상</button>
       <button type="button" class="tab-btn" role="tab" data-tab="calendar" aria-selected="false">출시 캘린더</button>
       <button type="button" class="tab-btn" role="tab" data-tab="analysis" aria-selected="false">분석</button>
-      <button type="button" class="tab-btn" role="tab" data-tab="db" aria-selected="false">제품 DB</button>
       <button type="button" class="tab-btn" role="tab" data-tab="global" aria-selected="false">글로벌</button>
       <button type="button" class="tab-btn" role="tab" data-tab="report" aria-selected="false">리포트</button>
-      <button type="button" class="tab-btn" role="tab" data-tab="radar" aria-selected="false">레이더</button>
-      <button type="button" class="tab-btn" role="tab" data-tab="scraps" aria-selected="false">스크랩<span class="tab-count" id="scrapCount" hidden>0</span></button>
       <span class="tab-ind" id="tabInd" aria-hidden="true"></span>
     </nav>
     <div class="top-actions">
       <button type="button" class="cmd-trigger" id="cmdTrigger" aria-haspopup="dialog" aria-label="통합 검색 열기 (Command K)">
-        <span class="cmd-ico" aria-hidden="true">⌕</span><span class="cmd-txt">검색</span><span class="kbd" aria-hidden="true">⌘K</span>
+        <svg class="cmd-svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="cmd-txt">검색</span><span class="kbd" aria-hidden="true">⌘K</span>
       </button>
       <button type="button" class="theme-btn report-top" data-act="report" aria-haspopup="dialog">제보</button>
+      <button type="button" class="scrap-nav" id="scrapNavBtn" data-act="goScraps" aria-label="스크랩 보기" title="스크랩">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4.5h11a1 1 0 0 1 1 1V20l-6.5-3.7L5.5 20V5.5a1 1 0 0 1 1-1z"/></svg>
+        <span class="tab-count" id="scrapCount" hidden>0</span>
+      </button>
       <button type="button" class="theme-switch" id="themeToggle" role="switch" aria-checked="false" aria-label="다크 모드로 전환">
-        <span class="ts-track" aria-hidden="true">
-          <span class="ts-ico ts-sun">☀</span><span class="ts-ico ts-moon">☾</span>
-          <span class="ts-knob"></span>
-        </span>
+        <svg class="ts-i-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.6 8.6 0 1 1 10.8 3.5a6.9 6.9 0 0 0 9.7 9.7z"/></svg>
+        <svg class="ts-i-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.3 4.3l1.5 1.5M18.2 18.2l1.5 1.5M2.5 12h2.2M19.3 12h2.2M4.3 19.7l1.5-1.5M18.2 5.8l1.5-1.5"/></svg>
       </button>
     </div>
   </div>
@@ -292,7 +291,7 @@
       <a class="foot-btn" href="mailto:tasteon.kr@gmail.com">tasteon.kr@gmail.com</a>
       <a class="foot-btn" href="https://www.instagram.com/tasteon.kr/" target="_blank" rel="noopener noreferrer">@tasteon.kr ↗</a>
     </div>
-    <p class="foot-copy">© 2027 TASTE ON · v11.0</p>
+    <p class="foot-copy">© 2027 TASTE ON · v11.2</p>
   </div>
 </footer>
 
@@ -300,7 +299,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 
-<script src="charts.js" defer></script>
-<script src="app.js" defer></script>
+<script src="charts.js?v=1102" defer></script>
+<script src="app.js?v=1102" defer></script>
 </body>
 </html>
